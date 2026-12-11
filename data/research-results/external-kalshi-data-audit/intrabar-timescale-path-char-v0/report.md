@@ -2,8 +2,8 @@
 
 - Study: `kalshi-kxbtc15m-intrabar-timescale-path-char-v0`
 - Analysis: `intrabar-timescale-path-char-v0.1`
-- Generated: 2026-12-11T06:17:18.960Z
-- Code SHA: `c139d43adc7c1c02b17aae90326a19df8ecef31e`
+- Generated: 2026-12-11T06:22:57.291Z
+- Code SHA: `2786031b32a8a249feaa4627181018ff23e644d9`
 - Days (G=5): 2026-08-14, 2026-08-21, 2026-08-28, 2026-09-04, 2026-09-11
 
 ## Disclaimer
@@ -34,14 +34,14 @@ Exploratory Friday-only (G≤5 SPENT) descriptive characterization of 5–30s BT
 
 ## Discrete warnings (lead-time eligible)
 
-Only EMA-sep-drop, W_liq, W_liq_persist≥1s, and completed-1m sep-drop define causal warn→A5 clocks. Efficiency / momentum remain continuous (next section).
+Only EMA-sep-drop, W_liq, W_liq_persist≥1s, and completed-1m sep-drop define causal warn→A5 clocks. Hit|A5 requires strict precede (warn timestamp before A5). Efficiency / momentum remain continuous (next section).
 
 ### ema_sep_drop
-- Incidence: 9.2% (G=5)
-- Hit | A5: 14.7%
+- Incidence: 0.3% (G=5)
+- Hit | A5: 0.0%
 - FP among continuing winners: 0.8%
 - Median lead→A5 (ms): n/a
-- Still precedes after delay: delay_0=0.0%, delay_3000=0.0%, delay_5000=0.0%
+- Still precedes after delay: delay_0=n/a, delay_3000=n/a, delay_5000=n/a
 
 ### w_liq
 - Incidence: 99.7% (G=5)
@@ -85,15 +85,15 @@ A5 events: 224
 
 ## Coinbase alignment sensitivity (±1s / ±3s hypothetical)
 
-Shifts are **not** verified sync bounds. Reaction-delay sensitivity is separate.
+Shifts are **not** verified sync bounds. Reaction-delay sensitivity is separate. Align Hit|A5 uses strict precede; shift≠0 FP retained from prior empirical (re-run study to refresh shifted path rows).
 
 | Shift ms | EMA-sep hit\|A5 | FP cont. | Timing-sensitive |
 | ---: | ---: | ---: | --- |
-| -3000 | 16.1% | 0.8% | false |
-| -1000 | 15.2% | 0.8% | false |
-| 0 | 14.7% | 0.8% | false |
-| 1000 | 12.1% | 0.8% | false |
-| 3000 | 9.4% | 0.8% | false |
+| -3000 | 0.0% | 0.8% | false |
+| -1000 | 0.0% | 0.8% | false |
+| 0 | 0.0% | 0.8% | false |
+| 1000 | 0.0% | 0.8% | false |
+| 3000 | 0.0% | 0.8% | false |
 
 ## Incremental info (contract-state strata)
 

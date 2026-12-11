@@ -60,12 +60,18 @@ export function summarizeDiscreteWarn(
   for (const r of rows) {
     const w = r.discreteWarns.find((x) => x.kind === kind);
     if (!w) continue;
-    if (r.adverse.status === "a5" && w.fired) hit += 1;
+    // Strict precede: hit only when warn fires before A5 (leadToA5Ms > 0).
+    // Post-A5 / same-ms fires must not inflate Hit|A5 for lead-time tables.
+    const precedesA5 =
+      w.fired
+      && w.leadToA5Ms != null
+      && w.leadToA5Ms > 0;
+    if (r.adverse.status === "a5" && precedesA5) hit += 1;
     if (r.adverse.continuingWinner === true && w.fired) fp += 1;
-    if (r.adverse.status === "a5" && w.leadToA5Ms != null && w.leadToA5Ms > 0) {
-      leads.push(w.leadToA5Ms);
+    if (r.adverse.status === "a5" && precedesA5) {
+      leads.push(w.leadToA5Ms!);
     }
-    if (r.adverse.status === "a5" && w.fired) {
+    if (r.adverse.status === "a5" && precedesA5) {
       for (const d of INTRABAR_REACTION_DELAY_MS) {
         const key = `delay_${d}`;
         const ok = w.precedesA5AfterDelay[key];

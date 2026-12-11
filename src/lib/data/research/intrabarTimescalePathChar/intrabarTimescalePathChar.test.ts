@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 
+import { summarizeDiscreteWarn } from "./analysis";
 import { efficiencyOnMids, signedMidReturn, midAsOf } from "./btcFeatures";
 import { detectLiquidityWarnings } from "./liquidity";
 import { emaAlpha, provisionalEmaLive, provisionalSepLive } from "./provisionalEma";
 import type {
   CoinbaseDaySeries,
+  DiscreteWarnEvent,
   LandmarkRow,
+  MarketPathRow,
   MinuteBar,
   PathPrint,
 } from "./types";
@@ -221,5 +224,177 @@ describe("ema sep warn threshold", () => {
     );
     expect(bars).toHaveLength(30);
     expect(bars[0]!.closeTimeMs).toBe(bars[0]!.openTimeMs + 60_000);
+  });
+});
+
+describe("summarizeDiscreteWarn strict precede", () => {
+  function warn(
+    partial: Partial<DiscreteWarnEvent> & Pick<DiscreteWarnEvent, "kind">,
+  ): DiscreteWarnEvent {
+    return {
+      timestampMs: null,
+      fired: false,
+      leadToA5Ms: null,
+      precedesA5AfterDelay: {
+        delay_0: null,
+        delay_3000: null,
+        delay_5000: null,
+      },
+      ...partial,
+    };
+  }
+
+  function path(input: {
+    status: "a5" | "censored-horizon";
+    continuingWinner: boolean | null;
+    warns: DiscreteWarnEvent[];
+  }): MarketPathRow {
+    return {
+      opportunity: {} as MarketPathRow["opportunity"],
+      landmark: {
+        ...landmark,
+        utcDayKey: "2026-08-14",
+      },
+      adverse: {
+        marketTicker: "T",
+        status: input.status,
+        a5TimestampMs: input.status === "a5" ? 5_000 : null,
+        leadMsFromLandmark: input.status === "a5" ? 3_000 : null,
+        continuingWinner: input.continuingWinner,
+      },
+      liquidity: {
+        wLiq: {
+          fired: false,
+          timestampMs: null,
+          bidCents: null,
+          bidSize: null,
+          spreadCents: null,
+        },
+        wDepth: {
+          fired: false,
+          timestampMs: null,
+          bidCents: null,
+          bidSize: null,
+          spreadCents: null,
+        },
+        wSpread: {
+          fired: false,
+          timestampMs: null,
+          bidCents: null,
+          bidSize: null,
+          spreadCents: null,
+        },
+        firstComponent: "neither",
+        wLiqPersist1s: {
+          fired: false,
+          timestampMs: null,
+          bidCents: null,
+          bidSize: null,
+          spreadCents: null,
+        },
+      },
+      btcMarks: [],
+      discreteWarns: input.warns,
+      contractAtLandmark: {
+        bidCents: 45,
+        distBelowLandmarkCents: 0,
+        bidChange1sCents: null,
+        bidChange3sCents: null,
+        tteMs: 400_000,
+        bidDistStratum: "dist_0_2",
+        tteStratum: "tte_360_600",
+      },
+      firstEmaSepWarnMs: null,
+      shapeScores: {
+        efficiency30At15s: null,
+        momDeteriorationAt15s: null,
+        pullbackThenRecovery: null,
+        liqPersistFired: false,
+        liqInstantOnly: false,
+      },
+    };
+  }
+
+  const landmark: LandmarkRow = {
+    marketTicker: "T",
+    utcDayKey: "2026-08-14",
+    observationTimestampMs: 1_000,
+    landmarkTimestampMs: 2_000,
+    closeTimeMs: 200_000,
+    side: "YES",
+    referenceAskCents: 40,
+    landmarkBidCents: 45,
+    landmarkAskCents: 46,
+    landmarkBidSize: 100,
+    landmarkSpreadCents: 1,
+    landmarkSepLive: 0.5,
+    landmarkAtrFrozen: 10,
+    tteAtLandmarkMs: 400_000,
+  };
+
+  it("excludes post-A5 fires from Hit|A5", () => {
+    const rows = [
+      path({
+        status: "a5",
+        continuingWinner: null,
+        warns: [
+          warn({
+            kind: "ema_sep_drop",
+            fired: true,
+            timestampMs: 6_000,
+            leadToA5Ms: -1_000,
+            precedesA5AfterDelay: {
+              delay_0: false,
+              delay_3000: false,
+              delay_5000: false,
+            },
+          }),
+        ],
+      }),
+      path({
+        status: "a5",
+        continuingWinner: null,
+        warns: [
+          warn({
+            kind: "ema_sep_drop",
+            fired: true,
+            timestampMs: 3_000,
+            leadToA5Ms: 2_000,
+            precedesA5AfterDelay: {
+              delay_0: true,
+              delay_3000: false,
+              delay_5000: false,
+            },
+          }),
+        ],
+      }),
+      path({
+        status: "censored-horizon",
+        continuingWinner: true,
+        warns: [
+          warn({
+            kind: "ema_sep_drop",
+            fired: true,
+            timestampMs: 4_000,
+            leadToA5Ms: null,
+            precedesA5AfterDelay: {
+              delay_0: null,
+              delay_3000: null,
+              delay_5000: null,
+            },
+          }),
+        ],
+      }),
+    ];
+    const summary = summarizeDiscreteWarn(rows, "ema_sep_drop") as {
+      hitRateGivenA5: number | null;
+      fpAmongContinuingWinners: number | null;
+      nLeadObservable: number;
+      stillPrecedesAfterDelay: Record<string, number | null>;
+    };
+    expect(summary.hitRateGivenA5).toBeCloseTo(0.5, 10);
+    expect(summary.fpAmongContinuingWinners).toBeCloseTo(1, 10);
+    expect(summary.nLeadObservable).toBe(1);
+    expect(summary.stillPrecedesAfterDelay.delay_0).toBeCloseTo(1, 10);
   });
 });

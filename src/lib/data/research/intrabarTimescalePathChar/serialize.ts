@@ -80,7 +80,8 @@ export function buildReportMarkdown(input: {
   lines.push("");
   lines.push(
     "Only EMA-sep-drop, W_liq, W_liq_persist≥1s, and completed-1m sep-drop define "
-      + "causal warn→A5 clocks. Efficiency / momentum remain continuous (next section).",
+      + "causal warn→A5 clocks. Hit|A5 requires strict precede (warn timestamp before A5). "
+      + "Efficiency / momentum remain continuous (next section).",
   );
   lines.push("");
   for (const [kind, raw] of Object.entries(input.warnSummaries)) {
@@ -194,8 +195,8 @@ export function buildReportMarkdown(input: {
   if (input.failure.reasons.length === 0) {
     lines.push("- No frozen failure criteria tripped (still exploratory; G≤5).");
   }
-  lines.push("");
-  return lines.join("\n");
+  // Single trailing newline only — blank line at EOF fails `git diff --check`.
+  return `${lines.join("\n")}\n`;
 }
 
 export function buildVisualHtml(input: {
@@ -312,5 +313,6 @@ export function buildVisualHtml(input: {
   ${shapeBlocks}
 </main>
 </body>
-</html>`;
+</html>
+`;
 }

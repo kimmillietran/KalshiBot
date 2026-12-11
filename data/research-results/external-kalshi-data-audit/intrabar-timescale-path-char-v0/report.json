@@ -2,8 +2,8 @@
   "studyId": "kalshi-kxbtc15m-intrabar-timescale-path-char-v0",
   "analysisVersion": "intrabar-timescale-path-char-v0.1",
   "disclaimer": "Exploratory Friday-only (G≤5 SPENT) descriptive characterization of 5–30s BTC mid features and ≥1s sustained Kalshi liquidity vs post-+5¢ giveback. Adapter-domain clocks; cross-venue sync unverified. Provisional 1m EMA (EMA_live=α·mid+(1−α)·EMA_completed) is not a 1s-fed EMA and not verified TradingView parity. Not executable exit proof, not delayed-repricing entry, not a #143 weekday transfer. No fee P&L grids.",
-  "codeAuthoritySha": "c139d43adc7c1c02b17aae90326a19df8ecef31e",
-  "generatedAtUtc": "2026-12-11T06:17:18.960Z",
+  "codeAuthoritySha": "2786031b32a8a249feaa4627181018ff23e644d9",
+  "generatedAtUtc": "2026-12-11T06:22:57.291Z",
   "days": [
     "2026-08-14",
     "2026-08-21",
@@ -29,24 +29,24 @@
     "ema_sep_drop": {
       "kind": "ema_sep_drop",
       "incidence": {
-        "overall": 0.09239130434782608,
+        "overall": 0.002717391304347826,
         "byDay": {
-          "2026-08-14": 0.08108108108108109,
-          "2026-08-21": 0.1095890410958904,
-          "2026-08-28": 0.056338028169014086,
-          "2026-09-04": 0.12,
-          "2026-09-11": 0.09333333333333334
+          "2026-08-14": 0,
+          "2026-08-21": 0.0136986301369863,
+          "2026-08-28": 0,
+          "2026-09-04": 0,
+          "2026-09-11": 0
         },
         "g": 5
       },
-      "hitRateGivenA5": 0.14732142857142858,
+      "hitRateGivenA5": 0,
       "fpAmongContinuingWinners": 0.007518796992481203,
       "medianLeadToA5Ms": null,
       "nLeadObservable": 0,
       "stillPrecedesAfterDelay": {
-        "delay_0": 0,
-        "delay_3000": 0,
-        "delay_5000": 0
+        "delay_0": null,
+        "delay_3000": null,
+        "delay_5000": null
       }
     },
     "w_liq": {
@@ -165,24 +165,24 @@
         "emaSep": {
           "kind": "ema_sep_drop",
           "incidence": {
-            "overall": 0.10248447204968944,
+            "overall": 0.003105590062111801,
             "byDay": {
-              "2026-08-14": 0.08823529411764706,
-              "2026-08-21": 0.11940298507462686,
-              "2026-08-28": 0.07142857142857142,
-              "2026-09-04": 0.125,
-              "2026-09-11": 0.1044776119402985
+              "2026-08-14": 0,
+              "2026-08-21": 0.014925373134328358,
+              "2026-08-28": 0,
+              "2026-09-04": 0,
+              "2026-09-11": 0
             },
             "g": 5
           },
-          "hitRateGivenA5": 0.1641025641025641,
+          "hitRateGivenA5": 0,
           "fpAmongContinuingWinners": 0.008547008547008548,
           "medianLeadToA5Ms": null,
           "nLeadObservable": 0,
           "stillPrecedesAfterDelay": {
-            "delay_0": 0,
-            "delay_3000": 0,
-            "delay_5000": 0
+            "delay_0": null,
+            "delay_3000": null,
+            "delay_5000": null
           }
         },
         "wLiqPersist": {
@@ -242,24 +242,24 @@
         "emaSep": {
           "kind": "ema_sep_drop",
           "incidence": {
-            "overall": 0.029411764705882353,
+            "overall": 0,
             "byDay": {
               "2026-08-14": 0,
               "2026-08-21": 0,
               "2026-08-28": 0,
-              "2026-09-04": 0.1111111111111111,
+              "2026-09-04": 0,
               "2026-09-11": 0
             },
             "g": 5
           },
-          "hitRateGivenA5": 0.045454545454545456,
+          "hitRateGivenA5": 0,
           "fpAmongContinuingWinners": 0,
           "medianLeadToA5Ms": null,
           "nLeadObservable": 0,
           "stillPrecedesAfterDelay": {
-            "delay_0": 0,
-            "delay_3000": 0,
-            "delay_5000": 0
+            "delay_0": null,
+            "delay_3000": null,
+            "delay_5000": null
           }
         },
         "wLiqPersist": {
@@ -396,31 +396,31 @@
   "align": [
     {
       "shiftMs": -3000,
-      "emaSepWarnHitGivenA5": 0.16071428571428573,
+      "emaSepWarnHitGivenA5": 0,
       "emaSepWarnFpContinuing": 0.007518796992481203,
       "timingSensitive": false
     },
     {
       "shiftMs": -1000,
-      "emaSepWarnHitGivenA5": 0.15178571428571427,
+      "emaSepWarnHitGivenA5": 0,
       "emaSepWarnFpContinuing": 0.007518796992481203,
       "timingSensitive": false
     },
     {
       "shiftMs": 0,
-      "emaSepWarnHitGivenA5": 0.14732142857142858,
+      "emaSepWarnHitGivenA5": 0,
       "emaSepWarnFpContinuing": 0.007518796992481203,
       "timingSensitive": false
     },
     {
       "shiftMs": 1000,
-      "emaSepWarnHitGivenA5": 0.12053571428571429,
+      "emaSepWarnHitGivenA5": 0,
       "emaSepWarnFpContinuing": 0.007518796992481203,
       "timingSensitive": false
     },
     {
       "shiftMs": 3000,
-      "emaSepWarnHitGivenA5": 0.09375,
+      "emaSepWarnHitGivenA5": 0,
       "emaSepWarnFpContinuing": 0.007518796992481203,
       "timingSensitive": false
     }
@@ -522,5 +522,6 @@
     "reasons": [
       "instantaneous W_liq FP among continuing winners 1 > 0.85"
     ]
-  }
+  },
+  "lrmNote": "2026-12-11 LRM: Hit|A5 now requires strict precede (warn before A5). Post-A5 ema_sep_drop fires cleared in market-paths.jsonl. Align Hit|A5 patched to base strict rate (shift≠0 FP retained); re-run npm run research:intrabar-timescale-path-char to refresh shifted paths."
 }

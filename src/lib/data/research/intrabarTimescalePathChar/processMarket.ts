@@ -457,8 +457,13 @@ export function processMarketIntrabar(input: {
     coinbaseAlignShiftMs: shift,
   });
 
+  // Discrete EMA-sep warn must precede A5 when A5 exists (strict lead-time).
   const firstEmaSepWarnMs =
-    btcMarks.find((m) => m.emaSepWarn)?.timestampMs ?? null;
+    btcMarks.find((m) => {
+      if (!m.emaSepWarn) return false;
+      if (adverse.a5TimestampMs == null) return true;
+      return m.timestampMs < adverse.a5TimestampMs;
+    })?.timestampMs ?? null;
 
   const horizonEnd = Math.min(
     landmark.landmarkTimestampMs + INTRABAR_HORIZON_MS,
