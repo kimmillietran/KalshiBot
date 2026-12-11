@@ -1,0 +1,4398 @@
+{
+  "studyId": "kalshi-kxbtc15m-post-plus5-execution-aware-econ-v0",
+  "analysisVersion": "post-plus5-execution-aware-econ-v0.1",
+  "disclaimer": "Bounded exploratory execution-aware comparison of a small outcome-informed target/giveback policy set versus immediate liquidation at the first executable +5¢ landmark (PR #141 cohort). Policies were selected after seeing the continuation matrix — not independently preregistered. Simulated executable bids with STANDARD taker fees and delay sensitivity; zero-delay is an idealized reference, not proof of tradability. Not an exit-policy fit, not independent confirmation, not demonstrated strategy profitability. G≤8 day clusters remain fragile.",
+  "generatedAtUtc": "2026-12-11T05:12:38.970Z",
+  "codeAuthoritySha": "504648c35afeeca73324badb3082eaf066071893",
+  "parentVerification": {
+    "matrixMergeCommit": "504648c35afeeca73324badb3082eaf066071893",
+    "matrixExactHead": "18e082573a677a122be126bfb9ce43489e8b7d1e",
+    "nObservations": 757,
+    "nParentLandmarks": 696,
+    "nRebuiltLandmarks": 696,
+    "rebuiltFromQuoteCache": 696,
+    "missingQuotePath": 0,
+    "quoteCacheEnrichmentReason": "Parent path-events.jsonl.gz retains subsampled BBO-change events and does not reliably cover post-+5¢ paths (empirically ≪5 post-landmark executable prints for most landmarks). Fine target/giveback first-passage requires the parent sparse executable-quote JSONL cache (gitignored local reuse of #140 ingest).",
+    "inputHashes": {
+      "observationJsonl": "1bd32967c3d88e69885ce7c9fbc5a537c8b1ebd9ed0e86526daeb1b57f846b34",
+      "continuationJsonl": "ff87f86edbfe43ee5c0ad115873e97a1b9701c8b6f57a0ccb5ad5ea2034c583d",
+      "frozenSpec": "972c0b3f60fde781524a72ee1ffc054de380855f141e93a622f679378931ff16",
+      "causalReport": "9587df7c1c30d16cac949bd7c8d77bad3d6e5b00eeed6756fee6b748df204a4b",
+      "matrixReport": "fb7ca960e396d1ae2c5839550c0ec6bb51d56a03a6850e2ae0c4f2c9f39a1dee"
+    },
+    "policySelectionDisclosure": "Candidate continuation policies were chosen after inspecting the PR #141 target×giveback matrix (outcome-informed exploratory selections). They are not independently preregistered hypotheses. Do not search additional target/stop combinations to rescue disappointing results."
+  },
+  "priorMatrixIncremental": [
+    {
+      "mode": "landmark-fixed",
+      "targetVsEntryCents": 10,
+      "givebackCents": 3,
+      "meanIncrementalVsLandmarkCents": 0.7442528735632183,
+      "pFavorableFirst": 0.47270114942528735,
+      "pGivebackFirst": 0.5272988505747126,
+      "n": 696,
+      "note": "fee-naive crossingBid−landmarkBid; not paired net P&L"
+    },
+    {
+      "mode": "landmark-fixed",
+      "targetVsEntryCents": 15,
+      "givebackCents": 5,
+      "meanIncrementalVsLandmarkCents": 0.9511400651465798,
+      "pFavorableFirst": 0.3990228013029316,
+      "pGivebackFirst": 0.6009771986970684,
+      "n": 696,
+      "note": "fee-naive crossingBid−landmarkBid; not paired net P&L"
+    },
+    {
+      "mode": "landmark-fixed",
+      "targetVsEntryCents": 20,
+      "givebackCents": 5,
+      "meanIncrementalVsLandmarkCents": 1.2840909090909092,
+      "pFavorableFirst": 0.3162878787878788,
+      "pGivebackFirst": 0.6837121212121212,
+      "n": 696,
+      "note": "fee-naive crossingBid−landmarkBid; not paired net P&L"
+    },
+    {
+      "mode": "landmark-fixed",
+      "targetVsEntryCents": 30,
+      "givebackCents": 10,
+      "meanIncrementalVsLandmarkCents": 2.751497005988024,
+      "pFavorableFirst": 0.3652694610778443,
+      "pGivebackFirst": 0.6347305389221557,
+      "n": 696,
+      "note": "fee-naive crossingBid−landmarkBid; not paired net P&L"
+    },
+    {
+      "mode": "trailing-peak",
+      "targetVsEntryCents": 15,
+      "givebackCents": 5,
+      "meanIncrementalVsLandmarkCents": 1.0602605863192183,
+      "pFavorableFirst": 0.2280130293159609,
+      "pGivebackFirst": 0.7719869706840391,
+      "n": 696,
+      "note": "fee-naive crossingBid−landmarkBid; not paired net P&L"
+    }
+  ],
+  "feeContractIdentity": "2c1059ecc142dd6ca9b82375e03fd84b42f55ce6d6f1435a667111eea2d0548f",
+  "frozenTimeToPlus5CutMs": 49545,
+  "aggregates": [
+    {
+      "policyId": "cont_p10_gb3_fixed",
+      "delayMs": 0,
+      "quantity": 1,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": 1.6135057471264367,
+      "medianIncrementalNetCents": 0,
+      "meanPolicyNetCents": 2.4339080459770117,
+      "meanLiquidateNetCents": 0.8204022988505747,
+      "meanWinnerIncrementalCents": 4.982352941176471,
+      "meanLoserIncrementalCents": -1.7678018575851393,
+      "nIncrementalWins": 340,
+      "nIncrementalLosses": 323,
+      "nIncrementalTies": 33,
+      "pTargetFirst": 0.47270114942528735,
+      "givebackDistribution": {
+        "n": 367,
+        "mean": -3.068119891008174,
+        "median": -3,
+        "p10": -3,
+        "p25": -3,
+        "p75": -3,
+        "p90": -3,
+        "min": -10,
+        "max": -3
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": 1.6135057471264367,
+        "median": 0,
+        "p10": -2,
+        "p25": -2,
+        "p75": 5,
+        "p90": 6,
+        "min": -4,
+        "max": 8
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 25990.501436781607,
+        "median": 10354.5,
+        "p10": 584.5,
+        "p25": 3410.25,
+        "p75": 25675.5,
+        "p90": 61800.5,
+        "min": 0,
+        "max": 363375
+      },
+      "dayClusteredMeanIncrementalCents": 1.6107350425480078,
+      "dayClusteredSeCents": 0.13303894684908385,
+      "dayClusteredCi95": {
+        "low": 1.2960979332499245,
+        "high": 1.9253721518460911
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": 1.2976190476190477
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": 2.3636363636363638
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": 1.2183908045977012
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 1.4606741573033708
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": 1.3604651162790697
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": 1.8888888888888888
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 1.5888888888888888
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 1.7073170731707317
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": 1.6135057471264367,
+      "allEntryIncrementalUpperMeanCents": 1.6135057471264367,
+      "decisionClass": "results-sensitive-to-latency-or-fees",
+      "decisionNote": "Sign of mean incremental vs liquidation flips across delay grid."
+    },
+    {
+      "policyId": "cont_p10_gb3_fixed",
+      "delayMs": 1000,
+      "quantity": 1,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": 0.09051724137931035,
+      "medianIncrementalNetCents": 0,
+      "meanPolicyNetCents": 2.2744252873563218,
+      "meanLiquidateNetCents": 2.1839080459770117,
+      "meanWinnerIncrementalCents": 4.848184818481848,
+      "meanLoserIncrementalCents": -4.477707006369426,
+      "nIncrementalWins": 303,
+      "nIncrementalLosses": 314,
+      "nIncrementalTies": 79,
+      "pTargetFirst": 0.47270114942528735,
+      "givebackDistribution": {
+        "n": 367,
+        "mean": -3.068119891008174,
+        "median": -3,
+        "p10": -3,
+        "p25": -3,
+        "p75": -3,
+        "p90": -3,
+        "min": -10,
+        "max": -3
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": 0.09051724137931035,
+        "median": 0,
+        "p10": -6,
+        "p25": -3,
+        "p75": 5,
+        "p90": 6,
+        "min": -57,
+        "max": 15
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 26762.005747126437,
+        "median": 11147.5,
+        "p10": 1337,
+        "p25": 4176,
+        "p75": 26443.5,
+        "p90": 62620.5,
+        "min": 751,
+        "max": 364230
+      },
+      "dayClusteredMeanIncrementalCents": 0.08181671263530046,
+      "dayClusteredSeCents": 0.3244760059730978,
+      "dayClusteredCi95": {
+        "low": -0.6855690414910759,
+        "high": 0.8492024667616768
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": -1.8333333333333333
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": 1.1363636363636365
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": -0.6091954022988506
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 0.34831460674157305
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": 0.16279069767441862
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": 0.4777777777777778
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 0.28888888888888886
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 0.6829268292682927
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": 0.09051724137931035,
+      "allEntryIncrementalUpperMeanCents": 0.09051724137931035,
+      "decisionClass": "results-sensitive-to-latency-or-fees",
+      "decisionNote": "Sign of mean incremental vs liquidation flips across delay grid."
+    },
+    {
+      "policyId": "cont_p10_gb3_fixed",
+      "delayMs": 3000,
+      "quantity": 1,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": 0.06609195402298851,
+      "medianIncrementalNetCents": 0,
+      "meanPolicyNetCents": 2.146551724137931,
+      "meanLiquidateNetCents": 2.0804597701149423,
+      "meanWinnerIncrementalCents": 4.40893470790378,
+      "meanLoserIncrementalCents": -4.386524822695035,
+      "nIncrementalWins": 291,
+      "nIncrementalLosses": 282,
+      "nIncrementalTies": 123,
+      "pTargetFirst": 0.47270114942528735,
+      "givebackDistribution": {
+        "n": 367,
+        "mean": -3.068119891008174,
+        "median": -3,
+        "p10": -3,
+        "p25": -3,
+        "p75": -3,
+        "p90": -3,
+        "min": -10,
+        "max": -3
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": 0.06609195402298851,
+        "median": 0,
+        "p10": -6,
+        "p25": -3,
+        "p75": 4,
+        "p90": 6,
+        "min": -30,
+        "max": 16
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 28765.191091954024,
+        "median": 13127,
+        "p10": 3347.5,
+        "p25": 6182.25,
+        "p75": 28470.75,
+        "p90": 64557,
+        "min": 2753,
+        "max": 366274
+      },
+      "dayClusteredMeanIncrementalCents": 0.05928613812072959,
+      "dayClusteredSeCents": 0.292784158682435,
+      "dayClusteredCi95": {
+        "low": -0.6331483971632292,
+        "high": 0.7517206734046884
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": -1.4880952380952381
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": 1.1477272727272727
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": -0.4367816091954023
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 0.7191011235955056
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": -0.29069767441860467
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": -0.1111111111111111
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 0.3
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 0.6341463414634146
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": 0.06609195402298851,
+      "allEntryIncrementalUpperMeanCents": 0.06609195402298851,
+      "decisionClass": "results-sensitive-to-latency-or-fees",
+      "decisionNote": "Sign of mean incremental vs liquidation flips across delay grid."
+    },
+    {
+      "policyId": "cont_p10_gb3_fixed",
+      "delayMs": 5000,
+      "quantity": 1,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": -0.1235632183908046,
+      "medianIncrementalNetCents": 0,
+      "meanPolicyNetCents": 1.9913793103448276,
+      "meanLiquidateNetCents": 2.1149425287356323,
+      "meanWinnerIncrementalCents": 4.146757679180888,
+      "meanLoserIncrementalCents": -4.984674329501916,
+      "nIncrementalWins": 293,
+      "nIncrementalLosses": 261,
+      "nIncrementalTies": 142,
+      "pTargetFirst": 0.47270114942528735,
+      "givebackDistribution": {
+        "n": 367,
+        "mean": -3.068119891008174,
+        "median": -3,
+        "p10": -3,
+        "p25": -3,
+        "p75": -3,
+        "p90": -3,
+        "min": -10,
+        "max": -3
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": -0.1235632183908046,
+        "median": 0,
+        "p10": -6,
+        "p25": -2,
+        "p75": 3,
+        "p90": 6,
+        "min": -35,
+        "max": 16
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 30767.264367816093,
+        "median": 15132.5,
+        "p10": 5347.5,
+        "p25": 8166.75,
+        "p75": 30442.5,
+        "p90": 66553,
+        "min": 4750,
+        "max": 368415
+      },
+      "dayClusteredMeanIncrementalCents": -0.1329235291217603,
+      "dayClusteredSeCents": 0.2805534772460319,
+      "dayClusteredCi95": {
+        "low": -0.7964325028086259,
+        "high": 0.5305854445651053
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": -1.75
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": 0.75
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": -0.3563218390804598
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 0.7191011235955056
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": -0.43023255813953487
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": -0.24444444444444444
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 0.07777777777777778
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 0.17073170731707318
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": -0.1235632183908046,
+      "allEntryIncrementalUpperMeanCents": -0.1235632183908046,
+      "decisionClass": "results-sensitive-to-latency-or-fees",
+      "decisionNote": "Sign of mean incremental vs liquidation flips across delay grid."
+    },
+    {
+      "policyId": "cont_p10_gb3_fixed",
+      "delayMs": 0,
+      "quantity": 5,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": 1.5712643678160938,
+      "medianIncrementalNetCents": 0,
+      "meanPolicyNetCents": 3.13218390804598,
+      "meanLiquidateNetCents": 1.5609195402298817,
+      "meanWinnerIncrementalCents": 4.988823529411785,
+      "meanLoserIncrementalCents": -1.8598765432098767,
+      "nIncrementalWins": 340,
+      "nIncrementalLosses": 324,
+      "nIncrementalTies": 32,
+      "pTargetFirst": 0.47270114942528735,
+      "givebackDistribution": {
+        "n": 367,
+        "mean": -3.068119891008174,
+        "median": -3,
+        "p10": -3,
+        "p25": -3,
+        "p75": -3,
+        "p90": -3,
+        "min": -10,
+        "max": -3
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": 1.5712643678160938,
+        "median": 0,
+        "p10": -2.2,
+        "p25": -2,
+        "p75": 5.199999999999999,
+        "p90": 6,
+        "min": -4,
+        "max": 7.4
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 25990.579022988506,
+        "median": 10354.5,
+        "p10": 584.5,
+        "p25": 3410.25,
+        "p75": 25675.5,
+        "p90": 61800.5,
+        "min": 0,
+        "max": 363375
+      },
+      "dayClusteredMeanIncrementalCents": 1.5686511635926992,
+      "dayClusteredSeCents": 0.1286464445603306,
+      "dayClusteredCi95": {
+        "low": 1.2644023222075174,
+        "high": 1.872900004977881
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": 1.2904761904761908
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": 2.309090909090908
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": 1.1747126436781608
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 1.4426966292134833
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": 1.332558139534884
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": 1.8266666666666664
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 1.5266666666666664
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 1.646341463414634
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": 1.5712643678160938,
+      "allEntryIncrementalUpperMeanCents": 1.5712643678160938,
+      "decisionClass": "results-sensitive-to-latency-or-fees",
+      "decisionNote": "Sign of mean incremental vs liquidation flips across delay grid."
+    },
+    {
+      "policyId": "cont_p10_gb3_fixed",
+      "delayMs": 1000,
+      "quantity": 5,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": 0.08419540229885053,
+      "medianIncrementalNetCents": 0,
+      "meanPolicyNetCents": 3.011206896551723,
+      "meanLiquidateNetCents": 2.927011494252873,
+      "meanWinnerIncrementalCents": 4.8706270627062915,
+      "meanLoserIncrementalCents": -4.513375796178361,
+      "nIncrementalWins": 303,
+      "nIncrementalLosses": 314,
+      "nIncrementalTies": 79,
+      "pTargetFirst": 0.47270114942528735,
+      "givebackDistribution": {
+        "n": 367,
+        "mean": -3.068119891008174,
+        "median": -3,
+        "p10": -3,
+        "p25": -3,
+        "p75": -3,
+        "p90": -3,
+        "min": -10,
+        "max": -3
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": 0.08419540229884914,
+        "median": 0,
+        "p10": -5.7,
+        "p25": -3.2,
+        "p75": 5,
+        "p90": 5.4,
+        "min": -56.8,
+        "max": 14.799999999999999
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 26763.205459770114,
+        "median": 11147.5,
+        "p10": 1337,
+        "p25": 4176,
+        "p75": 26443.5,
+        "p90": 62620.5,
+        "min": 751,
+        "max": 364230
+      },
+      "dayClusteredMeanIncrementalCents": 0.07619733808446187,
+      "dayClusteredSeCents": 0.32025574063087164,
+      "dayClusteredCi95": {
+        "low": -0.6812074885075496,
+        "high": 0.8336021646764733
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": -1.8190476190476195
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": 1.0977272727272729
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": -0.6045977011494256
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 0.3370786516853931
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": 0.20465116279069764
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": 0.44666666666666655
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 0.24222222222222223
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 0.7048780487804878
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": 0.08419540229885053,
+      "allEntryIncrementalUpperMeanCents": 0.08419540229885053,
+      "decisionClass": "results-sensitive-to-latency-or-fees",
+      "decisionNote": "Sign of mean incremental vs liquidation flips across delay grid."
+    },
+    {
+      "policyId": "cont_p10_gb3_fixed",
+      "delayMs": 3000,
+      "quantity": 5,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": 0.06839080459770126,
+      "medianIncrementalNetCents": 0,
+      "meanPolicyNetCents": 2.888793103448275,
+      "meanLiquidateNetCents": 2.8204022988505733,
+      "meanWinnerIncrementalCents": 4.431615120274929,
+      "meanLoserIncrementalCents": -4.404255319148949,
+      "nIncrementalWins": 291,
+      "nIncrementalLosses": 282,
+      "nIncrementalTies": 123,
+      "pTargetFirst": 0.47270114942528735,
+      "givebackDistribution": {
+        "n": 367,
+        "mean": -3.068119891008174,
+        "median": -3,
+        "p10": -3,
+        "p25": -3,
+        "p75": -3,
+        "p90": -3,
+        "min": -10,
+        "max": -3
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": 0.06839080459770061,
+        "median": 0,
+        "p10": -5.7,
+        "p25": -2.9999999999999996,
+        "p75": 3.9999999999999996,
+        "p90": 5.4,
+        "min": -29.599999999999998,
+        "max": 16.400000000000002
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 28765.67816091954,
+        "median": 13127,
+        "p10": 3347.5,
+        "p25": 6182.25,
+        "p75": 28470.75,
+        "p90": 64557,
+        "min": 2753,
+        "max": 366274
+      },
+      "dayClusteredMeanIncrementalCents": 0.06174164991519364,
+      "dayClusteredSeCents": 0.29414870944386856,
+      "dayClusteredCi95": {
+        "low": -0.6339200479195556,
+        "high": 0.7574033477499428
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": -1.485714285714285
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": 1.1454545454545457
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": -0.43448275862068964
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 0.7662921348314611
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": -0.27441860465116286
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": -0.1400000000000001
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 0.2777777777777777
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 0.6390243902439023
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": 0.06839080459770126,
+      "allEntryIncrementalUpperMeanCents": 0.06839080459770126,
+      "decisionClass": "results-sensitive-to-latency-or-fees",
+      "decisionNote": "Sign of mean incremental vs liquidation flips across delay grid."
+    },
+    {
+      "policyId": "cont_p10_gb3_fixed",
+      "delayMs": 5000,
+      "quantity": 5,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": -0.12298850574712607,
+      "medianIncrementalNetCents": 0,
+      "meanPolicyNetCents": 2.7339080459770124,
+      "meanLiquidateNetCents": 2.856896551724137,
+      "meanWinnerIncrementalCents": 4.165187713310594,
+      "meanLoserIncrementalCents": -5.023076923076937,
+      "nIncrementalWins": 293,
+      "nIncrementalLosses": 260,
+      "nIncrementalTies": 143,
+      "pTargetFirst": 0.47270114942528735,
+      "givebackDistribution": {
+        "n": 367,
+        "mean": -3.068119891008174,
+        "median": -3,
+        "p10": -3,
+        "p25": -3,
+        "p75": -3,
+        "p90": -3,
+        "min": -10,
+        "max": -3
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": -0.12298850574712634,
+        "median": 0,
+        "p10": -6.2,
+        "p25": -2.2,
+        "p75": 3.2,
+        "p90": 5.3999999999999995,
+        "min": -35,
+        "max": 16.6
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 30767.399425287356,
+        "median": 15132.5,
+        "p10": 5347.5,
+        "p25": 8166.75,
+        "p75": 30442.5,
+        "p90": 66553,
+        "min": 4750,
+        "max": 368415
+      },
+      "dayClusteredMeanIncrementalCents": -0.13184644208717847,
+      "dayClusteredSeCents": 0.27917298750201575,
+      "dayClusteredCi95": {
+        "low": -0.7920905575294457,
+        "high": 0.5283976733550888
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": -1.7452380952380948
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": 0.7272727272727274
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": -0.31954022988505754
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 0.7168539325842697
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": -0.4372093023255813
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": -0.27111111111111125
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 0.06444444444444444
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 0.20975609756097555
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": -0.12298850574712607,
+      "allEntryIncrementalUpperMeanCents": -0.12298850574712607,
+      "decisionClass": "results-sensitive-to-latency-or-fees",
+      "decisionNote": "Sign of mean incremental vs liquidation flips across delay grid."
+    },
+    {
+      "policyId": "cont_p15_gb5_fixed",
+      "delayMs": 0,
+      "quantity": 1,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": 2.2011494252873565,
+      "medianIncrementalNetCents": -2,
+      "meanPolicyNetCents": 3.021551724137931,
+      "meanLiquidateNetCents": 0.8204022988505747,
+      "meanWinnerIncrementalCents": 9.866894197952218,
+      "meanLoserIncrementalCents": -3.4668367346938775,
+      "nIncrementalWins": 293,
+      "nIncrementalLosses": 392,
+      "nIncrementalTies": 11,
+      "pTargetFirst": 0.35201149425287354,
+      "givebackDistribution": {
+        "n": 405,
+        "mean": -5.046913580246914,
+        "median": -5,
+        "p10": -5,
+        "p25": -5,
+        "p75": -5,
+        "p90": -5,
+        "min": -10,
+        "max": -5
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": 2.2011494252873565,
+        "median": -2,
+        "p10": -4,
+        "p25": -4,
+        "p75": 10,
+        "p90": 11,
+        "min": -6,
+        "max": 13
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 75785.61637931035,
+        "median": 33847.5,
+        "p10": 4535,
+        "p25": 11973.5,
+        "p75": 74637.5,
+        "p90": 190851.5,
+        "min": 0,
+        "max": 584881
+      },
+      "dayClusteredMeanIncrementalCents": 2.2010287357205023,
+      "dayClusteredSeCents": 0.12580927486090573,
+      "dayClusteredCi95": {
+        "low": 1.9034898006744603,
+        "high": 2.4985676707665445
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": 1.7738095238095237
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": 2.5681818181818183
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": 2.4942528735632186
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 1.7078651685393258
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": 2.6744186046511627
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": 2.1444444444444444
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 2.111111111111111
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 2.1341463414634148
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": 2.2011494252873565,
+      "allEntryIncrementalUpperMeanCents": 2.2011494252873565,
+      "decisionClass": "results-sensitive-to-latency-or-fees",
+      "decisionNote": "Sign of mean incremental vs liquidation flips across delay grid."
+    },
+    {
+      "policyId": "cont_p15_gb5_fixed",
+      "delayMs": 1000,
+      "quantity": 1,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": 0.041666666666666664,
+      "medianIncrementalNetCents": -2,
+      "meanPolicyNetCents": 2.2255747126436782,
+      "meanLiquidateNetCents": 2.1839080459770117,
+      "meanWinnerIncrementalCents": 9.04406779661017,
+      "meanLoserIncrementalCents": -7.094086021505376,
+      "nIncrementalWins": 295,
+      "nIncrementalLosses": 372,
+      "nIncrementalTies": 29,
+      "pTargetFirst": 0.35201149425287354,
+      "givebackDistribution": {
+        "n": 405,
+        "mean": -5.046913580246914,
+        "median": -5,
+        "p10": -5,
+        "p25": -5,
+        "p75": -5,
+        "p90": -5,
+        "min": -10,
+        "max": -5
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": 0.041666666666666664,
+        "median": -2,
+        "p10": -9,
+        "p25": -6,
+        "p75": 9,
+        "p90": 11,
+        "min": -57,
+        "max": 16
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 76504.94109195402,
+        "median": 34603,
+        "p10": 5289.5,
+        "p25": 12724.75,
+        "p75": 75427.25,
+        "p90": 191609,
+        "min": 752,
+        "max": 584881
+      },
+      "dayClusteredMeanIncrementalCents": 0.037427840087156106,
+      "dayClusteredSeCents": 0.24622970337952313,
+      "dayClusteredCi95": {
+        "low": -0.5449054084054161,
+        "high": 0.6197610885797284
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": -1.380952380952381
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": -0.4772727272727273
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": -0.09195402298850575
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 0.15730337078651685
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": 0.8023255813953488
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": 0.26666666666666666
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 0.5111111111111111
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 0.5121951219512195
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": 0.041666666666666664,
+      "allEntryIncrementalUpperMeanCents": 0.041666666666666664,
+      "decisionClass": "results-sensitive-to-latency-or-fees",
+      "decisionNote": "Sign of mean incremental vs liquidation flips across delay grid."
+    },
+    {
+      "policyId": "cont_p15_gb5_fixed",
+      "delayMs": 3000,
+      "quantity": 1,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": 0.07758620689655173,
+      "medianIncrementalNetCents": 0,
+      "meanPolicyNetCents": 2.1580459770114944,
+      "meanLiquidateNetCents": 2.0804597701149423,
+      "meanWinnerIncrementalCents": 8.348387096774193,
+      "meanLoserIncrementalCents": -7.323699421965318,
+      "nIncrementalWins": 310,
+      "nIncrementalLosses": 346,
+      "nIncrementalTies": 40,
+      "pTargetFirst": 0.35201149425287354,
+      "givebackDistribution": {
+        "n": 405,
+        "mean": -5.046913580246914,
+        "median": -5,
+        "p10": -5,
+        "p25": -5,
+        "p75": -5,
+        "p90": -5,
+        "min": -10,
+        "max": -5
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": 0.07758620689655173,
+        "median": 0,
+        "p10": -10,
+        "p25": -6,
+        "p75": 8,
+        "p90": 11,
+        "min": -31,
+        "max": 21
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 78374.2040229885,
+        "median": 36599.5,
+        "p10": 7288,
+        "p25": 14743.75,
+        "p75": 77639.25,
+        "p90": 193609.5,
+        "min": 2753,
+        "max": 584881
+      },
+      "dayClusteredMeanIncrementalCents": 0.07638323958243684,
+      "dayClusteredSeCents": 0.19205081253677547,
+      "dayClusteredCi95": {
+        "low": -0.37781693206703715,
+        "high": 0.5305834112319109
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": -0.7857142857142857
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": -0.5340909090909091
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": -0.011494252873563218
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 0.6404494382022472
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": 0.6162790697674418
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": -0.18888888888888888
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 0.4111111111111111
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 0.4634146341463415
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": 0.07758620689655173,
+      "allEntryIncrementalUpperMeanCents": 0.07758620689655173,
+      "decisionClass": "results-sensitive-to-latency-or-fees",
+      "decisionNote": "Sign of mean incremental vs liquidation flips across delay grid."
+    },
+    {
+      "policyId": "cont_p15_gb5_fixed",
+      "delayMs": 5000,
+      "quantity": 1,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": -0.07758620689655173,
+      "medianIncrementalNetCents": 0,
+      "meanPolicyNetCents": 2.0373563218390807,
+      "meanLiquidateNetCents": 2.1149425287356323,
+      "meanWinnerIncrementalCents": 8.083870967741936,
+      "meanLoserIncrementalCents": -7.710843373493976,
+      "nIncrementalWins": 310,
+      "nIncrementalLosses": 332,
+      "nIncrementalTies": 54,
+      "pTargetFirst": 0.35201149425287354,
+      "givebackDistribution": {
+        "n": 405,
+        "mean": -5.046913580246914,
+        "median": -5,
+        "p10": -5,
+        "p25": -5,
+        "p75": -5,
+        "p90": -5,
+        "min": -10,
+        "max": -5
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": -0.07758620689655173,
+        "median": 0,
+        "p10": -11,
+        "p25": -6,
+        "p75": 8,
+        "p90": 11,
+        "min": -35,
+        "max": 23
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 80241.6709770115,
+        "median": 38621.5,
+        "p10": 9310,
+        "p25": 16761,
+        "p75": 79391.25,
+        "p90": 195650,
+        "min": 4752,
+        "max": 584881
+      },
+      "dayClusteredMeanIncrementalCents": -0.0843471883709094,
+      "dayClusteredSeCents": 0.2085945639716781,
+      "dayClusteredCi95": {
+        "low": -0.5776733321639281,
+        "high": 0.4089789554221094
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": -0.9404761904761905
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": -0.75
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": -0.3333333333333333
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 0.8876404494382022
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": 0.05813953488372093
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": -0.011111111111111112
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 0.37777777777777777
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 0.036585365853658534
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": -0.07758620689655173,
+      "allEntryIncrementalUpperMeanCents": -0.07758620689655173,
+      "decisionClass": "results-sensitive-to-latency-or-fees",
+      "decisionNote": "Sign of mean incremental vs liquidation flips across delay grid."
+    },
+    {
+      "policyId": "cont_p15_gb5_fixed",
+      "delayMs": 0,
+      "quantity": 5,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": 2.152011494252869,
+      "medianIncrementalNetCents": -2.2,
+      "meanPolicyNetCents": 3.7129310344827657,
+      "meanLiquidateNetCents": 1.5609195402298817,
+      "meanWinnerIncrementalCents": 9.851877133105804,
+      "meanLoserIncrementalCents": -3.5428571428571556,
+      "nIncrementalWins": 293,
+      "nIncrementalLosses": 392,
+      "nIncrementalTies": 11,
+      "pTargetFirst": 0.35201149425287354,
+      "givebackDistribution": {
+        "n": 405,
+        "mean": -5.046913580246914,
+        "median": -5,
+        "p10": -5,
+        "p25": -5,
+        "p75": -5,
+        "p90": -5,
+        "min": -10,
+        "max": -5
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": 2.152011494252869,
+        "median": -2.2,
+        "p10": -4.2,
+        "p25": -4,
+        "p75": 10.2,
+        "p90": 11,
+        "min": -6.199999999999999,
+        "max": 12.6
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 75785.68534482758,
+        "median": 33847.5,
+        "p10": 4535,
+        "p25": 11973.5,
+        "p75": 74637.5,
+        "p90": 190851.5,
+        "min": 0,
+        "max": 584881
+      },
+      "dayClusteredMeanIncrementalCents": 2.1520956963961493,
+      "dayClusteredSeCents": 0.12724440916869761,
+      "dayClusteredCi95": {
+        "low": 1.8511626687121794,
+        "high": 2.453028724080119
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": 1.7333333333333332
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": 2.504545454545455
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": 2.4620689655172416
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 1.6539325842696622
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": 2.6441860465116274
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": 2.0955555555555567
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 2.037777777777779
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 2.085365853658538
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": 2.152011494252869,
+      "allEntryIncrementalUpperMeanCents": 2.152011494252869,
+      "decisionClass": "results-sensitive-to-latency-or-fees",
+      "decisionNote": "Sign of mean incremental vs liquidation flips across delay grid."
+    },
+    {
+      "policyId": "cont_p15_gb5_fixed",
+      "delayMs": 1000,
+      "quantity": 5,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": 0.0218390804597712,
+      "medianIncrementalNetCents": -2.1999999999999997,
+      "meanPolicyNetCents": 2.9488505747126497,
+      "meanLiquidateNetCents": 2.927011494252873,
+      "meanWinnerIncrementalCents": 9.014915254237295,
+      "meanLoserIncrementalCents": -7.108064516129027,
+      "nIncrementalWins": 295,
+      "nIncrementalLosses": 372,
+      "nIncrementalTies": 29,
+      "pTargetFirst": 0.35201149425287354,
+      "givebackDistribution": {
+        "n": 405,
+        "mean": -5.046913580246914,
+        "median": -5,
+        "p10": -5,
+        "p25": -5,
+        "p75": -5,
+        "p90": -5,
+        "min": -10,
+        "max": -5
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": 0.02183908045978488,
+        "median": -2.1999999999999997,
+        "p10": -9.299999999999999,
+        "p25": -6.2,
+        "p75": 9.399999999999999,
+        "p90": 10.600000000000001,
+        "min": -56.8,
+        "max": 15.8
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 76505.0775862069,
+        "median": 34603,
+        "p10": 5289.5,
+        "p25": 12724.75,
+        "p75": 75427.25,
+        "p90": 191609,
+        "min": 752,
+        "max": 584881
+      },
+      "dayClusteredMeanIncrementalCents": 0.018307399178798242,
+      "dayClusteredSeCents": 0.2519630884320153,
+      "dayClusteredCi95": {
+        "low": -0.577585304962918,
+        "high": 0.6142001033205144
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": -1.404761904761904
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": -0.5545454545454546
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": -0.10344827586206895
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 0.14606741573033669
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": 0.8232558139534883
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": 0.2288888888888889
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 0.4622222222222221
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 0.5487804878048773
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": 0.0218390804597712,
+      "allEntryIncrementalUpperMeanCents": 0.0218390804597712,
+      "decisionClass": "results-sensitive-to-latency-or-fees",
+      "decisionNote": "Sign of mean incremental vs liquidation flips across delay grid."
+    },
+    {
+      "policyId": "cont_p15_gb5_fixed",
+      "delayMs": 3000,
+      "quantity": 5,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": 0.04310344827586254,
+      "medianIncrementalNetCents": 0,
+      "meanPolicyNetCents": 2.863505747126442,
+      "meanLiquidateNetCents": 2.8204022988505733,
+      "meanWinnerIncrementalCents": 8.28516129032259,
+      "meanLoserIncrementalCents": -7.315273775216132,
+      "nIncrementalWins": 310,
+      "nIncrementalLosses": 347,
+      "nIncrementalTies": 39,
+      "pTargetFirst": 0.35201149425287354,
+      "givebackDistribution": {
+        "n": 405,
+        "mean": -5.046913580246914,
+        "median": -5,
+        "p10": -5,
+        "p25": -5,
+        "p75": -5,
+        "p90": -5,
+        "min": -10,
+        "max": -5
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": 0.04310344827586883,
+        "median": 0,
+        "p10": -10.200000000000001,
+        "p25": -6.2,
+        "p75": 8.25,
+        "p90": 10.600000000000001,
+        "min": -31.200000000000003,
+        "max": 20.8
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 78374.52298850575,
+        "median": 36599.5,
+        "p10": 7288,
+        "p25": 14743.75,
+        "p75": 77639.25,
+        "p90": 193609.5,
+        "min": 2753,
+        "max": 584881
+      },
+      "dayClusteredMeanIncrementalCents": 0.04239735537263261,
+      "dayClusteredSeCents": 0.1964140791763044,
+      "dayClusteredCi95": {
+        "low": -0.42212194187932733,
+        "high": 0.5069166526245925
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": -0.8190476190476187
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": -0.6181818181818179
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": -0.018390804597701114
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 0.6134831460674158
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": 0.5930232558139535
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": -0.22888888888888875
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 0.348888888888889
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 0.4682926829268288
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": 0.04310344827586254,
+      "allEntryIncrementalUpperMeanCents": 0.04310344827586254,
+      "decisionClass": "results-sensitive-to-latency-or-fees",
+      "decisionNote": "Sign of mean incremental vs liquidation flips across delay grid."
+    },
+    {
+      "policyId": "cont_p15_gb5_fixed",
+      "delayMs": 5000,
+      "quantity": 5,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": -0.11954022988505719,
+      "medianIncrementalNetCents": 0,
+      "meanPolicyNetCents": 2.7373563218390853,
+      "meanLiquidateNetCents": 2.856896551724137,
+      "meanWinnerIncrementalCents": 8.029677419354845,
+      "meanLoserIncrementalCents": -7.748192771084334,
+      "nIncrementalWins": 310,
+      "nIncrementalLosses": 332,
+      "nIncrementalTies": 54,
+      "pTargetFirst": 0.35201149425287354,
+      "givebackDistribution": {
+        "n": 405,
+        "mean": -5.046913580246914,
+        "median": -5,
+        "p10": -5,
+        "p25": -5,
+        "p75": -5,
+        "p90": -5,
+        "min": -10,
+        "max": -5
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": -0.11954022988504896,
+        "median": 0,
+        "p10": -11.2,
+        "p25": -6.2,
+        "p75": 8.200000000000001,
+        "p90": 10.600000000000001,
+        "min": -35,
+        "max": 22.8
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 80241.7672413793,
+        "median": 38621.5,
+        "p10": 9310,
+        "p25": 16761,
+        "p75": 79391.25,
+        "p90": 195650,
+        "min": 4752,
+        "max": 584881
+      },
+      "dayClusteredMeanIncrementalCents": -0.12565240543200767,
+      "dayClusteredSeCents": 0.21112225319989023,
+      "dayClusteredCi95": {
+        "low": -0.6249565342497481,
+        "high": 0.37365172338573277
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": -0.985714285714286
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": -0.8522727272727273
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": -0.3310344827586204
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 0.8292134831460674
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": 0.020930232558139496
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": -0.08222222222222239
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 0.34222222222222215
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 0.05365853658536579
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": -0.11954022988505719,
+      "allEntryIncrementalUpperMeanCents": -0.11954022988505719,
+      "decisionClass": "results-sensitive-to-latency-or-fees",
+      "decisionNote": "Sign of mean incremental vs liquidation flips across delay grid."
+    },
+    {
+      "policyId": "cont_p20_gb5_fixed",
+      "delayMs": 0,
+      "quantity": 1,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": 2.714080459770115,
+      "medianIncrementalNetCents": -3,
+      "meanPolicyNetCents": 3.5344827586206895,
+      "meanLiquidateNetCents": 0.8204022988505747,
+      "meanWinnerIncrementalCents": 13.774193548387096,
+      "meanLoserIncrementalCents": -3.494279176201373,
+      "nIncrementalWins": 248,
+      "nIncrementalLosses": 437,
+      "nIncrementalTies": 11,
+      "pTargetFirst": 0.23994252873563218,
+      "givebackDistribution": {
+        "n": 450,
+        "mean": -5.044444444444444,
+        "median": -5,
+        "p10": -5,
+        "p25": -5,
+        "p75": -5,
+        "p90": -5,
+        "min": -10,
+        "max": -5
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": 2.714080459770115,
+        "median": -3,
+        "p10": -4,
+        "p25": -4,
+        "p75": 14,
+        "p90": 16,
+        "min": -6,
+        "max": 18
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 109684.74712643678,
+        "median": 46681.5,
+        "p10": 5589,
+        "p25": 15370.75,
+        "p75": 126398,
+        "p90": 371553.5,
+        "min": 0,
+        "max": 599372
+      },
+      "dayClusteredMeanIncrementalCents": 2.71575440674577,
+      "dayClusteredSeCents": 0.15834750271529116,
+      "dayClusteredCi95": {
+        "low": 2.3412625628241064,
+        "high": 3.0902462506674335
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": 2.4642857142857144
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": 2.2954545454545454
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": 2.8505747126436782
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 1.9213483146067416
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": 3.2209302325581395
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": 3.1333333333333333
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 2.888888888888889
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 2.951219512195122
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": 2.714080459770115,
+      "allEntryIncrementalUpperMeanCents": 2.714080459770115,
+      "decisionClass": "positive-but-fragile-exploratory",
+      "decisionNote": "Positive mean incremental 2.714¢ but below materiality / CI-excludes-zero bar, or G fragility (≤8)."
+    },
+    {
+      "policyId": "cont_p20_gb5_fixed",
+      "delayMs": 1000,
+      "quantity": 1,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": 0.2025862068965517,
+      "medianIncrementalNetCents": -4,
+      "meanPolicyNetCents": 2.3864942528735633,
+      "meanLiquidateNetCents": 2.1839080459770117,
+      "meanWinnerIncrementalCents": 12.354085603112841,
+      "meanLoserIncrementalCents": -7.328502415458937,
+      "nIncrementalWins": 257,
+      "nIncrementalLosses": 414,
+      "nIncrementalTies": 25,
+      "pTargetFirst": 0.23994252873563218,
+      "givebackDistribution": {
+        "n": 450,
+        "mean": -5.044444444444444,
+        "median": -5,
+        "p10": -5,
+        "p25": -5,
+        "p75": -5,
+        "p90": -5,
+        "min": -10,
+        "max": -5
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": 0.2025862068965517,
+        "median": -4,
+        "p10": -10,
+        "p25": -7,
+        "p75": 11,
+        "p90": 15,
+        "min": -57,
+        "max": 26
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 110367.5316091954,
+        "median": 47457.5,
+        "p10": 6373.5,
+        "p25": 16128.75,
+        "p75": 126921.5,
+        "p90": 372374.5,
+        "min": 752,
+        "max": 599372
+      },
+      "dayClusteredMeanIncrementalCents": 0.19710793989047137,
+      "dayClusteredSeCents": 0.31226668962892506,
+      "dayClusteredCi95": {
+        "low": -0.5414027810819365,
+        "high": 0.9356186608628793
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": -0.9761904761904762
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": -0.9318181818181818
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": -0.40229885057471265
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 0.033707865168539325
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": 0.9651162790697675
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": 1.0333333333333334
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 1.1111111111111112
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 0.7439024390243902
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": 0.2025862068965517,
+      "allEntryIncrementalUpperMeanCents": 0.2025862068965517,
+      "decisionClass": "positive-but-fragile-exploratory",
+      "decisionNote": "Positive mean incremental 0.203¢ but below materiality / CI-excludes-zero bar, or G fragility (≤8)."
+    },
+    {
+      "policyId": "cont_p20_gb5_fixed",
+      "delayMs": 3000,
+      "quantity": 1,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": 0.22126436781609196,
+      "medianIncrementalNetCents": -2,
+      "meanPolicyNetCents": 2.3017241379310347,
+      "meanLiquidateNetCents": 2.0804597701149423,
+      "meanWinnerIncrementalCents": 11.238434163701067,
+      "meanLoserIncrementalCents": -7.863874345549738,
+      "nIncrementalWins": 281,
+      "nIncrementalLosses": 382,
+      "nIncrementalTies": 33,
+      "pTargetFirst": 0.23994252873563218,
+      "givebackDistribution": {
+        "n": 450,
+        "mean": -5.044444444444444,
+        "median": -5,
+        "p10": -5,
+        "p25": -5,
+        "p75": -5,
+        "p90": -5,
+        "min": -10,
+        "max": -5
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": 0.22126436781609196,
+        "median": -2,
+        "p10": -11,
+        "p25": -7,
+        "p75": 10,
+        "p90": 15,
+        "min": -47,
+        "max": 28
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 112141.58189655172,
+        "median": 49433.5,
+        "p10": 8363.5,
+        "p25": 18121.75,
+        "p75": 128861,
+        "p90": 373825.5,
+        "min": 2753,
+        "max": 599372
+      },
+      "dayClusteredMeanIncrementalCents": 0.21588615520206517,
+      "dayClusteredSeCents": 0.26327805745161476,
+      "dayClusteredCi95": {
+        "low": -0.40676645067100375,
+        "high": 0.838538761075134
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": -0.5714285714285714
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": -1.0113636363636365
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": -0.3103448275862069
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 0.6292134831460674
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": 0.8953488372093024
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": 0.6555555555555556
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 0.9888888888888889
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 0.45121951219512196
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": 0.22126436781609196,
+      "allEntryIncrementalUpperMeanCents": 0.22126436781609196,
+      "decisionClass": "positive-but-fragile-exploratory",
+      "decisionNote": "Positive mean incremental 0.221¢ but below materiality / CI-excludes-zero bar, or G fragility (≤8)."
+    },
+    {
+      "policyId": "cont_p20_gb5_fixed",
+      "delayMs": 5000,
+      "quantity": 1,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": 0.07902298850574713,
+      "medianIncrementalNetCents": -1,
+      "meanPolicyNetCents": 2.1939655172413794,
+      "meanLiquidateNetCents": 2.1149425287356323,
+      "meanWinnerIncrementalCents": 10.78397212543554,
+      "meanLoserIncrementalCents": -8.351648351648352,
+      "nIncrementalWins": 287,
+      "nIncrementalLosses": 364,
+      "nIncrementalTies": 45,
+      "pTargetFirst": 0.23994252873563218,
+      "givebackDistribution": {
+        "n": 450,
+        "mean": -5.044444444444444,
+        "median": -5,
+        "p10": -5,
+        "p25": -5,
+        "p75": -5,
+        "p90": -5,
+        "min": -10,
+        "max": -5
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": 0.07902298850574713,
+        "median": -1,
+        "p10": -12,
+        "p25": -7,
+        "p75": 9,
+        "p90": 15,
+        "min": -51,
+        "max": 26
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 113913.95689655172,
+        "median": 51516,
+        "p10": 10360.5,
+        "p25": 20124.5,
+        "p75": 130860,
+        "p90": 374827,
+        "min": 4752,
+        "max": 599372
+      },
+      "dayClusteredMeanIncrementalCents": 0.0677210511368087,
+      "dayClusteredSeCents": 0.2845271016838199,
+      "dayClusteredCi95": {
+        "low": -0.6051855443454254,
+        "high": 0.7406276466190428
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": -0.5357142857142857
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": -1.2386363636363635
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": -0.4827586206896552
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 0.651685393258427
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": 0.23255813953488372
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": 0.8777777777777778
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 1.1222222222222222
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": -0.08536585365853659
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": 0.07902298850574713,
+      "allEntryIncrementalUpperMeanCents": 0.07902298850574713,
+      "decisionClass": "positive-but-fragile-exploratory",
+      "decisionNote": "Positive mean incremental 0.079¢ but below materiality / CI-excludes-zero bar, or G fragility (≤8)."
+    },
+    {
+      "policyId": "cont_p20_gb5_fixed",
+      "delayMs": 0,
+      "quantity": 5,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": 2.6416666666666546,
+      "medianIncrementalNetCents": -3,
+      "meanPolicyNetCents": 4.202586206896556,
+      "meanLiquidateNetCents": 1.5609195402298817,
+      "meanWinnerIncrementalCents": 13.690322580645176,
+      "meanLoserIncrementalCents": -3.5620137299771306,
+      "nIncrementalWins": 248,
+      "nIncrementalLosses": 437,
+      "nIncrementalTies": 11,
+      "pTargetFirst": 0.23994252873563218,
+      "givebackDistribution": {
+        "n": 450,
+        "mean": -5.044444444444444,
+        "median": -5,
+        "p10": -5,
+        "p25": -5,
+        "p75": -5,
+        "p90": -5,
+        "min": -10,
+        "max": -5
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": 2.6416666666666573,
+        "median": -3,
+        "p10": -4.2,
+        "p25": -4,
+        "p75": 14.2,
+        "p90": 15.8,
+        "min": -6.199999999999999,
+        "max": 17.8
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 109684.8275862069,
+        "median": 46681.5,
+        "p10": 5589,
+        "p25": 15370.75,
+        "p75": 126398,
+        "p90": 371553.5,
+        "min": 0,
+        "max": 599372
+      },
+      "dayClusteredMeanIncrementalCents": 2.643034177722722,
+      "dayClusteredSeCents": 0.15661347237890097,
+      "dayClusteredCi95": {
+        "low": 2.2726433155466212,
+        "high": 3.0134250398988227
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": 2.369047619047619
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": 2.186363636363638
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": 2.804597701149428
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 1.903370786516854
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": 3.1627906976744193
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": 3.064444444444447
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 2.8000000000000025
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 2.853658536585369
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": 2.6416666666666546,
+      "allEntryIncrementalUpperMeanCents": 2.6416666666666546,
+      "decisionClass": "positive-but-fragile-exploratory",
+      "decisionNote": "Positive mean incremental 2.642¢ but below materiality / CI-excludes-zero bar, or G fragility (≤8)."
+    },
+    {
+      "policyId": "cont_p20_gb5_fixed",
+      "delayMs": 1000,
+      "quantity": 5,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": 0.15689655172413897,
+      "medianIncrementalNetCents": -4.199999999999999,
+      "meanPolicyNetCents": 3.0839080459770156,
+      "meanLiquidateNetCents": 2.927011494252873,
+      "meanWinnerIncrementalCents": 12.255252918287944,
+      "meanLoserIncrementalCents": -7.343961352656992,
+      "nIncrementalWins": 257,
+      "nIncrementalLosses": 414,
+      "nIncrementalTies": 25,
+      "pTargetFirst": 0.23994252873563218,
+      "givebackDistribution": {
+        "n": 450,
+        "mean": -5.044444444444444,
+        "median": -5,
+        "p10": -5,
+        "p25": -5,
+        "p75": -5,
+        "p90": -5,
+        "min": -10,
+        "max": -5
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": 0.1568965517241581,
+        "median": -4.199999999999999,
+        "p10": -10.2,
+        "p25": -7,
+        "p75": 10.8,
+        "p90": 15.4,
+        "min": -56.8,
+        "max": 26
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 110367.81896551725,
+        "median": 47457.5,
+        "p10": 6373.5,
+        "p25": 16128.75,
+        "p75": 126921.5,
+        "p90": 372374.5,
+        "min": 752,
+        "max": 599372
+      },
+      "dayClusteredMeanIncrementalCents": 0.1515914017420049,
+      "dayClusteredSeCents": 0.3152575579596162,
+      "dayClusteredCi95": {
+        "low": -0.5939927228324874,
+        "high": 0.8971755263164972
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": -1.04047619047619
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": -1.036363636363637
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": -0.41379310344827597
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 0.03595505617977535
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": 0.9325581395348835
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": 0.9888888888888886
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 1.0288888888888885
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 0.7170731707317063
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": 0.15689655172413897,
+      "allEntryIncrementalUpperMeanCents": 0.15689655172413897,
+      "decisionClass": "positive-but-fragile-exploratory",
+      "decisionNote": "Positive mean incremental 0.157¢ but below materiality / CI-excludes-zero bar, or G fragility (≤8)."
+    },
+    {
+      "policyId": "cont_p20_gb5_fixed",
+      "delayMs": 3000,
+      "quantity": 5,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": 0.1612068965517246,
+      "medianIncrementalNetCents": -2,
+      "meanPolicyNetCents": 2.9816091954023043,
+      "meanLiquidateNetCents": 2.8204022988505733,
+      "meanWinnerIncrementalCents": 11.113879003558724,
+      "meanLoserIncrementalCents": -7.881675392670146,
+      "nIncrementalWins": 281,
+      "nIncrementalLosses": 382,
+      "nIncrementalTies": 33,
+      "pTargetFirst": 0.23994252873563218,
+      "givebackDistribution": {
+        "n": 450,
+        "mean": -5.044444444444444,
+        "median": -5,
+        "p10": -5,
+        "p25": -5,
+        "p75": -5,
+        "p90": -5,
+        "min": -10,
+        "max": -5
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": 0.1612068965517384,
+        "median": -2,
+        "p10": -11.2,
+        "p25": -7.2,
+        "p75": 9.6,
+        "p90": 14.8,
+        "min": -46.8,
+        "max": 28
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 112141.90086206897,
+        "median": 49433.5,
+        "p10": 8363.5,
+        "p25": 18121.75,
+        "p75": 128861,
+        "p90": 373825.5,
+        "min": 2753,
+        "max": 599372
+      },
+      "dayClusteredMeanIncrementalCents": 0.15618874448008244,
+      "dayClusteredSeCents": 0.26905912991234526,
+      "dayClusteredCi95": {
+        "low": -0.4801360977626141,
+        "high": 0.792513586722779
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": -0.6523809523809534
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": -1.140909090909091
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": -0.32643678160919537
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 0.6000000000000001
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": 0.8395348837209301
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": 0.6
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 0.8955555555555553
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 0.434146341463414
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": 0.1612068965517246,
+      "allEntryIncrementalUpperMeanCents": 0.1612068965517246,
+      "decisionClass": "positive-but-fragile-exploratory",
+      "decisionNote": "Positive mean incremental 0.161¢ but below materiality / CI-excludes-zero bar, or G fragility (≤8)."
+    },
+    {
+      "policyId": "cont_p20_gb5_fixed",
+      "delayMs": 5000,
+      "quantity": 5,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": 0.009195402298851246,
+      "medianIncrementalNetCents": -1,
+      "meanPolicyNetCents": 2.866091954022992,
+      "meanLiquidateNetCents": 2.856896551724137,
+      "meanWinnerIncrementalCents": 10.66062717770035,
+      "meanLoserIncrementalCents": -8.387912087912078,
+      "nIncrementalWins": 287,
+      "nIncrementalLosses": 364,
+      "nIncrementalTies": 45,
+      "pTargetFirst": 0.23994252873563218,
+      "givebackDistribution": {
+        "n": 450,
+        "mean": -5.044444444444444,
+        "median": -5,
+        "p10": -5,
+        "p25": -5,
+        "p75": -5,
+        "p90": -5,
+        "min": -10,
+        "max": -5
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": 0.009195402298863625,
+        "median": -1,
+        "p10": -12.4,
+        "p25": -7.199999999999999,
+        "p75": 8.75,
+        "p90": 14.8,
+        "min": -50.599999999999994,
+        "max": 26
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 113914.01149425287,
+        "median": 51516,
+        "p10": 10360.5,
+        "p25": 20124.5,
+        "p75": 130860,
+        "p90": 374827,
+        "min": 4752,
+        "max": 599372
+      },
+      "dayClusteredMeanIncrementalCents": -0.0014834233832808274,
+      "dayClusteredSeCents": 0.29063910675786536,
+      "dayClusteredCi95": {
+        "low": -0.6888449108656324,
+        "high": 0.6858780640990708
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": -0.6333333333333336
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": -1.386363636363637
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": -0.5241379310344829
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 0.606741573033708
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": 0.13953488372093004
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": 0.7888888888888889
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 1.0577777777777777
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": -0.060975609756097775
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": 0.009195402298851246,
+      "allEntryIncrementalUpperMeanCents": 0.009195402298851246,
+      "decisionClass": "positive-but-fragile-exploratory",
+      "decisionNote": "Positive mean incremental 0.009¢ but below materiality / CI-excludes-zero bar, or G fragility (≤8)."
+    },
+    {
+      "policyId": "cont_p30_gb10_fixed",
+      "delayMs": 0,
+      "quantity": 1,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": 3.8419540229885056,
+      "medianIncrementalNetCents": -7,
+      "meanPolicyNetCents": 4.662356321839081,
+      "meanLiquidateNetCents": 0.8204022988505747,
+      "meanWinnerIncrementalCents": 19.727574750830566,
+      "meanLoserIncrementalCents": -8.347826086956522,
+      "nIncrementalWins": 301,
+      "nIncrementalLosses": 391,
+      "nIncrementalTies": 4,
+      "pTargetFirst": 0.1752873563218391,
+      "givebackDistribution": {
+        "n": 396,
+        "mean": -10.045454545454545,
+        "median": -10,
+        "p10": -10,
+        "p25": -10,
+        "p75": -10,
+        "p90": -10,
+        "min": -12,
+        "max": -10
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": 3.8419540229885056,
+        "median": -7,
+        "p10": -9,
+        "p25": -9,
+        "p75": 20,
+        "p90": 26,
+        "min": -12,
+        "max": 33
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 212483.7974137931,
+        "median": 136640,
+        "p10": 15916.5,
+        "p25": 43825.5,
+        "p75": 378706.25,
+        "p90": 534960,
+        "min": 0,
+        "max": 599372
+      },
+      "dayClusteredMeanIncrementalCents": 3.8263466267430317,
+      "dayClusteredSeCents": 0.31189932449856994,
+      "dayClusteredCi95": {
+        "low": 3.0887047243039136,
+        "high": 4.56398852918215
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": 3.4404761904761907
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": 2.897727272727273
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": 4.379310344827586
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 4.797752808988764
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": 3.197674418604651
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": 5.2555555555555555
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 3.6666666666666665
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 2.975609756097561
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": 3.8419540229885056,
+      "allEntryIncrementalUpperMeanCents": 3.8419540229885056,
+      "decisionClass": "may-justify-future-independent-confirmation",
+      "decisionNote": "Positive mean incremental 3.842¢ with day-clustered CI excluding 0 (or single-day exploratory). Still outcome-informed / G≤8 fragile — not confirmation."
+    },
+    {
+      "policyId": "cont_p30_gb10_fixed",
+      "delayMs": 1000,
+      "quantity": 1,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": 1.1666666666666667,
+      "medianIncrementalNetCents": -6.5,
+      "meanPolicyNetCents": 3.3505747126436782,
+      "meanLiquidateNetCents": 2.1839080459770117,
+      "meanWinnerIncrementalCents": 17.903225806451612,
+      "meanLoserIncrementalCents": -12.50131926121372,
+      "nIncrementalWins": 310,
+      "nIncrementalLosses": 379,
+      "nIncrementalTies": 7,
+      "pTargetFirst": 0.1752873563218391,
+      "givebackDistribution": {
+        "n": 396,
+        "mean": -10.045454545454545,
+        "median": -10,
+        "p10": -10,
+        "p25": -10,
+        "p75": -10,
+        "p90": -10,
+        "min": -12,
+        "max": -10
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": 1.1666666666666667,
+        "median": -6.5,
+        "p10": -15,
+        "p25": -12,
+        "p75": 17,
+        "p90": 25,
+        "min": -68,
+        "max": 34
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 213054.4813218391,
+        "median": 137392.5,
+        "p10": 16697.5,
+        "p25": 44577.75,
+        "p75": 379473.75,
+        "p90": 534960,
+        "min": 753,
+        "max": 599372
+      },
+      "dayClusteredMeanIncrementalCents": 1.1466137637554115,
+      "dayClusteredSeCents": 0.4950629745405837,
+      "dayClusteredCi95": {
+        "low": -0.024210171033069106,
+        "high": 2.317437698543892
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": -0.7023809523809523
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": -0.625
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": 0.7701149425287356
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 3.056179775280899
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": 1.244186046511628
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": 2.966666666666667
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 1.3777777777777778
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 1.0853658536585367
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": 1.1666666666666667,
+      "allEntryIncrementalUpperMeanCents": 1.1666666666666667,
+      "decisionClass": "positive-but-fragile-exploratory",
+      "decisionNote": "Positive mean incremental 1.167¢ but below materiality / CI-excludes-zero bar, or G fragility (≤8)."
+    },
+    {
+      "policyId": "cont_p30_gb10_fixed",
+      "delayMs": 3000,
+      "quantity": 1,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": 1.2054597701149425,
+      "medianIncrementalNetCents": -4,
+      "meanPolicyNetCents": 3.285919540229885,
+      "meanLiquidateNetCents": 2.0804597701149423,
+      "meanWinnerIncrementalCents": 17.337579617834393,
+      "meanLoserIncrementalCents": -12.412398921832883,
+      "nIncrementalWins": 314,
+      "nIncrementalLosses": 371,
+      "nIncrementalTies": 11,
+      "pTargetFirst": 0.1752873563218391,
+      "givebackDistribution": {
+        "n": 396,
+        "mean": -10.045454545454545,
+        "median": -10,
+        "p10": -10,
+        "p25": -10,
+        "p75": -10,
+        "p90": -10,
+        "min": -12,
+        "max": -10
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": 1.2054597701149425,
+        "median": -4,
+        "p10": -17,
+        "p25": -12,
+        "p75": 17,
+        "p90": 24,
+        "min": -75,
+        "max": 35
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 214544.8103448276,
+        "median": 139390.5,
+        "p10": 18692,
+        "p25": 46577.25,
+        "p75": 381496,
+        "p90": 534960,
+        "min": 2777,
+        "max": 599372
+      },
+      "dayClusteredMeanIncrementalCents": 1.1878900272711301,
+      "dayClusteredSeCents": 0.46069479544946124,
+      "dayClusteredCi95": {
+        "low": 0.0983468360331543,
+        "high": 2.277433218509106
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": -0.21428571428571427
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": 0
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": 0.5517241379310345
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 3.662921348314607
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": 1.4767441860465116
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": 2.4444444444444446
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 0.7888888888888889
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 0.7926829268292683
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": 1.2054597701149425,
+      "allEntryIncrementalUpperMeanCents": 1.2054597701149425,
+      "decisionClass": "positive-but-fragile-exploratory",
+      "decisionNote": "Positive mean incremental 1.205¢ but below materiality / CI-excludes-zero bar, or G fragility (≤8)."
+    },
+    {
+      "policyId": "cont_p30_gb10_fixed",
+      "delayMs": 5000,
+      "quantity": 1,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": 0.9841954022988506,
+      "medianIncrementalNetCents": -3,
+      "meanPolicyNetCents": 3.0991379310344827,
+      "meanLiquidateNetCents": 2.1149425287356323,
+      "meanWinnerIncrementalCents": 16.75862068965517,
+      "meanLoserIncrementalCents": -12.875690607734807,
+      "nIncrementalWins": 319,
+      "nIncrementalLosses": 362,
+      "nIncrementalTies": 15,
+      "pTargetFirst": 0.1752873563218391,
+      "givebackDistribution": {
+        "n": 396,
+        "mean": -10.045454545454545,
+        "median": -10,
+        "p10": -10,
+        "p25": -10,
+        "p75": -10,
+        "p90": -10,
+        "min": -12,
+        "max": -10
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": 0.9841954022988506,
+        "median": -3,
+        "p10": -18,
+        "p25": -11,
+        "p75": 16,
+        "p90": 24,
+        "min": -66,
+        "max": 37
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 216032.5143678161,
+        "median": 141391.5,
+        "p10": 20698,
+        "p25": 48577.75,
+        "p75": 383348.5,
+        "p90": 534960,
+        "min": 4754,
+        "max": 599372
+      },
+      "dayClusteredMeanIncrementalCents": 0.9633686252390676,
+      "dayClusteredSeCents": 0.5107138162991209,
+      "dayClusteredCi95": {
+        "low": -0.2444695503083536,
+        "high": 2.171206800786489
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": -0.10714285714285714
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": -0.7840909090909091
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": 0.22988505747126436
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 3.247191011235955
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": 1.1395348837209303
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": 2.988888888888889
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 0.7
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 0.2926829268292683
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": 0.9841954022988506,
+      "allEntryIncrementalUpperMeanCents": 0.9841954022988506,
+      "decisionClass": "positive-but-fragile-exploratory",
+      "decisionNote": "Positive mean incremental 0.984¢ but below materiality / CI-excludes-zero bar, or G fragility (≤8)."
+    },
+    {
+      "policyId": "cont_p30_gb10_fixed",
+      "delayMs": 0,
+      "quantity": 5,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": 3.697413793103452,
+      "medianIncrementalNetCents": -7,
+      "meanPolicyNetCents": 5.258333333333336,
+      "meanLiquidateNetCents": 1.5609195402298817,
+      "meanWinnerIncrementalCents": 19.534883720930203,
+      "meanLoserIncrementalCents": -8.456777493606133,
+      "nIncrementalWins": 301,
+      "nIncrementalLosses": 391,
+      "nIncrementalTies": 4,
+      "pTargetFirst": 0.1752873563218391,
+      "givebackDistribution": {
+        "n": 396,
+        "mean": -10.045454545454545,
+        "median": -10,
+        "p10": -10,
+        "p25": -10,
+        "p75": -10,
+        "p90": -10,
+        "min": -12,
+        "max": -10
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": 3.6974137931034843,
+        "median": -7,
+        "p10": -9.4,
+        "p25": -9,
+        "p75": 19.200000000000003,
+        "p90": 26,
+        "min": -11.600000000000001,
+        "max": 32.8
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 212483.8275862069,
+        "median": 136640,
+        "p10": 15916.5,
+        "p25": 43825.5,
+        "p75": 378706.25,
+        "p90": 534960,
+        "min": 0,
+        "max": 599372
+      },
+      "dayClusteredMeanIncrementalCents": 3.6819899429415908,
+      "dayClusteredSeCents": 0.31190970454868805,
+      "dayClusteredCi95": {
+        "low": 2.9443234916839436,
+        "high": 4.419656394199238
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": 3.338095238095238
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": 2.7272727272727284
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": 4.19770114942529
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 4.671910112359553
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": 3.116279069767442
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": 5.111111111111115
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 3.4911111111111137
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 2.802439024390246
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": 3.697413793103452,
+      "allEntryIncrementalUpperMeanCents": 3.697413793103452,
+      "decisionClass": "may-justify-future-independent-confirmation",
+      "decisionNote": "Positive mean incremental 3.697¢ with day-clustered CI excluding 0 (or single-day exploratory). Still outcome-informed / G≤8 fragile — not confirmation."
+    },
+    {
+      "policyId": "cont_p30_gb10_fixed",
+      "delayMs": 1000,
+      "quantity": 5,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": 1.0396551724137926,
+      "medianIncrementalNetCents": -6.2,
+      "meanPolicyNetCents": 3.9666666666666663,
+      "meanLiquidateNetCents": 2.927011494252873,
+      "meanWinnerIncrementalCents": 17.681290322580622,
+      "meanLoserIncrementalCents": -12.553034300791523,
+      "nIncrementalWins": 310,
+      "nIncrementalLosses": 379,
+      "nIncrementalTies": 7,
+      "pTargetFirst": 0.1752873563218391,
+      "givebackDistribution": {
+        "n": 396,
+        "mean": -10.045454545454545,
+        "median": -10,
+        "p10": -10,
+        "p25": -10,
+        "p75": -10,
+        "p90": -10,
+        "min": -12,
+        "max": -10
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": 1.039655172413821,
+        "median": -6.2,
+        "p10": -15.4,
+        "p25": -12,
+        "p75": 17,
+        "p90": 25,
+        "min": -67.60000000000001,
+        "max": 34
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 213055.6063218391,
+        "median": 137392.5,
+        "p10": 16697.5,
+        "p25": 44577.75,
+        "p75": 379473.75,
+        "p90": 534960,
+        "min": 753,
+        "max": 599372
+      },
+      "dayClusteredMeanIncrementalCents": 1.0206250864910769,
+      "dayClusteredSeCents": 0.4928658398594474,
+      "dayClusteredCi95": {
+        "low": -0.14500262477651638,
+        "high": 2.1862527977586703
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": -0.7833333333333327
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": -0.8068181818181823
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": 0.648275862068965
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 2.937078651685393
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": 1.1558139534883718
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": 2.7933333333333343
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 1.2133333333333332
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 1.0073170731707315
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": 1.0396551724137926,
+      "allEntryIncrementalUpperMeanCents": 1.0396551724137926,
+      "decisionClass": "positive-but-fragile-exploratory",
+      "decisionNote": "Positive mean incremental 1.040¢ but below materiality / CI-excludes-zero bar, or G fragility (≤8)."
+    },
+    {
+      "policyId": "cont_p30_gb10_fixed",
+      "delayMs": 3000,
+      "quantity": 5,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": 1.0804597701149417,
+      "medianIncrementalNetCents": -3.9999999999999996,
+      "meanPolicyNetCents": 3.9008620689655165,
+      "meanLiquidateNetCents": 2.8204022988505733,
+      "meanWinnerIncrementalCents": 17.12802547770698,
+      "meanLoserIncrementalCents": -12.469541778975715,
+      "nIncrementalWins": 314,
+      "nIncrementalLosses": 371,
+      "nIncrementalTies": 11,
+      "pTargetFirst": 0.1752873563218391,
+      "givebackDistribution": {
+        "n": 396,
+        "mean": -10.045454545454545,
+        "median": -10,
+        "p10": -10,
+        "p25": -10,
+        "p75": -10,
+        "p90": -10,
+        "min": -12,
+        "max": -10
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": 1.080459770114974,
+        "median": -3.9999999999999996,
+        "p10": -16.6,
+        "p25": -11.6,
+        "p75": 17,
+        "p90": 24,
+        "min": -75.2,
+        "max": 35.4
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 214545.03879310345,
+        "median": 139390.5,
+        "p10": 18692,
+        "p25": 46577.25,
+        "p75": 381496,
+        "p90": 534960,
+        "min": 2777,
+        "max": 599372
+      },
+      "dayClusteredMeanIncrementalCents": 1.0640349527310895,
+      "dayClusteredSeCents": 0.4596682276081535,
+      "dayClusteredCi95": {
+        "low": -0.023080405562193596,
+        "high": 2.151150311024373
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": -0.3023809523809525
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": -0.17045454545454575
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": 0.44367816091953965
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 3.5528089887640455
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": 1.3953488372093024
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": 2.259999999999999
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 0.6088888888888893
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 0.7243902439024388
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": 1.0804597701149417,
+      "allEntryIncrementalUpperMeanCents": 1.0804597701149417,
+      "decisionClass": "positive-but-fragile-exploratory",
+      "decisionNote": "Positive mean incremental 1.080¢ but below materiality / CI-excludes-zero bar, or G fragility (≤8)."
+    },
+    {
+      "policyId": "cont_p30_gb10_fixed",
+      "delayMs": 5000,
+      "quantity": 5,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": 0.8548850574712644,
+      "medianIncrementalNetCents": -3,
+      "meanPolicyNetCents": 3.711781609195402,
+      "meanLiquidateNetCents": 2.856896551724137,
+      "meanWinnerIncrementalCents": 16.54608150470218,
+      "meanLoserIncrementalCents": -12.937016574585613,
+      "nIncrementalWins": 319,
+      "nIncrementalLosses": 362,
+      "nIncrementalTies": 15,
+      "pTargetFirst": 0.1752873563218391,
+      "givebackDistribution": {
+        "n": 396,
+        "mean": -10.045454545454545,
+        "median": -10,
+        "p10": -10,
+        "p25": -10,
+        "p75": -10,
+        "p90": -10,
+        "min": -12,
+        "max": -10
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": 0.8548850574712957,
+        "median": -3,
+        "p10": -18,
+        "p25": -11.4,
+        "p75": 16,
+        "p90": 23.799999999999997,
+        "min": -65.6,
+        "max": 37.4
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 216032.70833333334,
+        "median": 141391.5,
+        "p10": 20698,
+        "p25": 48577.75,
+        "p75": 383348.5,
+        "p90": 534960,
+        "min": 4754,
+        "max": 599372
+      },
+      "dayClusteredMeanIncrementalCents": 0.8356040181221965,
+      "dayClusteredSeCents": 0.50364831683269,
+      "dayClusteredCi95": {
+        "low": -0.3555242511871154,
+        "high": 2.0267322874315084
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": -0.19999999999999993
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": -0.9704545454545452
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": 0.1448275862068964
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 3.1325842696629227
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": 1.030232558139535
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": 2.7488888888888883
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 0.5377777777777779
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 0.2609756097560976
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": 0.8548850574712644,
+      "allEntryIncrementalUpperMeanCents": 0.8548850574712644,
+      "decisionClass": "positive-but-fragile-exploratory",
+      "decisionNote": "Positive mean incremental 0.855¢ but below materiality / CI-excludes-zero bar, or G fragility (≤8)."
+    },
+    {
+      "policyId": "cont_p15_gb5_trail",
+      "delayMs": 0,
+      "quantity": 1,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": 2.324712643678161,
+      "medianIncrementalNetCents": 1,
+      "meanPolicyNetCents": 3.1451149425287355,
+      "meanLiquidateNetCents": 0.8204022988505747,
+      "meanWinnerIncrementalCents": 6.140540540540541,
+      "meanLoserIncrementalCents": -2.5348837209302326,
+      "nIncrementalWins": 370,
+      "nIncrementalLosses": 258,
+      "nIncrementalTies": 68,
+      "pTargetFirst": 0.20114942528735633,
+      "givebackDistribution": {
+        "n": 526,
+        "mean": -1.726235741444867,
+        "median": -2,
+        "p10": -5,
+        "p25": -4,
+        "p75": 0,
+        "p90": 2,
+        "min": -10,
+        "max": 4
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": 2.324712643678161,
+        "median": 1,
+        "p10": -3,
+        "p25": -2,
+        "p75": 6,
+        "p90": 10,
+        "min": -6,
+        "max": 13
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 50051.91954022989,
+        "median": 19123.5,
+        "p10": 2789,
+        "p25": 7170.5,
+        "p75": 45188,
+        "p90": 97418,
+        "min": 0,
+        "max": 584881
+      },
+      "dayClusteredMeanIncrementalCents": 2.324195439713109,
+      "dayClusteredSeCents": 0.1570508984404334,
+      "dayClusteredCi95": {
+        "low": 1.952770064901484,
+        "high": 2.6956208145247342
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": 2.0833333333333335
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": 3.2613636363636362
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": 1.9080459770114941
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 2
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": 2.046511627906977
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": 2.488888888888889
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 2.2444444444444445
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 2.5609756097560976
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": 2.324712643678161,
+      "allEntryIncrementalUpperMeanCents": 2.324712643678161,
+      "decisionClass": "results-sensitive-to-latency-or-fees",
+      "decisionNote": "Sign of mean incremental vs liquidation flips across delay grid."
+    },
+    {
+      "policyId": "cont_p15_gb5_trail",
+      "delayMs": 1000,
+      "quantity": 1,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": -0.27011494252873564,
+      "medianIncrementalNetCents": -1.5,
+      "meanPolicyNetCents": 1.9137931034482758,
+      "meanLiquidateNetCents": 2.1839080459770117,
+      "meanWinnerIncrementalCents": 6.774703557312253,
+      "meanLoserIncrementalCents": -4.927461139896373,
+      "nIncrementalWins": 253,
+      "nIncrementalLosses": 386,
+      "nIncrementalTies": 57,
+      "pTargetFirst": 0.20114942528735633,
+      "givebackDistribution": {
+        "n": 526,
+        "mean": -1.726235741444867,
+        "median": -2,
+        "p10": -5,
+        "p25": -4,
+        "p75": 0,
+        "p90": 2,
+        "min": -10,
+        "max": 4
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": -0.27011494252873564,
+        "median": -1.5,
+        "p10": -7,
+        "p25": -4,
+        "p75": 4,
+        "p90": 10,
+        "min": -57,
+        "max": 16
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 50788.97701149425,
+        "median": 19895,
+        "p10": 3540,
+        "p25": 7923,
+        "p75": 45944.75,
+        "p90": 98185,
+        "min": 752,
+        "max": 584881
+      },
+      "dayClusteredMeanIncrementalCents": -0.2732025186080491,
+      "dayClusteredSeCents": 0.28878088338977215,
+      "dayClusteredCi95": {
+        "low": -0.9561693078248603,
+        "high": 0.4097642706087621
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": -1.4642857142857142
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": 0.375
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": -1.632183908045977
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 0.0449438202247191
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": 0.06976744186046512
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": -0.2222222222222222
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 0.15555555555555556
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 0.4878048780487805
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": -0.27011494252873564,
+      "allEntryIncrementalUpperMeanCents": -0.27011494252873564,
+      "decisionClass": "results-sensitive-to-latency-or-fees",
+      "decisionNote": "Sign of mean incremental vs liquidation flips across delay grid."
+    },
+    {
+      "policyId": "cont_p15_gb5_trail",
+      "delayMs": 3000,
+      "quantity": 1,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": -0.15517241379310345,
+      "medianIncrementalNetCents": -1,
+      "meanPolicyNetCents": 1.9252873563218391,
+      "meanLiquidateNetCents": 2.0804597701149423,
+      "meanWinnerIncrementalCents": 6.330798479087452,
+      "meanLoserIncrementalCents": -4.8708791208791204,
+      "nIncrementalWins": 263,
+      "nIncrementalLosses": 364,
+      "nIncrementalTies": 69,
+      "pTargetFirst": 0.20114942528735633,
+      "givebackDistribution": {
+        "n": 526,
+        "mean": -1.726235741444867,
+        "median": -2,
+        "p10": -5,
+        "p25": -4,
+        "p75": 0,
+        "p90": 2,
+        "min": -10,
+        "max": 4
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": -0.15517241379310345,
+        "median": -1,
+        "p10": -7,
+        "p25": -4,
+        "p75": 4,
+        "p90": 9,
+        "min": -31,
+        "max": 19
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 52705.00718390805,
+        "median": 21928.5,
+        "p10": 5541.5,
+        "p25": 9934.25,
+        "p75": 48015.5,
+        "p90": 100170.5,
+        "min": 2753,
+        "max": 584881
+      },
+      "dayClusteredMeanIncrementalCents": -0.15641752329273947,
+      "dayClusteredSeCents": 0.23564145802473327,
+      "dayClusteredCi95": {
+        "low": -0.7137095715212337,
+        "high": 0.4008745249357547
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": -0.9404761904761905
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": 0.2840909090909091
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": -1.1379310344827587
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 0.5280898876404494
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": -0.11627906976744186
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": -0.6555555555555556
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 0.3111111111111111
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 0.47560975609756095
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": -0.15517241379310345,
+      "allEntryIncrementalUpperMeanCents": -0.15517241379310345,
+      "decisionClass": "results-sensitive-to-latency-or-fees",
+      "decisionNote": "Sign of mean incremental vs liquidation flips across delay grid."
+    },
+    {
+      "policyId": "cont_p15_gb5_trail",
+      "delayMs": 5000,
+      "quantity": 1,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": -0.20545977011494254,
+      "medianIncrementalNetCents": 0,
+      "meanPolicyNetCents": 1.9094827586206897,
+      "meanLiquidateNetCents": 2.1149425287356323,
+      "meanWinnerIncrementalCents": 6.062271062271062,
+      "meanLoserIncrementalCents": -5.335311572700297,
+      "nIncrementalWins": 273,
+      "nIncrementalLosses": 337,
+      "nIncrementalTies": 86,
+      "pTargetFirst": 0.20114942528735633,
+      "givebackDistribution": {
+        "n": 526,
+        "mean": -1.726235741444867,
+        "median": -2,
+        "p10": -5,
+        "p25": -4,
+        "p75": 0,
+        "p90": 2,
+        "min": -10,
+        "max": 4
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": -0.20545977011494254,
+        "median": 0,
+        "p10": -8,
+        "p25": -4,
+        "p75": 4,
+        "p90": 9,
+        "min": -35,
+        "max": 19
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 54619.35488505747,
+        "median": 23879.5,
+        "p10": 7539,
+        "p25": 11947.5,
+        "p75": 49938.5,
+        "p90": 102262.5,
+        "min": 4752,
+        "max": 584881
+      },
+      "dayClusteredMeanIncrementalCents": -0.2120314658668169,
+      "dayClusteredSeCents": 0.19583561037143374,
+      "dayClusteredCi95": {
+        "low": -0.6751826843952577,
+        "high": 0.2511197526616239
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": -1.1428571428571428
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": 0.125
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": -0.9080459770114943
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 0.48314606741573035
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": -0.32558139534883723
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": -0.08888888888888889
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 0.1
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 0.06097560975609756
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": -0.20545977011494254,
+      "allEntryIncrementalUpperMeanCents": -0.20545977011494254,
+      "decisionClass": "results-sensitive-to-latency-or-fees",
+      "decisionNote": "Sign of mean incremental vs liquidation flips across delay grid."
+    },
+    {
+      "policyId": "cont_p15_gb5_trail",
+      "delayMs": 0,
+      "quantity": 5,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": 2.2784482758620705,
+      "medianIncrementalNetCents": 1,
+      "meanPolicyNetCents": 3.8393678160919578,
+      "meanLiquidateNetCents": 1.5609195402298817,
+      "meanWinnerIncrementalCents": 6.181917808219188,
+      "meanLoserIncrementalCents": -2.5891891891891916,
+      "nIncrementalWins": 365,
+      "nIncrementalLosses": 259,
+      "nIncrementalTies": 72,
+      "pTargetFirst": 0.20114942528735633,
+      "givebackDistribution": {
+        "n": 526,
+        "mean": -1.726235741444867,
+        "median": -2,
+        "p10": -5,
+        "p25": -4,
+        "p75": 0,
+        "p90": 2,
+        "min": -10,
+        "max": 4
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": 2.2784482758620674,
+        "median": 1,
+        "p10": -3.2,
+        "p25": -2,
+        "p75": 6.05,
+        "p90": 10.4,
+        "min": -5.4,
+        "max": 12.6
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 50051.949712643676,
+        "median": 19123.5,
+        "p10": 2790,
+        "p25": 7170.5,
+        "p75": 45188,
+        "p90": 97418,
+        "min": 0,
+        "max": 584881
+      },
+      "dayClusteredMeanIncrementalCents": 2.2774966673639163,
+      "dayClusteredSeCents": 0.1495670685417465,
+      "dayClusteredCi95": {
+        "low": 1.9237705502626858,
+        "high": 2.631222784465147
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": 2.088095238095238
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": 3.199999999999999
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": 1.9126436781609195
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 1.9573033707865166
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": 2.009302325581395
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": 2.451111111111111
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 2.1844444444444444
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 2.4170731707317077
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": 2.2784482758620705,
+      "allEntryIncrementalUpperMeanCents": 2.2784482758620705,
+      "decisionClass": "results-sensitive-to-latency-or-fees",
+      "decisionNote": "Sign of mean incremental vs liquidation flips across delay grid."
+    },
+    {
+      "policyId": "cont_p15_gb5_trail",
+      "delayMs": 1000,
+      "quantity": 5,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": -0.2764367816091942,
+      "medianIncrementalNetCents": -1.1999999999999997,
+      "meanPolicyNetCents": 2.650574712643681,
+      "meanLiquidateNetCents": 2.927011494252873,
+      "meanWinnerIncrementalCents": 6.771541501976299,
+      "meanLoserIncrementalCents": -4.936787564766861,
+      "nIncrementalWins": 253,
+      "nIncrementalLosses": 386,
+      "nIncrementalTies": 57,
+      "pTargetFirst": 0.20114942528735633,
+      "givebackDistribution": {
+        "n": 526,
+        "mean": -1.726235741444867,
+        "median": -2,
+        "p10": -5,
+        "p25": -4,
+        "p75": 0,
+        "p90": 2,
+        "min": -10,
+        "max": 4
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": -0.2764367816091979,
+        "median": -1.1999999999999997,
+        "p10": -7,
+        "p25": -4.2,
+        "p75": 4.2,
+        "p90": 10.2,
+        "min": -56.8,
+        "max": 15.8
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 50789.88505747126,
+        "median": 19895,
+        "p10": 3543,
+        "p25": 7923,
+        "p75": 45944.75,
+        "p90": 98185,
+        "min": 752,
+        "max": 584881
+      },
+      "dayClusteredMeanIncrementalCents": -0.2794352286305368,
+      "dayClusteredSeCents": 0.2894416490722447,
+      "dayClusteredCi95": {
+        "low": -0.9639647286863956,
+        "high": 0.40509427142532195
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": -1.4690476190476192
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": 0.3272727272727273
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": -1.6528735632183902
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 0.06067415730337073
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": 0.09534883720930233
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": -0.22444444444444445
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 0.14222222222222225
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 0.48536585365853635
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": -0.2764367816091942,
+      "allEntryIncrementalUpperMeanCents": -0.2764367816091942,
+      "decisionClass": "results-sensitive-to-latency-or-fees",
+      "decisionNote": "Sign of mean incremental vs liquidation flips across delay grid."
+    },
+    {
+      "policyId": "cont_p15_gb5_trail",
+      "delayMs": 3000,
+      "quantity": 5,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": -0.1715517241379299,
+      "medianIncrementalNetCents": -1,
+      "meanPolicyNetCents": 2.6488505747126476,
+      "meanLiquidateNetCents": 2.8204022988505733,
+      "meanWinnerIncrementalCents": 6.307984790874537,
+      "meanLoserIncrementalCents": -4.872328767123307,
+      "nIncrementalWins": 263,
+      "nIncrementalLosses": 365,
+      "nIncrementalTies": 68,
+      "pTargetFirst": 0.20114942528735633,
+      "givebackDistribution": {
+        "n": 526,
+        "mean": -1.726235741444867,
+        "median": -2,
+        "p10": -5,
+        "p25": -4,
+        "p75": 0,
+        "p90": 2,
+        "min": -10,
+        "max": 4
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": -0.17155172413793326,
+        "median": -1,
+        "p10": -7.199999999999999,
+        "p25": -4.2,
+        "p75": 4,
+        "p90": 9.4,
+        "min": -31.200000000000003,
+        "max": 18.8
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 52705.474137931036,
+        "median": 21928.5,
+        "p10": 5541.5,
+        "p25": 9934.25,
+        "p75": 48015.5,
+        "p90": 100170.5,
+        "min": 2753,
+        "max": 584881
+      },
+      "dayClusteredMeanIncrementalCents": -0.1728044701701579,
+      "dayClusteredSeCents": 0.23476107340990152,
+      "dayClusteredCi95": {
+        "low": -0.728014408784575,
+        "high": 0.38240546844425927
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": -0.9595238095238097
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": 0.24318181818181797
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": -1.1287356321839082
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 0.5303370786516854
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": -0.1255813953488373
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": -0.6933333333333334
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 0.30000000000000004
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 0.45121951219512196
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": -0.1715517241379299,
+      "allEntryIncrementalUpperMeanCents": -0.1715517241379299,
+      "decisionClass": "results-sensitive-to-latency-or-fees",
+      "decisionNote": "Sign of mean incremental vs liquidation flips across delay grid."
+    },
+    {
+      "policyId": "cont_p15_gb5_trail",
+      "delayMs": 5000,
+      "quantity": 5,
+      "n": 696,
+      "g": 8,
+      "nCompletedPaired": 696,
+      "nUnresolvedEither": 0,
+      "meanIncrementalNetCents": -0.23649425287356235,
+      "medianIncrementalNetCents": 0,
+      "meanPolicyNetCents": 2.620402298850577,
+      "meanLiquidateNetCents": 2.856896551724137,
+      "meanWinnerIncrementalCents": 6.049816849816865,
+      "meanLoserIncrementalCents": -5.389317507418415,
+      "nIncrementalWins": 273,
+      "nIncrementalLosses": 337,
+      "nIncrementalTies": 86,
+      "pTargetFirst": 0.20114942528735633,
+      "givebackDistribution": {
+        "n": 526,
+        "mean": -1.726235741444867,
+        "median": -2,
+        "p10": -5,
+        "p25": -4,
+        "p75": 0,
+        "p90": 2,
+        "min": -10,
+        "max": 4
+      },
+      "incrementalDistribution": {
+        "n": 696,
+        "mean": -0.23649425287356313,
+        "median": 0,
+        "p10": -7.4,
+        "p25": -4,
+        "p75": 4,
+        "p90": 8.600000000000001,
+        "min": -35,
+        "max": 19.6
+      },
+      "holdMsDistribution": {
+        "n": 696,
+        "mean": 54619.474137931036,
+        "median": 23879.5,
+        "p10": 7539,
+        "p25": 11947.5,
+        "p75": 49938.5,
+        "p90": 102262.5,
+        "min": 4752,
+        "max": 584881
+      },
+      "dayClusteredMeanIncrementalCents": -0.24298636977766225,
+      "dayClusteredSeCents": 0.1911292237610964,
+      "dayClusteredCi95": {
+        "low": -0.6950069839726553,
+        "high": 0.20903424441733076
+      },
+      "dailyMeanIncrementalCents": [
+        {
+          "utcDayKey": "2026-08-17",
+          "n": 84,
+          "mean": -1.154761904761905
+        },
+        {
+          "utcDayKey": "2026-08-18",
+          "n": 88,
+          "mean": 0.0704545454545452
+        },
+        {
+          "utcDayKey": "2026-08-19",
+          "n": 87,
+          "mean": -0.8850574712643678
+        },
+        {
+          "utcDayKey": "2026-08-25",
+          "n": 89,
+          "mean": 0.47415730337078654
+        },
+        {
+          "utcDayKey": "2026-08-26",
+          "n": 86,
+          "mean": -0.3697674418604652
+        },
+        {
+          "utcDayKey": "2026-09-01",
+          "n": 90,
+          "mean": -0.16888888888888928
+        },
+        {
+          "utcDayKey": "2026-09-02",
+          "n": 90,
+          "mean": 0.07777777777777799
+        },
+        {
+          "utcDayKey": "2026-09-10",
+          "n": 82,
+          "mean": 0.01219512195121949
+        }
+      ],
+      "allEntryIncrementalLowerMeanCents": -0.23649425287356235,
+      "allEntryIncrementalUpperMeanCents": -0.23649425287356235,
+      "decisionClass": "results-sensitive-to-latency-or-fees",
+      "decisionNote": "Sign of mean incremental vs liquidation flips across delay grid."
+    }
+  ],
+  "strata": [
+    {
+      "stratumId": "entry-ask-band",
+      "group": "ask_le_40",
+      "policyId": "cont_p15_gb5_fixed",
+      "delayMs": 0,
+      "quantity": 1,
+      "n": 1,
+      "g": 1,
+      "meanIncrementalNetCents": 11,
+      "pTargetFirst": 1,
+      "note": "Below N/G floor — exploratory only; not a subgroup winner selection."
+    },
+    {
+      "stratumId": "entry-ask-band",
+      "group": "ask_40_to_60",
+      "policyId": "cont_p15_gb5_fixed",
+      "delayMs": 0,
+      "quantity": 1,
+      "n": 149,
+      "g": 8,
+      "meanIncrementalNetCents": 2.2818791946308723,
+      "pTargetFirst": 0.4161073825503356,
+      "note": "Predeclared stratum; cutpoints not optimized."
+    },
+    {
+      "stratumId": "entry-ask-band",
+      "group": "ask_gt_60",
+      "policyId": "cont_p15_gb5_fixed",
+      "delayMs": 0,
+      "quantity": 1,
+      "n": 546,
+      "g": 8,
+      "meanIncrementalNetCents": 2.163003663003663,
+      "pTargetFirst": 0.3333333333333333,
+      "note": "Predeclared stratum; cutpoints not optimized."
+    },
+    {
+      "stratumId": "landmark-bid-band",
+      "group": "landmark_le_55",
+      "policyId": "cont_p15_gb5_fixed",
+      "delayMs": 0,
+      "quantity": 1,
+      "n": 31,
+      "g": 7,
+      "meanIncrementalNetCents": 3.032258064516129,
+      "pTargetFirst": 0.4838709677419355,
+      "note": "Predeclared stratum; cutpoints not optimized."
+    },
+    {
+      "stratumId": "landmark-bid-band",
+      "group": "landmark_56_70",
+      "policyId": "cont_p15_gb5_fixed",
+      "delayMs": 0,
+      "quantity": 1,
+      "n": 208,
+      "g": 8,
+      "meanIncrementalNetCents": 1.6394230769230769,
+      "pTargetFirst": 0.375,
+      "note": "Predeclared stratum; cutpoints not optimized."
+    },
+    {
+      "stratumId": "landmark-bid-band",
+      "group": "landmark_gt_70",
+      "policyId": "cont_p15_gb5_fixed",
+      "delayMs": 0,
+      "quantity": 1,
+      "n": 457,
+      "g": 8,
+      "meanIncrementalNetCents": 2.400437636761488,
+      "pTargetFirst": 0.33260393873085337,
+      "note": "Predeclared stratum; cutpoints not optimized."
+    },
+    {
+      "stratumId": "remaining-tte",
+      "group": "tte_ge_360s",
+      "policyId": "cont_p15_gb5_fixed",
+      "delayMs": 0,
+      "quantity": 1,
+      "n": 612,
+      "g": 8,
+      "meanIncrementalNetCents": 2.088235294117647,
+      "pTargetFirst": 0.3480392156862745,
+      "note": "Predeclared stratum; cutpoints not optimized."
+    },
+    {
+      "stratumId": "remaining-tte",
+      "group": "tte_lt_360s",
+      "policyId": "cont_p15_gb5_fixed",
+      "delayMs": 0,
+      "quantity": 1,
+      "n": 84,
+      "g": 8,
+      "meanIncrementalNetCents": 3.0238095238095237,
+      "pTargetFirst": 0.38095238095238093,
+      "note": "Predeclared stratum; cutpoints not optimized."
+    },
+    {
+      "stratumId": "updated-er",
+      "group": "updatedER_ge_0.55",
+      "policyId": "cont_p15_gb5_fixed",
+      "delayMs": 0,
+      "quantity": 1,
+      "n": 41,
+      "g": 8,
+      "meanIncrementalNetCents": 3.2439024390243905,
+      "pTargetFirst": 0.2926829268292683,
+      "note": "Predeclared stratum; cutpoints not optimized."
+    },
+    {
+      "stratumId": "updated-er",
+      "group": "updatedER_lt_0.35",
+      "policyId": "cont_p15_gb5_fixed",
+      "delayMs": 0,
+      "quantity": 1,
+      "n": 521,
+      "g": 8,
+      "meanIncrementalNetCents": 2.201535508637236,
+      "pTargetFirst": 0.3685220729366603,
+      "note": "Predeclared stratum; cutpoints not optimized."
+    },
+    {
+      "stratumId": "time-to-plus5",
+      "group": "fast_le_median",
+      "policyId": "cont_p15_gb5_fixed",
+      "delayMs": 0,
+      "quantity": 1,
+      "n": 348,
+      "g": 8,
+      "meanIncrementalNetCents": 1.6264367816091954,
+      "pTargetFirst": 0.3390804597701149,
+      "note": "Predeclared stratum; cutpoints not optimized."
+    },
+    {
+      "stratumId": "time-to-plus5",
+      "group": "slow_gt_median",
+      "policyId": "cont_p15_gb5_fixed",
+      "delayMs": 0,
+      "quantity": 1,
+      "n": 348,
+      "g": 8,
+      "meanIncrementalNetCents": 2.7758620689655173,
+      "pTargetFirst": 0.3649425287356322,
+      "note": "Predeclared stratum; cutpoints not optimized."
+    }
+  ],
+  "recommendation": "At least one continuation policy flips sign under latency sensitivity. Do not treat zero-delay positives as tradable. Next step: freeze a single delay+fee scenario and preregister an independent confirmation sample — or stop if no delay remains positive.",
+  "attestation": {
+    "purchaseOccurred": false,
+    "liveCaptureStarted": false,
+    "tradeOrOrderOccurred": false,
+    "sealedOutcomesOpened": false,
+    "exitPolicyFitted": false,
+    "rawZipFullyReplayed": false,
+    "quoteCacheReusedFromParent": true,
+    "outcomeInformedPolicySelection": true
+  }
+}

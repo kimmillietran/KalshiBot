@@ -1,0 +1,90 @@
+{
+  "studyId": "kalshi-kxbtc15m-post-plus5-execution-aware-econ-v0",
+  "analysisVersion": "post-plus5-execution-aware-econ-v0.1",
+  "disclaimer": "Bounded exploratory execution-aware comparison of a small outcome-informed target/giveback policy set versus immediate liquidation at the first executable +5¢ landmark (PR #141 cohort). Policies were selected after seeing the continuation matrix — not independently preregistered. Simulated executable bids with STANDARD taker fees and delay sensitivity; zero-delay is an idealized reference, not proof of tradability. Not an exit-policy fit, not independent confirmation, not demonstrated strategy profitability. G≤8 day clusters remain fragile.",
+  "policySelectionDisclosure": "Candidate continuation policies were chosen after inspecting the PR #141 target×giveback matrix (outcome-informed exploratory selections). They are not independently preregistered hypotheses. Do not search additional target/stop combinations to rescue disappointing results.",
+  "generatedAtUtc": "2026-12-11T05:12:38.970Z",
+  "codeAuthoritySha": "504648c35afeeca73324badb3082eaf066071893",
+  "policies": [
+    {
+      "id": "liquidate",
+      "label": "Immediate liquidation at landmark",
+      "kind": "liquidate",
+      "targetVsEntryCents": null,
+      "givebackCents": null,
+      "mode": null
+    },
+    {
+      "id": "cont_p10_gb3_fixed",
+      "label": "Continue to +10¢ / fixed 3¢ landmark giveback",
+      "kind": "continuation",
+      "targetVsEntryCents": 10,
+      "givebackCents": 3,
+      "mode": "landmark-fixed"
+    },
+    {
+      "id": "cont_p15_gb5_fixed",
+      "label": "Continue to +15¢ / fixed 5¢ landmark giveback",
+      "kind": "continuation",
+      "targetVsEntryCents": 15,
+      "givebackCents": 5,
+      "mode": "landmark-fixed"
+    },
+    {
+      "id": "cont_p20_gb5_fixed",
+      "label": "Continue to +20¢ / fixed 5¢ landmark giveback",
+      "kind": "continuation",
+      "targetVsEntryCents": 20,
+      "givebackCents": 5,
+      "mode": "landmark-fixed"
+    },
+    {
+      "id": "cont_p30_gb10_fixed",
+      "label": "Continue to +30¢ / fixed 10¢ landmark giveback",
+      "kind": "continuation",
+      "targetVsEntryCents": 30,
+      "givebackCents": 10,
+      "mode": "landmark-fixed"
+    },
+    {
+      "id": "cont_p15_gb5_trail",
+      "label": "Continue to +15¢ / 5¢ running-peak trailing giveback",
+      "kind": "continuation",
+      "targetVsEntryCents": 15,
+      "givebackCents": 5,
+      "mode": "trailing-peak"
+    }
+  ],
+  "delaysMs": [
+    0,
+    1000,
+    3000,
+    5000
+  ],
+  "quantities": [
+    1,
+    5
+  ],
+  "observabilityToleranceMs": 250,
+  "feeContractIdentity": "2c1059ecc142dd6ca9b82375e03fd84b42f55ce6d6f1435a667111eea2d0548f",
+  "matrixParent": {
+    "studyId": "kalshi-kxbtc15m-post-plus5-continuation-matrix-v0",
+    "mergeCommit": "504648c35afeeca73324badb3082eaf066071893",
+    "exactHead": "18e082573a677a122be126bfb9ce43489e8b7d1e"
+  },
+  "causalParentDir": "data/research-results/external-kalshi-data-audit/causal-path-characterization-v0",
+  "expectedN": {
+    "nObservations": 757,
+    "nLandmarks": 696,
+    "gDays": 8
+  },
+  "artifactHashes": {
+    "observationJsonl": "1bd32967c3d88e69885ce7c9fbc5a537c8b1ebd9ed0e86526daeb1b57f846b34",
+    "continuationJsonl": "ff87f86edbfe43ee5c0ad115873e97a1b9701c8b6f57a0ccb5ad5ea2034c583d",
+    "frozenSpec": "972c0b3f60fde781524a72ee1ffc054de380855f141e93a622f679378931ff16",
+    "causalReport": "9587df7c1c30d16cac949bd7c8d77bad3d6e5b00eeed6756fee6b748df204a4b",
+    "matrixReport": "fb7ca960e396d1ae2c5839550c0ec6bb51d56a03a6850e2ae0c4f2c9f39a1dee"
+  },
+  "quoteCacheEnrichmentReason": "Parent path-events.jsonl.gz retains subsampled BBO-change events and does not reliably cover post-+5¢ paths (empirically ≪5 post-landmark executable prints for most landmarks). Fine target/giveback first-passage requires the parent sparse executable-quote JSONL cache (gitignored local reuse of #140 ingest).",
+  "frozenBeforeSimulation": true
+}
