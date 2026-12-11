@@ -75,7 +75,7 @@ Bounded exploratory early-bail warning feasibility on the #141 +5¢ landmark coh
 
 ## Recommendation
 
-BTC completed-bar arm lacks temporal opportunity for most A5 events (P(A5 before next candle)≈0.56). Label BTC 1m early-bail `insufficient-temporal-resolution`; do not infer live intrabar indicator behavior. Focus remaining work on liquidity warnings or acquire overlapping tick BTC if second-level timing is required.
+BTC completed-bar arm lacks temporal opportunity for most A5 events (P(A5 before next candle)≈0.56). Label BTC 1m early-bail `insufficient-temporal-resolution`; do not infer live intrabar indicator behavior. Instantaneous W_liq is near-ubiquitous but not promoteable here (persist≥1s≈0.02; FP|continuing≈1.00). Prefer the persist≥1s diagnostic (or low-latency automation with delay realism) before further liquidity-warning work; tick BTC only if second-level timing is required.
 
 ## Practical implications (manual vs automated)
 
@@ -87,4 +87,3 @@ BTC completed-bar arm lacks temporal opportunity for most A5 events (P(A5 before
 ## Failure criteria (predeclared)
 
 Fail / do-not-promote if lead times collapse under delay≥1s, hit-rate below floor with high FP, fee-aware warn exits do not beat A5 at delay≥1s, or BTC arm lacks temporal opportunity for most adverse events.
-

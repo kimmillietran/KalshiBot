@@ -345,7 +345,7 @@
       }
     }
   ],
-  "recommendation": "BTC completed-bar arm lacks temporal opportunity for most A5 events (P(A5 before next candle)≈0.56). Label BTC 1m early-bail `insufficient-temporal-resolution`; do not infer live intrabar indicator behavior. Focus remaining work on liquidity warnings or acquire overlapping tick BTC if second-level timing is required.",
+  "recommendation": "BTC completed-bar arm lacks temporal opportunity for most A5 events (P(A5 before next candle)≈0.56). Label BTC 1m early-bail `insufficient-temporal-resolution`; do not infer live intrabar indicator behavior. Instantaneous W_liq is near-ubiquitous but not promoteable here (persist≥1s≈0.02; FP|continuing≈1.00). Prefer the persist≥1s diagnostic (or low-latency automation with delay realism) before further liquidity-warning work; tick BTC only if second-level timing is required.",
   "practicalImplications": [
     "Manual discretionary traders cannot reliably act on sub-second BBO flicker; use persist≥1s diagnostic as the human-relevant liquidity signal.",
     "Automated systems could react to instantaneous W_liq, but must model delay fills (1–5s) and fee drag; zero-delay is idealized.",

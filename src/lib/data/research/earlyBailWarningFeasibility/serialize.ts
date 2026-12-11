@@ -149,7 +149,7 @@ export function renderReportMarkdown(report: ReportPayload): string {
   lines.push("## Failure criteria (predeclared)");
   lines.push("");
   lines.push(EARLY_BAIL_FAILURE_CRITERIA.note);
-  lines.push("");
+  // Single trailing newline only — Quality Gates fail on blank line at EOF.
   return `${lines.join("\n")}\n`;
 }
 
@@ -200,6 +200,9 @@ export function buildRecommendation(input: {
   const btcShare = w.nA5 ? btcNoOpp / w.nA5 : 0;
   const liqHit = w.wLiq.hitRateGivenA5 ?? 0;
   const persistRate = w.persistence.rateAmongWLiq ?? 0;
+  const liqFp = w.wLiq.falsePositiveAmongContinuingWinners ?? 0;
+  const liqTransientOrNoisy =
+    persistRate < 0.25 || liqFp > EARLY_BAIL_FAILURE_CRITERIA.maxFalsePositiveAmongContinuingWinners;
   const delaySensitive = input.policyEconomics
     .filter((p) => p.policyId === "warn_liq_then_a5")
     .some((p) => (p.meanIncrementalVsLiquidateCents ?? 0) <= 0 && p.delayMs >= 1000);
@@ -210,12 +213,27 @@ export function buildRecommendation(input: {
       "BTC completed-bar arm lacks temporal opportunity for most A5 events "
       + `(P(A5 before next candle)≈${(w.pA5BeforeNextCompletedCandle ?? 0).toFixed(2)}). `
       + "Label BTC 1m early-bail `insufficient-temporal-resolution`; do not infer "
-      + "live intrabar indicator behavior. Focus remaining work on liquidity warnings "
-      + "or acquire overlapping tick BTC if second-level timing is required.";
-  } else if (liqHit < 0.4) {
+      + "live intrabar indicator behavior.";
+    if (liqTransientOrNoisy) {
+      recommendation +=
+        ` Instantaneous W_liq is near-ubiquitous but not promoteable here `
+        + `(persist≥1s≈${persistRate.toFixed(2)}; FP|continuing≈${liqFp.toFixed(2)}). `
+        + "Prefer the persist≥1s diagnostic (or low-latency automation with delay realism) "
+        + "before further liquidity-warning work; tick BTC only if second-level timing is required.";
+    } else {
+      recommendation +=
+        " Focus remaining work on liquidity warnings or acquire overlapping tick BTC "
+        + "if second-level timing is required.";
+    }
+  } else if (liqHit < EARLY_BAIL_FAILURE_CRITERIA.minHitRateGivenAdverse) {
     recommendation =
       "Liquidity warnings do not clear the predeclared hit-rate floor versus A5. "
       + "Do not promote to confirmation; do not search thresholds.";
+  } else if (liqFp > EARLY_BAIL_FAILURE_CRITERIA.maxFalsePositiveAmongContinuingWinners) {
+    recommendation =
+      "Liquidity warnings clear hit-rate versus A5 but fail the predeclared continuing-winner "
+      + `FP ceiling (FP≈${liqFp.toFixed(2)}). Do not promote instantaneous W_liq; `
+      + "evaluate persist≥1s separately before any confirmation design.";
   } else if (persistRate < 0.25) {
     recommendation =
       "Instantaneous W_liq fires often but rarely persists ≥1s — consistent with "

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { findAdverseA5 } from "./adverse";
 import { findDelayedBidFill, perContractNet } from "./execute";
 import { simulatePolicies } from "./economics";
+import { buildRecommendation } from "./serialize";
 import {
   detectBtcWarning,
   detectLiquidityWarnings,
@@ -180,5 +181,93 @@ describe("earlyBailWarningFeasibility", () => {
     });
     expect(fill?.timestampMs).toBe(1_011_200);
     expect(fill?.matchedWithTolerance).toBe(false);
+  });
+
+  it("does not over-promote instantaneous W_liq when BTC lacks opportunity and W_liq is transient/noisy", () => {
+    const { recommendation } = buildRecommendation({
+      warningSummary: {
+        n: 696,
+        g: 8,
+        nA5: 446,
+        pA5: 0.64,
+        wLiq: {
+          incidence: 0.999,
+          nFired: 695,
+          hitRateGivenA5: 0.989,
+          nPrecedesA5: 441,
+          meanLeadMs: 40_000,
+          medianLeadMs: 25_000,
+          falsePositiveAmongContinuingWinners: 1,
+          nContinuingWinners: 220,
+          nFpContinuing: 220,
+        },
+        wDepth: {
+          incidence: 0.98,
+          nFired: 681,
+          hitRateGivenA5: 0.97,
+          nPrecedesA5: 431,
+          meanLeadMs: 39_000,
+          medianLeadMs: 25_000,
+          falsePositiveAmongContinuingWinners: 0.98,
+          nContinuingWinners: 220,
+          nFpContinuing: 215,
+        },
+        wSpread: {
+          incidence: 0.9,
+          nFired: 629,
+          hitRateGivenA5: 0.86,
+          nPrecedesA5: 385,
+          meanLeadMs: 36_000,
+          medianLeadMs: 22_000,
+          falsePositiveAmongContinuingWinners: 0.95,
+          nContinuingWinners: 220,
+          nFpContinuing: 209,
+        },
+        wLiqPersist1s: {
+          incidence: 0.017,
+          nFired: 12,
+          hitRateGivenA5: 0.018,
+          nPrecedesA5: 8,
+          meanLeadMs: 23_000,
+          medianLeadMs: 15_000,
+          falsePositiveAmongContinuingWinners: 0.018,
+          nContinuingWinners: 220,
+          nFpContinuing: 4,
+        },
+        withinFirstSecond: { wLiq: 0.86, wDepth: 0.78, wSpread: 0.39 },
+        firstComponentCounts: { depth: 472, spread: 185, both: 38, neither: 1 },
+        persistence: {
+          nObservable: 667,
+          nFired: 12,
+          rateAmongWLiq: 0.017,
+          depthRecoveredWithin1sRate: 0.98,
+          spreadRecoveredWithin1sRate: 0.998,
+        },
+        btcFunnel: {
+          "no-completed-candle-before-adverse": 249,
+          "no-adverse-in-horizon": 250,
+          "candle-but-no-warning": 179,
+          "warning-at-or-after-adverse": 18,
+        },
+        meanMsLandmarkToNextCandle: 36_000,
+        pA5BeforeNextCompletedCandle: 0.56,
+        postWarnBids: {
+          meanBidAtWarn: 76,
+          meanBidAfter1s: 76,
+          meanBidAfter3s: 76,
+          meanBidAfter5s: 76,
+        },
+      },
+      policyEconomics: [
+        {
+          policyId: "warn_liq_then_a5",
+          delayMs: 1000,
+          meanIncrementalVsLiquidateCents: 0.04,
+        },
+      ],
+    });
+    expect(recommendation).toContain("insufficient-temporal-resolution");
+    expect(recommendation).toContain("persist≥1s");
+    expect(recommendation).not.toContain("Focus remaining work on liquidity warnings");
   });
 });
