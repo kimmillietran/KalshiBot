@@ -90,6 +90,7 @@ data/external-samples/
 data/research-results/external-kalshi-data-audit/external-btc-delayed-repricing-pilot/cache/
 data/research-results/external-kalshi-data-audit/causal-path-characterization-v0/cache/
 data/research-results/external-kalshi-data-audit/causal-path-characterization-v0/path-events.jsonl
+data/research-results/external-kalshi-data-audit/intrabar-timescale-path-char-v0/cache/
 
 data/external-samples/cryptostruct/coinbase-btc-usd/
 data/external-samples/cryptostruct/benchmark/

@@ -1,0 +1,527 @@
+{
+  "studyId": "kalshi-kxbtc15m-intrabar-timescale-path-char-v0",
+  "analysisVersion": "intrabar-timescale-path-char-v0.1",
+  "disclaimer": "Exploratory Friday-only (G≤5 SPENT) descriptive characterization of 5–30s BTC mid features and ≥1s sustained Kalshi liquidity vs post-+5¢ giveback. Adapter-domain clocks; cross-venue sync unverified. Provisional 1m EMA (EMA_live=α·mid+(1−α)·EMA_completed) is not a 1s-fed EMA and not verified TradingView parity. Not executable exit proof, not delayed-repricing entry, not a #143 weekday transfer. No fee P&L grids.",
+  "codeAuthoritySha": "2786031b32a8a249feaa4627181018ff23e644d9",
+  "generatedAtUtc": "2026-12-11T06:22:57.291Z",
+  "days": [
+    "2026-08-14",
+    "2026-08-21",
+    "2026-08-28",
+    "2026-09-04",
+    "2026-09-11"
+  ],
+  "funnel": {
+    "marketsScanned": 494,
+    "missingFloorStrike": 2,
+    "missingQuotes": 0,
+    "noEligibleOpportunity": 17,
+    "insufficientBtcWarmup": 68,
+    "opportunities": 407,
+    "landmarkReached": 368,
+    "a5": 224,
+    "censoredHorizon": 141,
+    "censoredClose": 3,
+    "censoredFailClosed": 0,
+    "continuingWinners": 133
+  },
+  "warnSummaries": {
+    "ema_sep_drop": {
+      "kind": "ema_sep_drop",
+      "incidence": {
+        "overall": 0.002717391304347826,
+        "byDay": {
+          "2026-08-14": 0,
+          "2026-08-21": 0.0136986301369863,
+          "2026-08-28": 0,
+          "2026-09-04": 0,
+          "2026-09-11": 0
+        },
+        "g": 5
+      },
+      "hitRateGivenA5": 0,
+      "fpAmongContinuingWinners": 0.007518796992481203,
+      "medianLeadToA5Ms": null,
+      "nLeadObservable": 0,
+      "stillPrecedesAfterDelay": {
+        "delay_0": null,
+        "delay_3000": null,
+        "delay_5000": null
+      }
+    },
+    "w_liq": {
+      "kind": "w_liq",
+      "incidence": {
+        "overall": 0.9972826086956522,
+        "byDay": {
+          "2026-08-14": 1,
+          "2026-08-21": 1,
+          "2026-08-28": 1,
+          "2026-09-04": 1,
+          "2026-09-11": 0.9866666666666667
+        },
+        "g": 5
+      },
+      "hitRateGivenA5": 0.9955357142857143,
+      "fpAmongContinuingWinners": 1,
+      "medianLeadToA5Ms": 18701,
+      "nLeadObservable": 223,
+      "stillPrecedesAfterDelay": {
+        "delay_0": 1,
+        "delay_3000": 0.8834080717488789,
+        "delay_5000": 0.8385650224215246
+      }
+    },
+    "w_liq_persist_1s": {
+      "kind": "w_liq_persist_1s",
+      "incidence": {
+        "overall": 0.005434782608695652,
+        "byDay": {
+          "2026-08-14": 0.013513513513513514,
+          "2026-08-21": 0,
+          "2026-08-28": 0.014084507042253521,
+          "2026-09-04": 0,
+          "2026-09-11": 0
+        },
+        "g": 5
+      },
+      "hitRateGivenA5": 0,
+      "fpAmongContinuingWinners": 0.015037593984962405,
+      "medianLeadToA5Ms": null,
+      "nLeadObservable": 0,
+      "stillPrecedesAfterDelay": {
+        "delay_0": null,
+        "delay_3000": null,
+        "delay_5000": null
+      }
+    },
+    "completed_1m_sep_drop": {
+      "kind": "completed_1m_sep_drop",
+      "incidence": {
+        "overall": 0,
+        "byDay": {
+          "2026-08-14": 0,
+          "2026-08-21": 0,
+          "2026-08-28": 0,
+          "2026-09-04": 0,
+          "2026-09-11": 0
+        },
+        "g": 5
+      },
+      "hitRateGivenA5": 0,
+      "fpAmongContinuingWinners": 0,
+      "medianLeadToA5Ms": null,
+      "nLeadObservable": 0,
+      "stillPrecedesAfterDelay": {
+        "delay_0": null,
+        "delay_3000": null,
+        "delay_5000": null
+      }
+    }
+  },
+  "continuous": {
+    "cadence": "5s clock marks; associations reported at +15s mark",
+    "note": "Continuous features — not discrete lead-time events. Compare conditional means among A5 vs non-A5; no warn threshold for ER/mom in v0.",
+    "efficiency15": {
+      "meanA5": 0.5112799928175961,
+      "meanNonA5": 0.4981934471654973,
+      "nA5": 224,
+      "nNonA5": 144
+    },
+    "efficiency30": {
+      "meanA5": 0.43792077407958324,
+      "meanNonA5": 0.6063260511826267,
+      "nA5": 224,
+      "nNonA5": 144
+    },
+    "momDeterioration": {
+      "meanA5": -0.0002728409676168237,
+      "meanNonA5": -0.0004413133861001606,
+      "nA5": 224,
+      "nNonA5": 144
+    },
+    "sepDropFromLandmark": {
+      "meanA5": 0.005708789623792829,
+      "meanNonA5": -0.02940846162079669,
+      "nA5": 224,
+      "nNonA5": 144
+    }
+  },
+  "temporal": {
+    "nA5": 224,
+    "fractionA5BeforeBoundary": {
+      "a5_before_5000ms": 0.14732142857142858,
+      "a5_before_15000ms": 0.4017857142857143,
+      "a5_before_30000ms": 0.6026785714285714,
+      "a5_before_60000ms": 0.8169642857142857
+    },
+    "note": "Fraction of A5 events occurring before the next clock boundary — temporal opportunity for BTC features to fire first."
+  },
+  "incremental": {
+    "note": "Predeclared contract-state strata (TTE × bid-distance). Assess whether BTC features retain association within strata — incremental vs contract state.",
+    "strata": {
+      "tte_360_600|dist_0_2": {
+        "n": 322,
+        "emaSep": {
+          "kind": "ema_sep_drop",
+          "incidence": {
+            "overall": 0.003105590062111801,
+            "byDay": {
+              "2026-08-14": 0,
+              "2026-08-21": 0.014925373134328358,
+              "2026-08-28": 0,
+              "2026-09-04": 0,
+              "2026-09-11": 0
+            },
+            "g": 5
+          },
+          "hitRateGivenA5": 0,
+          "fpAmongContinuingWinners": 0.008547008547008548,
+          "medianLeadToA5Ms": null,
+          "nLeadObservable": 0,
+          "stillPrecedesAfterDelay": {
+            "delay_0": null,
+            "delay_3000": null,
+            "delay_5000": null
+          }
+        },
+        "wLiqPersist": {
+          "kind": "w_liq_persist_1s",
+          "incidence": {
+            "overall": 0.006211180124223602,
+            "byDay": {
+              "2026-08-14": 0.014705882352941176,
+              "2026-08-21": 0,
+              "2026-08-28": 0.017857142857142856,
+              "2026-09-04": 0,
+              "2026-09-11": 0
+            },
+            "g": 5
+          },
+          "hitRateGivenA5": 0,
+          "fpAmongContinuingWinners": 0.017094017094017096,
+          "medianLeadToA5Ms": null,
+          "nLeadObservable": 0,
+          "stillPrecedesAfterDelay": {
+            "delay_0": null,
+            "delay_3000": null,
+            "delay_5000": null
+          }
+        },
+        "continuous": {
+          "cadence": "5s clock marks; associations reported at +15s mark",
+          "note": "Continuous features — not discrete lead-time events. Compare conditional means among A5 vs non-A5; no warn threshold for ER/mom in v0.",
+          "efficiency15": {
+            "meanA5": 0.5111140880608085,
+            "meanNonA5": 0.5001871280842709,
+            "nA5": 195,
+            "nNonA5": 127
+          },
+          "efficiency30": {
+            "meanA5": 0.4267075042288646,
+            "meanNonA5": 0.6013149015592503,
+            "nA5": 195,
+            "nNonA5": 127
+          },
+          "momDeterioration": {
+            "meanA5": -0.0002646602907980043,
+            "meanNonA5": -0.00045103559001257457,
+            "nA5": 195,
+            "nNonA5": 127
+          },
+          "sepDropFromLandmark": {
+            "meanA5": 0.006707770888503781,
+            "meanNonA5": -0.030958071197399996,
+            "nA5": 195,
+            "nNonA5": 127
+          }
+        }
+      },
+      "tte_180_360|dist_0_2": {
+        "n": 34,
+        "emaSep": {
+          "kind": "ema_sep_drop",
+          "incidence": {
+            "overall": 0,
+            "byDay": {
+              "2026-08-14": 0,
+              "2026-08-21": 0,
+              "2026-08-28": 0,
+              "2026-09-04": 0,
+              "2026-09-11": 0
+            },
+            "g": 5
+          },
+          "hitRateGivenA5": 0,
+          "fpAmongContinuingWinners": 0,
+          "medianLeadToA5Ms": null,
+          "nLeadObservable": 0,
+          "stillPrecedesAfterDelay": {
+            "delay_0": null,
+            "delay_3000": null,
+            "delay_5000": null
+          }
+        },
+        "wLiqPersist": {
+          "kind": "w_liq_persist_1s",
+          "incidence": {
+            "overall": 0,
+            "byDay": {
+              "2026-08-14": 0,
+              "2026-08-21": 0,
+              "2026-08-28": 0,
+              "2026-09-04": 0,
+              "2026-09-11": 0
+            },
+            "g": 5
+          },
+          "hitRateGivenA5": 0,
+          "fpAmongContinuingWinners": 0,
+          "medianLeadToA5Ms": null,
+          "nLeadObservable": 0,
+          "stillPrecedesAfterDelay": {
+            "delay_0": null,
+            "delay_3000": null,
+            "delay_5000": null
+          }
+        },
+        "continuous": {
+          "cadence": "5s clock marks; associations reported at +15s mark",
+          "note": "Continuous features — not discrete lead-time events. Compare conditional means among A5 vs non-A5; no warn threshold for ER/mom in v0.",
+          "efficiency15": {
+            "meanA5": 0.5130201975359548,
+            "meanNonA5": 0.43678489527414394,
+            "nA5": 22,
+            "nNonA5": 12
+          },
+          "efficiency30": {
+            "meanA5": 0.5071019226386921,
+            "meanNonA5": 0.6672813607675095,
+            "nA5": 22,
+            "nNonA5": 12
+          },
+          "momDeterioration": {
+            "meanA5": -0.0003080831903221802,
+            "meanNonA5": -0.0002850041631607064,
+            "nA5": 22,
+            "nNonA5": 12
+          },
+          "sepDropFromLandmark": {
+            "meanA5": -0.0025605895153544642,
+            "meanNonA5": -0.018209673403794407,
+            "nA5": 22,
+            "nNonA5": 12
+          }
+        }
+      },
+      "tte_other|dist_0_2": {
+        "n": 12,
+        "emaSep": {
+          "kind": "ema_sep_drop",
+          "incidence": {
+            "overall": 0,
+            "byDay": {
+              "2026-08-14": 0,
+              "2026-08-21": 0,
+              "2026-08-28": 0,
+              "2026-09-04": 0,
+              "2026-09-11": 0
+            },
+            "g": 5
+          },
+          "hitRateGivenA5": 0,
+          "fpAmongContinuingWinners": 0,
+          "medianLeadToA5Ms": null,
+          "nLeadObservable": 0,
+          "stillPrecedesAfterDelay": {
+            "delay_0": null,
+            "delay_3000": null,
+            "delay_5000": null
+          }
+        },
+        "wLiqPersist": {
+          "kind": "w_liq_persist_1s",
+          "incidence": {
+            "overall": 0,
+            "byDay": {
+              "2026-08-14": 0,
+              "2026-08-21": 0,
+              "2026-08-28": 0,
+              "2026-09-04": 0,
+              "2026-09-11": 0
+            },
+            "g": 5
+          },
+          "hitRateGivenA5": 0,
+          "fpAmongContinuingWinners": 0,
+          "medianLeadToA5Ms": null,
+          "nLeadObservable": 0,
+          "stillPrecedesAfterDelay": {
+            "delay_0": null,
+            "delay_3000": null,
+            "delay_5000": null
+          }
+        },
+        "continuous": {
+          "cadence": "5s clock marks; associations reported at +15s mark",
+          "note": "Continuous features — not discrete lead-time events. Compare conditional means among A5 vs non-A5; no warn threshold for ER/mom in v0.",
+          "efficiency15": {
+            "meanA5": 0.5104324104989795,
+            "meanNonA5": 0.5949344763678999,
+            "nA5": 7,
+            "nNonA5": 5
+          },
+          "efficiency30": {
+            "meanA5": 0.5328639673066922,
+            "meanNonA5": 0.5873165086126673,
+            "nA5": 7,
+            "nNonA5": 5
+          },
+          "momDeterioration": {
+            "meanA5": -0.00038996997906710267,
+            "meanNonA5": -0.0005695115417795389,
+            "nA5": 7,
+            "nNonA5": 5
+          },
+          "sepDropFromLandmark": {
+            "meanA5": 0.003869503115593538,
+            "meanNonA5": -0.016925470095878282,
+            "nA5": 7,
+            "nNonA5": 5
+          }
+        }
+      }
+    }
+  },
+  "align": [
+    {
+      "shiftMs": -3000,
+      "emaSepWarnHitGivenA5": 0,
+      "emaSepWarnFpContinuing": 0.007518796992481203,
+      "timingSensitive": false
+    },
+    {
+      "shiftMs": -1000,
+      "emaSepWarnHitGivenA5": 0,
+      "emaSepWarnFpContinuing": 0.007518796992481203,
+      "timingSensitive": false
+    },
+    {
+      "shiftMs": 0,
+      "emaSepWarnHitGivenA5": 0,
+      "emaSepWarnFpContinuing": 0.007518796992481203,
+      "timingSensitive": false
+    },
+    {
+      "shiftMs": 1000,
+      "emaSepWarnHitGivenA5": 0,
+      "emaSepWarnFpContinuing": 0.007518796992481203,
+      "timingSensitive": false
+    },
+    {
+      "shiftMs": 3000,
+      "emaSepWarnHitGivenA5": 0,
+      "emaSepWarnFpContinuing": 0.007518796992481203,
+      "timingSensitive": false
+    }
+  ],
+  "shapes": {
+    "efficientDirectional": {
+      "marketTicker": "KXBTC15M-26AUG140030-30",
+      "utcDayKey": "2026-08-14",
+      "side": "YES",
+      "adverse": "a5",
+      "landmarkBidCents": 60,
+      "landmarkSepLive": 0.9514540813209422,
+      "shapeScores": {
+        "efficiency30At15s": 1,
+        "momDeteriorationAt15s": -0.0002086954819559497,
+        "pullbackThenRecovery": -0.0002086954819559497,
+        "liqPersistFired": false,
+        "liqInstantOnly": true
+      }
+    },
+    "inefficientOscillation": {
+      "marketTicker": "KXBTC15M-26AUG140745-45",
+      "utcDayKey": "2026-08-14",
+      "side": "YES",
+      "adverse": "a5",
+      "landmarkBidCents": 61,
+      "landmarkSepLive": 0.4485077424564141,
+      "shapeScores": {
+        "efficiency30At15s": 0,
+        "momDeteriorationAt15s": -0.00002801130924771509,
+        "pullbackThenRecovery": -0.00002801130924771509,
+        "liqPersistFired": false,
+        "liqInstantOnly": true
+      }
+    },
+    "momentumDeterioration": {
+      "marketTicker": "KXBTC15M-26AUG210500-00",
+      "utcDayKey": "2026-08-21",
+      "side": "YES",
+      "adverse": "a5",
+      "landmarkBidCents": 85,
+      "landmarkSepLive": 1.1340806709344824,
+      "shapeScores": {
+        "efficiency30At15s": 0.4870044097624335,
+        "momDeteriorationAt15s": -0.0028288406716551456,
+        "pullbackThenRecovery": -0.0028288406716551456,
+        "liqPersistFired": false,
+        "liqInstantOnly": true
+      }
+    },
+    "directionalRecovery": {
+      "marketTicker": "KXBTC15M-26AUG210730-30",
+      "utcDayKey": "2026-08-21",
+      "side": "NO",
+      "adverse": "a5",
+      "landmarkBidCents": 79,
+      "landmarkSepLive": 1.1586639801598753,
+      "shapeScores": {
+        "efficiency30At15s": 0.15835897036486862,
+        "momDeteriorationAt15s": 0.0008917768369692505,
+        "pullbackThenRecovery": 0.0008917768369692505,
+        "liqPersistFired": false,
+        "liqInstantOnly": true
+      }
+    },
+    "sustainedLiquidity": {
+      "marketTicker": "KXBTC15M-26AUG141845-45",
+      "utcDayKey": "2026-08-14",
+      "side": "YES",
+      "adverse": "censored-horizon",
+      "landmarkBidCents": 88,
+      "landmarkSepLive": 0.27371922017625017,
+      "shapeScores": {
+        "efficiency30At15s": 1,
+        "momDeteriorationAt15s": -0.000015764078934575754,
+        "pullbackThenRecovery": -0.000015764078934575754,
+        "liqPersistFired": true,
+        "liqInstantOnly": false
+      }
+    },
+    "transientLiquidity": {
+      "marketTicker": "KXBTC15M-26AUG132345-45",
+      "utcDayKey": "2026-08-14",
+      "side": "NO",
+      "adverse": "a5",
+      "landmarkBidCents": 64,
+      "landmarkSepLive": 1.5302022795646897,
+      "shapeScores": {
+        "efficiency30At15s": 0.8355235269185808,
+        "momDeteriorationAt15s": -0.00032180468299344335,
+        "pullbackThenRecovery": -0.00032180468299344335,
+        "liqPersistFired": false,
+        "liqInstantOnly": true
+      }
+    }
+  },
+  "failure": {
+    "failed": true,
+    "reasons": [
+      "instantaneous W_liq FP among continuing winners 1 > 0.85"
+    ]
+  },
+  "lrmNote": "2026-12-11 LRM: Hit|A5 now requires strict precede (warn before A5). Post-A5 ema_sep_drop fires cleared in market-paths.jsonl. Align Hit|A5 patched to base strict rate (shift≠0 FP retained); re-run npm run research:intrabar-timescale-path-char to refresh shifted paths."
+}

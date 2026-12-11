@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Intrabar timescale path char v0</title>
+<style>
+  :root { color-scheme: light; --ink:#1a1a1a; --muted:#666; --line:#ddd; --bg:#f7f5f1; --card:#fff; }
+  body { font-family: "IBM Plex Sans", "Source Sans 3", system-ui, sans-serif; margin:0; background:var(--bg); color:var(--ink); }
+  header { padding:2rem 1.5rem; background:linear-gradient(160deg,#e8efe9,#f7f5f1 55%,#efe8e0); border-bottom:1px solid var(--line); }
+  h1 { font-family:"IBM Plex Serif","Source Serif 4",Georgia,serif; font-weight:600; margin:0 0 .5rem; font-size:1.75rem; }
+  main { max-width:960px; margin:0 auto; padding:1.5rem; }
+  .muted { color:var(--muted); }
+  table { width:100%; border-collapse:collapse; background:var(--card); margin:1rem 0; }
+  th,td { border:1px solid var(--line); padding:.4rem .6rem; text-align:left; font-size:.9rem; }
+  .shape { background:var(--card); border:1px solid var(--line); padding:1rem; margin:1rem 0; }
+  .banner { padding:.75rem 1rem; border:1px solid var(--line); background:#fff; margin:1rem 0; }
+  .fail { border-color:#b33; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Intrabar timescale path characterization</h1>
+  <p class="muted">kalshi-kxbtc15m-intrabar-timescale-path-char-v0 · intrabar-timescale-path-char-v0.1</p>
+  <p>Exploratory Friday-only (G≤5 SPENT) descriptive characterization of 5–30s BTC mid features and ≥1s sustained Kalshi liquidity vs post-+5¢ giveback. Adapter-domain clocks; cross-venue sync unverified. Provisional 1m EMA (EMA_live=α·mid+(1−α)·EMA_completed) is not a 1s-fed EMA and not verified TradingView parity. Not executable exit proof, not delayed-repricing entry, not a #143 weekday transfer. No fee P&L grids.</p>
+</header>
+<main>
+  <div class="banner fail">
+    <strong>FAIL / do-not-promote</strong>
+    <ul><li>instantaneous W_liq FP among continuing winners 1 > 0.85</li></ul>
+  </div>
+
+  <h2>Funnel</h2>
+  <table>
+    <tr><th>Stage</th><th>N</th></tr>
+    <tr><td>Markets scanned</td><td>494</td></tr>
+    <tr><td>Opportunities</td><td>407</td></tr>
+    <tr><td>Landmarks</td><td>368</td></tr>
+    <tr><td>A5</td><td>224</td></tr>
+    <tr><td>Continuing winners</td><td>133</td></tr>
+  </table>
+
+  <h2>Discrete warnings</h2>
+  <table>
+    <tr><th>Kind</th><th>Incidence</th><th>Hit|A5</th><th>FP cont.</th><th>Median lead ms</th></tr>
+    <tr><td>ema_sep_drop</td><td>0.3%</td>
+        <td>0.0%</td><td>0.8%</td>
+        <td>n/a</td></tr><tr><td>w_liq</td><td>99.7%</td>
+        <td>99.6%</td><td>100.0%</td>
+        <td>18701</td></tr><tr><td>w_liq_persist_1s</td><td>0.5%</td>
+        <td>0.0%</td><td>1.5%</td>
+        <td>n/a</td></tr><tr><td>completed_1m_sep_drop</td><td>0.0%</td>
+        <td>0.0%</td><td>0.0%</td>
+        <td>n/a</td></tr>
+  </table>
+
+  <h2>Alignment sensitivity</h2>
+  <table>
+    <tr><th>Shift ms</th><th>EMA hit|A5</th><th>FP</th><th>Sensitive</th></tr>
+    <tr><td>-3000</td><td>0.0%</td>
+         <td>0.8%</td><td>false</td></tr><tr><td>-1000</td><td>0.0%</td>
+         <td>0.8%</td><td>false</td></tr><tr><td>0</td><td>0.0%</td>
+         <td>0.8%</td><td>false</td></tr><tr><td>1000</td><td>0.0%</td>
+         <td>0.8%</td><td>false</td></tr><tr><td>3000</td><td>0.0%</td>
+         <td>0.8%</td><td>false</td></tr>
+  </table>
+
+  <h2>Market-shape representatives</h2>
+  <p class="muted">Deterministic picks by continuous scores — not exclusive regimes.
+  Shows clock marks with provisional 1m EMA sep (not 1s-fed).</p>
+  <section class="shape">
+  <h3>efficientDirectional</h3>
+  <p><strong>KXBTC15M-26AUG140030-30</strong> · 2026-08-14 ·
+     side=YES · adverse=a5</p>
+  <p class="muted">Landmark bid 60¢ ·
+     provisional EMA sep@L 0.951 ·
+     W_liq=true persist=false</p>
+  <ol><li>+5s mid=63359.10 er30=1.000 momDet=-0.000 sep=0.911 warn=false</li><li>+10s mid=63359.10 er30=1.000 momDet=-0.000 sep=0.911 warn=false</li><li>+15s mid=63359.10 er30=1.000 momDet=-0.000 sep=0.911 warn=false</li><li>+20s mid=63359.10 er30=1.000 momDet=-0.000 sep=0.911 warn=false</li><li>+25s mid=63359.10 er30=1.000 momDet=-0.000 sep=0.911 warn=false</li><li>+30s mid=63353.87 er30=1.000 momDet=0.000 sep=0.881 warn=false</li><li>+35s mid=63345.88 er30=1.000 momDet=0.000 sep=0.835 warn=false</li><li>+40s mid=63345.88 er30=1.000 momDet=0.000 sep=0.835 warn=false</li><li>+45s mid=63345.88 er30=1.000 momDet=0.000 sep=0.835 warn=false</li><li>+50s mid=63345.88 er30=1.000 momDet=0.000 sep=0.835 warn=false</li><li>+55s mid=63345.88 er30=1.000 momDet=0.000 sep=0.835 warn=false</li><li>+60s mid=63345.88 er30=1.000 momDet=0.000 sep=0.835 warn=false</li><li>+65s mid=63345.88 er30=0.000 momDet=0.000 sep=0.735 warn=false</li><li>+70s mid=63345.88 er30=0.000 momDet=0.000 sep=0.735 warn=false</li><li>+75s mid=63345.88 er30=0.000 momDet=0.000 sep=0.735 warn=false</li><li>+80s mid=63345.88 er30=0.000 momDet=0.000 sep=0.735 warn=false</li><li>+85s mid=63345.88 er30=0.000 momDet=0.000 sep=0.735 warn=false</li><li>+90s mid=63345.88 er30=0.000 momDet=0.000 sep=0.735 warn=false</li><li>+95s mid=63345.88 er30=0.000 momDet=0.000 sep=0.735 warn=false</li><li>+100s mid=63345.88 er30=0.000 momDet=0.000 sep=0.735 warn=false</li><li>+105s mid=63345.88 er30=0.000 momDet=0.000 sep=0.735 warn=false</li><li>+110s mid=63345.88 er30=0.000 momDet=0.000 sep=0.735 warn=false</li><li>+115s mid=63345.88 er30=0.000 momDet=0.000 sep=0.735 warn=false</li><li>+120s mid=63345.88 er30=0.000 momDet=0.000 sep=0.735 warn=false</li></ol>
+</section>
+<section class="shape">
+  <h3>inefficientOscillation</h3>
+  <p><strong>KXBTC15M-26AUG140745-45</strong> · 2026-08-14 ·
+     side=YES · adverse=a5</p>
+  <p class="muted">Landmark bid 61¢ ·
+     provisional EMA sep@L 0.449 ·
+     W_liq=true persist=false</p>
+  <ol><li>+5s mid=62831.76 er30=1.000 momDet=-0.000 sep=0.449 warn=false</li><li>+10s mid=62831.76 er30=1.000 momDet=-0.000 sep=0.449 warn=false</li><li>+15s mid=62830.01 er30=0.000 momDet=-0.000 sep=0.437 warn=false</li><li>+20s mid=62832.82 er30=0.445 momDet=0.000 sep=0.455 warn=false</li><li>+25s mid=62833.01 er30=0.261 momDet=-0.000 sep=0.457 warn=false</li><li>+30s mid=62832.96 er30=0.250 momDet=-0.000 sep=0.456 warn=false</li><li>+35s mid=62832.96 er30=0.250 momDet=-0.000 sep=0.527 warn=false</li><li>+40s mid=62832.96 er30=0.250 momDet=-0.000 sep=0.527 warn=false</li><li>+45s mid=62832.96 er30=0.974 momDet=-0.000 sep=0.527 warn=false</li><li>+50s mid=62832.96 er30=0.636 momDet=-0.000 sep=0.527 warn=false</li><li>+55s mid=62832.96 er30=1.000 momDet=0.000 sep=0.527 warn=false</li><li>+60s mid=62832.96 er30=0.000 momDet=0.000 sep=0.527 warn=false</li><li>+65s mid=62833.01 er30=1.000 momDet=0.000 sep=0.527 warn=false</li><li>+70s mid=62833.01 er30=1.000 momDet=-0.000 sep=0.527 warn=false</li><li>+75s mid=62834.17 er30=1.000 momDet=-0.000 sep=0.535 warn=false</li><li>+80s mid=62834.17 er30=1.000 momDet=-0.000 sep=0.535 warn=false</li><li>+85s mid=62834.17 er30=1.000 momDet=-0.000 sep=0.535 warn=false</li><li>+90s mid=62834.18 er30=1.000 momDet=-0.000 sep=0.536 warn=false</li><li>+95s mid=62841.07 er30=1.000 momDet=-0.000 sep=0.665 warn=false</li><li>+100s mid=62841.07 er30=1.000 momDet=-0.000 sep=0.665 warn=false</li><li>+105s mid=62841.07 er30=1.000 momDet=-0.000 sep=0.665 warn=false</li><li>+110s mid=62841.07 er30=0.546 momDet=-0.000 sep=0.665 warn=false</li><li>+115s mid=62834.56 er30=0.018 momDet=-0.000 sep=0.618 warn=false</li><li>+120s mid=62834.56 er30=0.018 momDet=-0.000 sep=0.618 warn=false</li></ol>
+</section>
+<section class="shape">
+  <h3>momentumDeterioration</h3>
+  <p><strong>KXBTC15M-26AUG210500-00</strong> · 2026-08-21 ·
+     side=YES · adverse=a5</p>
+  <p class="muted">Landmark bid 85¢ ·
+     provisional EMA sep@L 1.134 ·
+     W_liq=true persist=false</p>
+  <ol><li>+5s mid=78162.26 er30=0.213 momDet=0.000 sep=1.213 warn=false</li><li>+10s mid=78206.16 er30=0.314 momDet=-0.001 sep=1.240 warn=false</li><li>+15s mid=78225.26 er30=0.487 momDet=-0.003 sep=1.251 warn=false</li><li>+20s mid=78192.90 er30=0.478 momDet=-0.004 sep=1.232 warn=false</li><li>+25s mid=78163.57 er30=0.427 momDet=-0.003 sep=1.214 warn=false</li><li>+30s mid=78190.32 er30=0.325 momDet=-0.002 sep=1.230 warn=false</li><li>+35s mid=78168.59 er30=0.016 momDet=-0.000 sep=1.217 warn=false</li><li>+40s mid=78167.92 er30=0.095 momDet=0.000 sep=1.216 warn=false</li><li>+45s mid=78189.32 er30=0.099 momDet=0.001 sep=1.229 warn=false</li><li>+50s mid=78131.51 er30=0.154 momDet=0.000 sep=1.195 warn=false</li><li>+55s mid=78177.51 er30=0.031 momDet=0.000 sep=1.209 warn=false</li><li>+60s mid=78183.54 er30=0.015 momDet=0.000 sep=1.212 warn=false</li><li>+65s mid=78219.65 er30=0.117 momDet=-0.000 sep=1.233 warn=false</li><li>+70s mid=78347.34 er30=0.329 momDet=-0.001 sep=1.306 warn=false</li><li>+75s mid=78250.33 er30=0.096 momDet=-0.002 sep=1.250 warn=false</li><li>+80s mid=78298.51 er30=0.255 momDet=-0.002 sep=1.278 warn=false</li><li>+85s mid=78258.77 er30=0.122 momDet=-0.002 sep=1.255 warn=false</li><li>+90s mid=78261.26 er30=0.120 momDet=-0.001 sep=1.257 warn=false</li><li>+95s mid=78261.49 er30=0.064 momDet=-0.001 sep=1.257 warn=false</li><li>+100s mid=78326.51 er30=0.033 momDet=0.001 sep=1.294 warn=false</li><li>+105s mid=78270.01 er30=0.035 momDet=-0.001 sep=1.262 warn=false</li><li>+110s mid=78274.86 er30=0.046 momDet=0.000 sep=1.264 warn=false</li><li>+115s mid=78297.14 er30=0.080 momDet=-0.000 sep=1.317 warn=false</li><li>+120s mid=78350.55 er30=0.180 momDet=-0.000 sep=1.347 warn=false</li></ol>
+</section>
+<section class="shape">
+  <h3>directionalRecovery</h3>
+  <p><strong>KXBTC15M-26AUG210730-30</strong> · 2026-08-21 ·
+     side=NO · adverse=a5</p>
+  <p class="muted">Landmark bid 79¢ ·
+     provisional EMA sep@L 1.159 ·
+     W_liq=true persist=false</p>
+  <ol><li>+5s mid=77324.67 er30=0.135 momDet=-0.001 sep=1.064 warn=false</li><li>+10s mid=77393.26 er30=0.199 momDet=0.000 sep=1.000 warn=false</li><li>+15s mid=77405.64 er30=0.158 momDet=0.001 sep=0.989 warn=false</li><li>+20s mid=77380.10 er30=0.106 momDet=0.001 sep=1.013 warn=false</li><li>+25s mid=77374.33 er30=0.115 momDet=0.001 sep=1.018 warn=false</li><li>+30s mid=77409.11 er30=0.383 momDet=0.002 sep=0.986 warn=false</li><li>+35s mid=77377.80 er30=0.162 momDet=0.001 sep=1.015 warn=false</li><li>+40s mid=77405.08 er30=0.040 momDet=-0.000 sep=0.989 warn=false</li><li>+45s mid=77409.75 er30=0.021 momDet=-0.000 sep=0.985 warn=false</li><li>+50s mid=77414.93 er30=0.197 momDet=0.000 sep=0.980 warn=false</li><li>+55s mid=77427.58 er30=0.257 momDet=0.001 sep=0.968 warn=false</li><li>+60s mid=77416.08 er30=0.039 momDet=0.000 sep=0.828 warn=true</li><li>+65s mid=77443.36 er30=0.338 momDet=0.000 sep=0.805 warn=true</li><li>+70s mid=77484.10 er30=0.413 momDet=0.000 sep=0.770 warn=true</li><li>+75s mid=77496.13 er30=0.398 momDet=0.001 sep=0.759 warn=true</li><li>+80s mid=77514.13 er30=0.439 momDet=0.001 sep=0.744 warn=true</li><li>+85s mid=77527.45 er30=0.454 momDet=0.001 sep=0.732 warn=true</li><li>+90s mid=77523.96 er30=0.500 momDet=0.001 sep=0.735 warn=true</li><li>+95s mid=77513.52 er30=0.340 momDet=0.001 sep=0.744 warn=true</li><li>+100s mid=77513.51 er30=0.153 momDet=0.000 sep=0.744 warn=true</li><li>+105s mid=77516.99 er30=0.101 momDet=0.000 sep=0.741 warn=true</li><li>+110s mid=77525.17 er30=0.057 momDet=0.000 sep=0.734 warn=true</li><li>+115s mid=77532.04 er30=0.022 momDet=-0.000 sep=0.728 warn=true</li><li>+120s mid=77523.96 er30=0.000 momDet=0.000 sep=0.593 warn=true</li></ol>
+</section>
+<section class="shape">
+  <h3>sustainedLiquidity</h3>
+  <p><strong>KXBTC15M-26AUG141845-45</strong> · 2026-08-14 ·
+     side=YES · adverse=censored-horizon</p>
+  <p class="muted">Landmark bid 88¢ ·
+     provisional EMA sep@L 0.274 ·
+     W_liq=true persist=true</p>
+  <ol><li>+5s mid=62801.99 er30=1.000 momDet=-0.000 sep=0.274 warn=false</li><li>+10s mid=62801.99 er30=1.000 momDet=-0.000 sep=0.274 warn=false</li><li>+15s mid=62801.99 er30=1.000 momDet=-0.000 sep=0.274 warn=false</li><li>+20s mid=62801.99 er30=1.000 momDet=-0.000 sep=0.274 warn=false</li><li>+25s mid=62801.99 er30=1.000 momDet=-0.000 sep=0.274 warn=false</li><li>+30s mid=62801.99 er30=0.000 momDet=0.000 sep=0.274 warn=false</li><li>+35s mid=62801.99 er30=0.000 momDet=0.000 sep=0.274 warn=false</li><li>+40s mid=62801.99 er30=0.000 momDet=0.000 sep=0.274 warn=false</li><li>+45s mid=62809.40 er30=1.000 momDet=0.000 sep=0.320 warn=false</li><li>+50s mid=62809.40 er30=1.000 momDet=-0.000 sep=0.320 warn=false</li><li>+55s mid=62809.40 er30=1.000 momDet=-0.000 sep=0.320 warn=false</li><li>+60s mid=62809.40 er30=1.000 momDet=-0.000 sep=0.457 warn=false</li><li>+65s mid=62809.40 er30=1.000 momDet=-0.000 sep=0.457 warn=false</li><li>+70s mid=62809.40 er30=1.000 momDet=-0.000 sep=0.457 warn=false</li><li>+75s mid=62809.40 er30=0.000 momDet=0.000 sep=0.457 warn=false</li><li>+80s mid=62809.40 er30=0.000 momDet=0.000 sep=0.457 warn=false</li><li>+85s mid=62809.40 er30=0.000 momDet=0.000 sep=0.457 warn=false</li><li>+90s mid=62809.40 er30=0.000 momDet=0.000 sep=0.457 warn=false</li><li>+95s mid=62809.40 er30=0.000 momDet=0.000 sep=0.457 warn=false</li><li>+100s mid=62809.40 er30=0.000 momDet=0.000 sep=0.457 warn=false</li><li>+105s mid=62809.40 er30=0.000 momDet=0.000 sep=0.457 warn=false</li><li>+110s mid=62809.40 er30=0.000 momDet=0.000 sep=0.457 warn=false</li><li>+115s mid=62809.40 er30=0.000 momDet=0.000 sep=0.457 warn=false</li><li>+120s mid=62809.40 er30=0.000 momDet=0.000 sep=0.580 warn=false</li></ol>
+</section>
+<section class="shape">
+  <h3>transientLiquidity</h3>
+  <p><strong>KXBTC15M-26AUG132345-45</strong> · 2026-08-14 ·
+     side=NO · adverse=a5</p>
+  <p class="muted">Landmark bid 64¢ ·
+     provisional EMA sep@L 1.530 ·
+     W_liq=true persist=false</p>
+  <ol><li>+5s mid=63340.44 er30=1.000 momDet=-0.000 sep=1.571 warn=false</li><li>+10s mid=63341.71 er30=0.890 momDet=-0.000 sep=1.563 warn=false</li><li>+15s mid=63342.38 er30=0.836 momDet=-0.000 sep=1.559 warn=false</li><li>+20s mid=63341.71 er30=0.840 momDet=-0.000 sep=1.563 warn=false</li><li>+25s mid=63341.71 er30=0.840 momDet=-0.000 sep=1.563 warn=false</li><li>+30s mid=63338.85 er30=0.675 momDet=-0.000 sep=1.581 warn=false</li><li>+35s mid=63341.71 er30=0.087 momDet=-0.000 sep=1.563 warn=false</li><li>+40s mid=63338.82 er30=0.180 momDet=0.000 sep=1.635 warn=false</li><li>+45s mid=63335.46 er30=0.369 momDet=-0.000 sep=1.655 warn=false</li><li>+50s mid=63341.71 er30=0.000 momDet=-0.000 sep=1.617 warn=false</li><li>+55s mid=63341.71 er30=0.000 momDet=0.000 sep=1.617 warn=false</li><li>+60s mid=63341.71 er30=0.133 momDet=0.000 sep=1.617 warn=false</li><li>+65s mid=63341.71 er30=0.000 momDet=0.000 sep=1.617 warn=false</li><li>+70s mid=63341.71 er30=0.301 momDet=0.000 sep=1.617 warn=false</li><li>+75s mid=63341.71 er30=1.000 momDet=0.000 sep=1.617 warn=false</li><li>+80s mid=63342.81 er30=1.000 momDet=0.000 sep=1.610 warn=false</li><li>+85s mid=63342.81 er30=1.000 momDet=0.000 sep=1.610 warn=false</li><li>+90s mid=63342.81 er30=1.000 momDet=0.000 sep=1.610 warn=false</li><li>+95s mid=63342.81 er30=1.000 momDet=0.000 sep=1.610 warn=false</li><li>+100s mid=63340.44 er30=0.365 momDet=0.000 sep=1.735 warn=false</li><li>+105s mid=63340.17 er30=0.412 momDet=-0.000 sep=1.737 warn=false</li><li>+110s mid=63327.33 er30=0.248 momDet=-0.000 sep=1.818 warn=false</li><li>+115s mid=63323.62 er30=0.291 momDet=-0.000 sep=1.842 warn=false</li><li>+120s mid=63331.56 er30=0.135 momDet=-0.000 sep=1.791 warn=false</li></ol>
+</section>
+</main>
+</body>
+</html>
