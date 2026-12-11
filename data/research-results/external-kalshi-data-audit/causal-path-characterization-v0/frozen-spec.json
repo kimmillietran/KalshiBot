@@ -1,0 +1,34 @@
+{
+  "studyId": "kalshi-kxbtc15m-causal-path-characterization-v0",
+  "analysisVersion": "causal-path-characterization-v0.1",
+  "disclaimer": "Exploratory SPENT state→path characterization on eight weekday M16-ER days. Simulated executable-bid paths at observed quotes only. Not entry alpha, not a fitted regime→exit map, not demonstrated strategy profitability. Coinbase Exchange BTC-USD 1m ≠ TradingView COINBASE:BTCUSDC; no TV parity. CIs / contrasts do not remove SPENT selection or multiple-comparison fragility (G≤8 day clusters).",
+  "generatedAtUtc": "2026-12-11T04:07:30.268Z",
+  "codeAuthoritySha": "a945e572320561a39d30b34062bd586caa696558",
+  "utcDays": [
+    "2026-08-17",
+    "2026-08-18",
+    "2026-08-19",
+    "2026-08-25",
+    "2026-08-26",
+    "2026-09-01",
+    "2026-09-02",
+    "2026-09-10"
+  ],
+  "labelsSha256": "7c869cd12d1e3189437db5ec3c3781cee3d988eb36421ef5f9043caddf2cfec7",
+  "candleHashes": {
+    "2026-08-17": "5f8d3d4cb943b18604143c7d3490c41ee8dafe0cdcdf2c10c7a725cbc9e6b4cf",
+    "2026-08-18": "0aad031abf0511e90253a84a527a09764538cb29d621184dd77ffdc7f909e478",
+    "2026-08-19": "857a97e76d6764a4b6bbe8801b9cbe7870911f7433967627407c09060ed6ca92",
+    "2026-08-25": "b77689274c16a25a7d3ed3ee73dd3801f02afda71aeca7402386d19ee0f6cace",
+    "2026-08-26": "aaa1ccc66747989cb551ab904bbd9350bb5eb5237d1135ee34c47c179ebde385",
+    "2026-09-01": "988b46927aab25778e4fdf0eb8c6e2caafc5be21b7469b359c6b65a9c7cf3362",
+    "2026-09-02": "5b0db8a00e3b4beaa36b768441ba44428f6cd0578e81d787d5576ce35e243a23",
+    "2026-09-10": "dcb5080c91c7411fcbc35fa637104d095e857b9e983f7164d5e4e9533fd82c7b"
+  },
+  "f3TertileCutpoints": {
+    "c1": 0.00038953164762903523,
+    "c2": 0.0006736923280869157
+  },
+  "warmupBars": 200,
+  "frozenBeforePathMetrics": true
+}
