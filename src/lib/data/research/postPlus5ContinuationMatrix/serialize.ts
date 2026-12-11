@@ -79,7 +79,6 @@ export function renderReportMarkdown(report: {
   lines.push("- Crossing bids include overshoot; stops are not fillable at exact levels.");
   lines.push("- Parent path-events insufficient; quote-cache enrichment required (documented).");
   lines.push("- Not an authorization to deploy an exit policy.");
-  lines.push("");
   return `${lines.join("\n")}\n`;
 }
 

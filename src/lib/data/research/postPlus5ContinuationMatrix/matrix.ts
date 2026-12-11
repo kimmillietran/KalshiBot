@@ -111,9 +111,12 @@ function evaluateCell(input: {
     const dt = p.timestampMs - input.landmarkTs;
     if (bid > peak) peak = bid;
 
+    // crossingBidCents is the bid at the *first* decisive event only.
+    // Do not overwrite after giveback-first when a later print also hits target
+    // (and vice versa); incrementalVsLandmarkCents depends on that print.
     if (tauTarget == null && bid >= targetBid) {
       tauTarget = dt;
-      crossBid = bid;
+      if (crossBid == null) crossBid = bid;
     }
 
     const stopLevel =

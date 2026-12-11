@@ -175,4 +175,45 @@ describe("postPlus5ContinuationMatrix", () => {
     expect(cell?.crossingBidCents).toBe(63);
     expect(cell?.incrementalVsLandmarkCents).toBe(11);
   });
+
+  it("keeps giveback crossing bid when a later print also hits target", () => {
+    // Landmark 52; gb5 stop at 47. Giveback at t+10s, then target +15 (62) at t+20s.
+    const prints: PathPrint[] = [
+      {
+        timestampMs: 1_020_000,
+        executableBidCents: 47,
+        spreadCents: 1,
+        bidSize: 5,
+        askSize: 5,
+        gap: false,
+        chainBreak: false,
+        failClosed: false,
+      },
+      {
+        timestampMs: 1_030_000,
+        executableBidCents: 70,
+        spreadCents: 1,
+        bidSize: 5,
+        askSize: 5,
+        gap: false,
+        chainBreak: false,
+        failClosed: false,
+      },
+    ];
+    const row = computeTargetGivebackMatrix({
+      landmark: baseLandmark(),
+      prints,
+    });
+    const cell = row.find(
+      (c) =>
+        c.mode === "landmark-fixed"
+        && c.targetVsEntryCents === 15
+        && c.givebackCents === 5,
+    );
+    expect(cell?.status).toBe("giveback-first");
+    expect(cell?.tauGivebackMs).toBe(10_000);
+    expect(cell?.tauTargetMs).toBe(20_000);
+    expect(cell?.crossingBidCents).toBe(47);
+    expect(cell?.incrementalVsLandmarkCents).toBe(-5);
+  });
 });

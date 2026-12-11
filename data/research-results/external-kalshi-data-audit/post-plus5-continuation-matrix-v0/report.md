@@ -87,4 +87,7 @@ Bounded exploratory post-+5¢ target-versus-giveback characterization on the cau
 - Crossing bids include overshoot; stops are not fillable at exact levels.
 - Parent path-events insufficient; quote-cache enrichment required (documented).
 - Not an authorization to deploy an exit policy.
-
+- STALE UNTIL REGEN: committed meanInc / representative paths / matrix-rows
+  incrementalVsLandmarkCents for giveback-first can be overwritten by a later
+  target print (crossingBid kept first-event only in code after LRM fix).
+  Re-run `npm run research:post-plus5-continuation-matrix` with parent quote cache.
