@@ -211,7 +211,7 @@ ${input.representativePaths.map((p) => {
   }).join(" ");
   return `<div class="card"><h3>${p.marketTicker} (${p.side}) MFE=${p.mfeAskRefCents.toFixed(1)} MAE=${p.maeAskRefCents.toFixed(1)}</h3>
   <svg viewBox="0 0 640 180"><path d="${poly}" fill="none" stroke="#2f6f6a" stroke-width="2"/></svg>
-  <p class="muted">Ask-ref bid excursion vs time (seconds after t). BTC closes sampled at event times where available.</p></div>`;
+  <p class="muted">Synthetic 3-point sketch from entry spread, MFE time, and MAE time — not the full event path. BTC close is the observation snapshot only.</p></div>`;
 }).join("\n")}
 </body></html>
 `;

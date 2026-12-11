@@ -68,8 +68,9 @@ export function computePathSummary(input: {
       break;
     }
     if (p.executableBidCents == null) {
-      // Non-executable (size gap) — do not advance path; may make ordering ambiguous
-      // only if we never get another executable print before close.
+      // Non-executable (size gap): skip for MFE/MAE and first-passage clocks.
+      // Size gaps alone do not censor the path; only failClosed / chainBreak do.
+      // gapEventCount still records gap frequency for reconstruction audits.
       continue;
     }
     const bid = p.executableBidCents;

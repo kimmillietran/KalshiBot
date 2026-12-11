@@ -53,8 +53,8 @@
       "meanA": 19.73015873015873,
       "meanB": 24.64022140221402,
       "diff": -4.91006267205529,
-      "decisionClass": "material-with-statistical-support",
-      "note": "Material |diff| with both arms meeting N/G floor (fragile G≤8; not confirmation).",
+      "decisionClass": "material-but-uncertain-exploratory",
+      "note": "Material |diff| with N/G floor only — no CI/bootstrap; day-cluster / multiple-comparison fragility remains.",
       "descriptiveOnly": false
     },
     {
@@ -172,8 +172,8 @@
       "meanA": 0.3023255813953488,
       "meanB": 0.44285714285714284,
       "diff": -14.053156146179402,
-      "decisionClass": "material-with-statistical-support",
-      "note": "Material |diff| with both arms meeting N/G floor (fragile G≤8; not confirmation).",
+      "decisionClass": "material-but-uncertain-exploratory",
+      "note": "Material |diff| with N/G floor only — no CI/bootstrap; day-cluster / multiple-comparison fragility remains.",
       "descriptiveOnly": false
     },
     {
@@ -189,8 +189,8 @@
       "meanA": 20.072727272727274,
       "meanB": 24.666666666666668,
       "diff": -4.593939393939394,
-      "decisionClass": "material-with-statistical-support",
-      "note": "Material |diff| with both arms meeting N/G floor (fragile G≤8; not confirmation).",
+      "decisionClass": "material-but-uncertain-exploratory",
+      "note": "Material |diff| with N/G floor only — no CI/bootstrap; day-cluster / multiple-comparison fragility remains.",
       "descriptiveOnly": false
     },
     {

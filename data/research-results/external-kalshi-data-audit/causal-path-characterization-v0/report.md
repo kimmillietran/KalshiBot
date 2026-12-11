@@ -32,15 +32,15 @@ Exploratory SPENT state→path characterization on eight weekday M16-ER days. Si
 | contrast | stratum | metric | nA/nB | gA/gB | meanA | meanB | diff | class |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | high-vs-low-er | — | P(tau_+15 < tau_-10) pp diff (excl unreachable/unobservable) | 49/514 | 8/8 | 0.3061 | 0.3794 | -7.3255 | evidence-against-material-association |
-| high-vs-low-er | — | mean MFE ask-ref ¢ diff | 63/542 | 8/8 | 19.7302 | 24.6402 | -4.9101 | material-with-statistical-support |
+| high-vs-low-er | — | mean MFE ask-ref ¢ diff | 63/542 | 8/8 | 19.7302 | 24.6402 | -4.9101 | material-but-uncertain-exploratory |
 | strongFavorable-vs-weak-f1 | — | P(tau_+15 < tau_-10) pp diff (excl unreachable/unobservable) | 187/178 | 8/8 | 0.3797 | 0.3989 | -1.9197 | evidence-against-material-association |
 | strongFavorable-vs-weak-f1 | — | mean MFE ask-ref ¢ diff | 210/191 | 8/8 | 22.1619 | 24.1047 | -1.9428 | evidence-against-material-association |
 | compress-vs-expand | — | P(tau_+15 < tau_-10) pp diff (excl unreachable/unobservable) | 259/186 | 8/8 | 0.3359 | 0.3925 | -5.6566 | evidence-against-material-association |
 | compress-vs-expand | — | mean MFE ask-ref ¢ diff | 271/209 | 8/8 | 24.3801 | 22.8278 | 1.5523 | evidence-against-material-association |
 | tight-vs-nontight-book | — | P(tau_+15 < tau_-10) pp diff (excl unreachable/unobservable) | 696/6 | 8/4 | 0.3635 | 0.5000 | -13.6494 | insufficient-observability-or-sample |
 | tight-vs-nontight-book | — | mean MFE ask-ref ¢ diff | 751/6 | 8/4 | 23.4274 | 30.0000 | -6.5726 | insufficient-observability-or-sample |
-| high-vs-low-er-within-f1-strata | f1=strongFavorable | P(tau_+15 < tau_-10) pp diff (excl unreachable/unobservable) | 43/70 | 8/8 | 0.3023 | 0.4429 | -14.0532 | material-with-statistical-support |
-| high-vs-low-er-within-f1-strata | f1=strongFavorable | mean MFE ask-ref ¢ diff | 55/72 | 8/8 | 20.0727 | 24.6667 | -4.5939 | material-with-statistical-support |
+| high-vs-low-er-within-f1-strata | f1=strongFavorable | P(tau_+15 < tau_-10) pp diff (excl unreachable/unobservable) | 43/70 | 8/8 | 0.3023 | 0.4429 | -14.0532 | material-but-uncertain-exploratory |
+| high-vs-low-er-within-f1-strata | f1=strongFavorable | mean MFE ask-ref ¢ diff | 55/72 | 8/8 | 20.0727 | 24.6667 | -4.5939 | material-but-uncertain-exploratory |
 | high-vs-low-er-within-f1-strata | f1=weak | P(tau_+15 < tau_-10) pp diff (excl unreachable/unobservable) | 1/162 | 1/8 | 0.0000 | 0.4259 | -42.5926 | insufficient-observability-or-sample |
 | high-vs-low-er-within-f1-strata | f1=weak | mean MFE ask-ref ¢ diff | 1/175 | 1/8 | 29.0000 | 24.5371 | 4.4629 | insufficient-observability-or-sample |
 | compress-vs-expand-within-er-strata | f2=high | P(tau_+15 < tau_-10) pp diff (excl unreachable/unobservable) | 14/22 | 8/8 | 0.2857 | 0.3182 | -3.2468 | insufficient-observability-or-sample |

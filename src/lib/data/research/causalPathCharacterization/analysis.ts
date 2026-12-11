@@ -66,14 +66,14 @@ function classifyContrast(input: {
     return {
       decisionClass: "material-with-statistical-support",
       descriptiveOnly: false,
-      note: "Material |diff| with both arms meeting N/G floor (fragile G≤8; not confirmation).",
+      note: "Material |diff| with explicit statistical support flag (still fragile G≤8; not confirmation).",
     };
   }
   if (material) {
     return {
       decisionClass: "material-but-uncertain-exploratory",
       descriptiveOnly: false,
-      note: "Material |diff| but uncertain under day-cluster fragility / multiple comparisons.",
+      note: "Material |diff| with N/G floor only — no CI/bootstrap; day-cluster / multiple-comparison fragility remains.",
     };
   }
   return {
@@ -136,14 +136,8 @@ function contrastArms(input: {
     gB: dayCount(input.rowsB),
     diff: reachDiff,
     materialThreshold: CAUSAL_PATH_MATERIALITY.reachabilityPp,
-    // With G≤8 we treat N/G floor as "support" but flag fragility in note.
-    statisticallySupported:
-      reachA.n >= CAUSAL_PATH_MATERIALITY.minNForContrast
-      && reachB.n >= CAUSAL_PATH_MATERIALITY.minNForContrast
-      && dayCount(input.rowsA) >= CAUSAL_PATH_MATERIALITY.minGForContrast
-      && dayCount(input.rowsB) >= CAUSAL_PATH_MATERIALITY.minGForContrast
-      && reachDiff != null
-      && Math.abs(reachDiff) >= CAUSAL_PATH_MATERIALITY.reachabilityPp,
+    // N/G floor is required for non-descriptive labels; it is not CI/bootstrap support.
+    statisticallySupported: false,
   });
   results.push({
     contrastId: input.contrastId,
@@ -174,13 +168,8 @@ function contrastArms(input: {
     gB: dayCount(input.rowsB),
     diff: mfeDiff,
     materialThreshold: CAUSAL_PATH_MATERIALITY.meanMfeCents,
-    statisticallySupported:
-      input.rowsA.length >= CAUSAL_PATH_MATERIALITY.minNForContrast
-      && input.rowsB.length >= CAUSAL_PATH_MATERIALITY.minNForContrast
-      && dayCount(input.rowsA) >= CAUSAL_PATH_MATERIALITY.minGForContrast
-      && dayCount(input.rowsB) >= CAUSAL_PATH_MATERIALITY.minGForContrast
-      && mfeDiff != null
-      && Math.abs(mfeDiff) >= CAUSAL_PATH_MATERIALITY.meanMfeCents,
+    // Keep material-with-statistical-support reserved for a future CI/bootstrap gate.
+    statisticallySupported: false,
   });
   results.push({
     contrastId: input.contrastId,

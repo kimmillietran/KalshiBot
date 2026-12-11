@@ -13,11 +13,17 @@ import {
   efficiencyRatioAt,
   pullbackDepthAt,
 } from "./indicators";
+import { runPrimaryContrasts } from "./analysis";
 import {
   computePathSummary,
   isStructurallyUnreachableFavorable,
 } from "./pathMetrics";
-import type { MinuteBar, PathPoint } from "./types";
+import type {
+  MinuteBar,
+  ObservationRow,
+  PathPoint,
+  PathSummary,
+} from "./types";
 
 function bar(
   i: number,
@@ -192,6 +198,109 @@ describe("causalPathCharacterization path metrics", () => {
       (c) => c.favorableCents === 5 && c.adverseCents === 5,
     );
     expect(cell?.status).toBe("unobservable-ordering");
+  });
+});
+
+describe("causalPathCharacterization decision classes", () => {
+  it("labels material N/G-only contrasts as uncertain exploratory, not statistical support", () => {
+    const mkObs = (
+      ticker: string,
+      day: string,
+      f2: "high" | "low",
+    ): ObservationRow =>
+      ({
+        marketTicker: ticker,
+        utcDayKey: day,
+        observationTimestampMs: 1,
+        closeTimeMs: 2,
+        side: "YES",
+        features: {
+          signedTrendSep: 0,
+          efficiency15: f2 === "high" ? 0.8 : 0.2,
+          volLevel: 0.001,
+          volChange: 0,
+          pullbackDepth: null,
+          spreadCents: 1,
+          minBookSize: 5,
+          ema9: 1,
+          ema21: 1,
+          atr14: 1,
+          tteMs: 400_000,
+          yesMid: 0.5,
+          atrBuffer: 1,
+          referenceAskCents: 50,
+          referenceBidCents: 49,
+          floorStrike: 100,
+          btcClose: 101,
+        },
+        buckets: {
+          f1Class: "weak",
+          f2,
+          f3Tertile: 2,
+          f4: "stable",
+          f5: "unavailable",
+          f6: "tight",
+        },
+        askBandId: "ask_40_to_60",
+        tteBandId: "tte_360_600",
+        settlementResult: null,
+      }) as ObservationRow;
+
+    const mkSum = (ticker: string, day: string, mfe: number): PathSummary => ({
+      marketTicker: ticker,
+      utcDayKey: day,
+      side: "YES",
+      referenceAskCents: 50,
+      referenceBidCents: 49,
+      mfeAskRefCents: mfe,
+      maeAskRefCents: 5,
+      mfeBidToBidCents: mfe,
+      maeBidToBidCents: 5,
+      timeToMfeMs: 1_000,
+      timeToMaeMs: 2_000,
+      firstPassages: [
+        {
+          favorableCents: 15,
+          adverseCents: 10,
+          status: "favorable-first",
+          tauFavorableMs: 1_000,
+          tauAdverseMs: null,
+        },
+      ],
+      censorReason: null,
+      eventCount: 2,
+      gapEventCount: 0,
+    });
+
+    const days = [
+      "d1",
+      "d2",
+      "d3",
+      "d4",
+      "d5",
+      "d6",
+      "d7",
+      "d8",
+    ];
+    const observations: ObservationRow[] = [];
+    const summaries: PathSummary[] = [];
+    for (let i = 0; i < 24; i += 1) {
+      const day = days[i % days.length]!;
+      const highTicker = `H${i}`;
+      const lowTicker = `L${i}`;
+      observations.push(mkObs(highTicker, day, "high"));
+      observations.push(mkObs(lowTicker, day, "low"));
+      // Material mean-MFE gap (>3¢) with both arms above N/G floors.
+      summaries.push(mkSum(highTicker, day, 10));
+      summaries.push(mkSum(lowTicker, day, 20));
+    }
+
+    const contrasts = runPrimaryContrasts({ observations, summaries });
+    const mfe = contrasts.find(
+      (c) => c.contrastId === "high-vs-low-er" && c.metric.includes("mean MFE"),
+    );
+    expect(mfe?.decisionClass).toBe("material-but-uncertain-exploratory");
+    expect(mfe?.decisionClass).not.toBe("material-with-statistical-support");
   });
 });
 
