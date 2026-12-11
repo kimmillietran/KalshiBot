@@ -87,7 +87,7 @@ export function renderReportMarkdown(input: {
   for (const [k, v] of Object.entries(input.inputHashes)) {
     lines.push(`- ${k}: \`${v}\``);
   }
-  lines.push("");
+  // Single trailing newline only — avoid blank EOF line that fails `git diff --check`.
   return `${lines.join("\n")}\n`;
 }
 

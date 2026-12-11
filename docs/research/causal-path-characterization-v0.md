@@ -1,6 +1,6 @@
 # Causal path characterization v0
 
-**Study id:** `kalshi-kxbtc15m-causal-path-characterization-v0`  
+**Study id:** `kalshi-kxbtc15m-causal-path-characterization-v0`
 **Role:** exploratory SPENT causal state → subsequent executable bid-path characterization.
 
 Not entry alpha. Not a fitted regime→exit map. Not demonstrated strategy profitability.
