@@ -1,0 +1,184 @@
+import { describe, expect, it } from "vitest";
+
+import { findAdverseA5 } from "./adverse";
+import { findDelayedBidFill, perContractNet } from "./execute";
+import { simulatePolicies } from "./economics";
+import {
+  detectBtcWarning,
+  detectLiquidityWarnings,
+  landmarkLiquidityBaseline,
+} from "./warnings";
+import type { LandmarkOpp, PathPrint } from "./types";
+import type { MinuteBar } from "@/lib/data/research/causalPathCharacterization/types";
+
+function lm(over: Partial<LandmarkOpp> = {}): LandmarkOpp {
+  return {
+    marketTicker: "M",
+    utcDayKey: "2026-08-17",
+    side: "YES",
+    observationTimestampMs: 1_000_000,
+    closeTimeMs: 1_600_000,
+    referenceAskCents: 47,
+    landmarkTimestampMs: 1_010_000,
+    landmarkBidCents: 52,
+    timeToPlus5Ms: 10_000,
+    remainingTteMs: 590_000,
+    updatedEfficiency15: 0.4,
+    settlementResult: null,
+    ...over,
+  };
+}
+
+function print(
+  timestampMs: number,
+  bid: number,
+  bidSize: number,
+  spread = 1,
+): PathPrint {
+  return {
+    timestampMs,
+    executableBidCents: bid,
+    spreadCents: spread,
+    bidSize,
+    askSize: 10,
+    gap: false,
+    chainBreak: false,
+    failClosed: false,
+  };
+}
+
+describe("earlyBailWarningFeasibility", () => {
+  it("uses side-specific bid size for landmark baseline (not min bid/ask)", () => {
+    const landmark = lm();
+    const prints = [
+      print(1_010_000, 52, 350, 1), // bidSize 350, askSize 10 on print helper
+    ];
+    // Override askSize large to ensure we don't take min
+    prints[0]!.askSize = 5;
+    const base = landmarkLiquidityBaseline({ landmark, prints });
+    expect(base?.bidSize).toBe(350);
+    expect(base?.bidSize).not.toBe(5);
+  });
+
+  it("reports W_depth and W_spread separately; W_liq is OR", () => {
+    const landmark = lm();
+    const prints = [
+      print(1_010_000, 52, 100, 1),
+      print(1_010_100, 51, 40, 1), // depth only (40 <= 50)
+      print(1_010_200, 51, 90, 3), // spread only later
+    ];
+    const res = detectLiquidityWarnings({
+      landmark,
+      prints,
+      landmarkBidSize: 100,
+      landmarkSpreadCents: 1,
+      adverseStopBid: 47,
+    });
+    expect(res.wDepth.fired).toBe(true);
+    expect(res.wDepth.timestampMs).toBe(1_010_100);
+    expect(res.wSpread.fired).toBe(true);
+    expect(res.wSpread.timestampMs).toBe(1_010_200);
+    expect(res.wLiq.fired).toBe(true);
+    expect(res.wLiq.timestampMs).toBe(1_010_100);
+    expect(res.firstComponent).toBe("depth");
+  });
+
+  it("requires 1s persistence separately from instantaneous W_liq", () => {
+    const landmark = lm();
+    const prints = [
+      print(1_010_000, 52, 100, 1),
+      print(1_010_100, 51, 40, 1), // warn
+      print(1_010_200, 51, 90, 1), // recovers before 1s
+    ];
+    const res = detectLiquidityWarnings({
+      landmark,
+      prints,
+      landmarkBidSize: 100,
+      landmarkSpreadCents: 1,
+      adverseStopBid: 47,
+    });
+    expect(res.wLiq.fired).toBe(true);
+    expect(res.wLiqPersist1s.fired).toBe(false);
+    expect(res.wLiqPersist1s.reason).toBe("recovered-before-1s");
+  });
+
+  it("classifies no completed candle before A5 as temporal opportunity failure", () => {
+    // Enough warmup for EMA21/ATR14; landmark mid-bar so next close is after A5.
+    const bars: MinuteBar[] = [];
+    const t0 = 1_000_000;
+    for (let i = 0; i < 250; i += 1) {
+      const open = t0 + i * 60_000;
+      bars.push({
+        openTimeMs: open,
+        closeTimeMs: open + 59_999,
+        open: 100,
+        high: 101,
+        low: 99,
+        close: 100 + (i % 5) * 0.1,
+        volume: 1,
+      });
+    }
+    // Landmark during bar whose close is t0+249*60000+59999 — pick mid earlier bar.
+    // Use landmark just after bar 200 closes (t0+200*60000+59999 = t0+12_000_000+59999)
+    const landmarkTs = t0 + 200 * 60_000 + 30_000; // mid next bar
+    const landmark = lm({
+      landmarkTimestampMs: landmarkTs,
+      closeTimeMs: landmarkTs + 600_000,
+      observationTimestampMs: landmarkTs - 60_000,
+    });
+    const prints = [
+      print(landmarkTs, 52, 100, 1),
+      print(landmarkTs + 300, 47, 100, 1), // A5 before that bar completes
+    ];
+    const a5 = findAdverseA5({ landmark, prints });
+    expect(a5.timestampMs).toBe(landmarkTs + 300);
+    const btc = detectBtcWarning({ landmark, bars, adverseA5: a5 });
+    expect(btc.sepAtLandmark).not.toBeNull();
+    expect(btc.temporalClass).toBe("no-completed-candle-before-adverse");
+    expect(btc.msLandmarkToNextCandle).toBeGreaterThan(300);
+  });
+
+  it("charges fees and pairs warning policy vs liquidate on same landmarks", () => {
+    const landmark = lm();
+    const prints = [
+      print(1_010_000, 52, 100, 1),
+      print(1_010_050, 52, 40, 1), // warn
+      print(1_020_000, 47, 100, 1), // later A5
+    ];
+    const fee = perContractNet({
+      entryPriceCents: 47,
+      exitPriceCents: 52,
+      exitIsSettlement: false,
+    });
+    expect(fee.net).toBe(52 - 47 - fee.entryFee - fee.exitFee);
+
+    const outcomes = simulatePolicies({
+      landmark,
+      prints,
+      delayMs: 0,
+      adverseA5: findAdverseA5({ landmark, prints }),
+      wLiqTimestampMs: 1_010_050,
+      wBtcTimestampMs: null,
+    });
+    const liq = outcomes.find((o) => o.policyId === "liquidate")!;
+    const warn = outcomes.find((o) => o.policyId === "warn_liq_then_a5")!;
+    expect(liq.fillStatus).toBe("filled");
+    expect(warn.decisionKind).toBe("warn-liq");
+    expect(warn.completedNetPnlCents).not.toBeNull();
+  });
+
+  it("does not fill before decision+delay except observability tolerance", () => {
+    const prints = [
+      print(1_010_500, 50, 10), // too early for delay=1000 (earliest 1_010_750)
+      print(1_011_200, 49, 10),
+    ];
+    const fill = findDelayedBidFill({
+      prints,
+      decisionTimestampMs: 1_010_000,
+      delayMs: 1000,
+      closeTimeMs: 1_600_000,
+    });
+    expect(fill?.timestampMs).toBe(1_011_200);
+    expect(fill?.matchedWithTolerance).toBe(false);
+  });
+});

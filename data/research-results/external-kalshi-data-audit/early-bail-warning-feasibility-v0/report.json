@@ -1,0 +1,365 @@
+{
+  "studyId": "kalshi-kxbtc15m-early-bail-warning-feasibility-v0",
+  "analysisVersion": "early-bail-warning-feasibility-v0.1",
+  "disclaimer": "Bounded exploratory early-bail warning feasibility on the #141 +5¢ landmark cohort (N≈696, G≤8). Tests whether Kalshi liquidity deterioration and/or completed 1m BTC EMA9/21 separation contraction precede material executable giveback. Not stop-grid search, not entry alpha, not independent confirmation, not demonstrated strategy profitability. Completed 1m BTC bars are not intrabar/TradingView live indicators. G≤8 day clusters remain fragile.",
+  "generatedAtUtc": "2026-12-11T05:36:26.952Z",
+  "codeAuthoritySha": "c139d43adc7c1c02b17aae90326a19df8ecef31e",
+  "parentVerification": {
+    "nLandmarksInput": 696,
+    "nDiagnostics": 696,
+    "missingQuotePath": 0,
+    "quoteCacheParentDir": "/Users/builder/Desktop/kalshi-builder2/data/research-results/external-kalshi-data-audit/causal-path-characterization-v0",
+    "quoteCacheReadOnly": true,
+    "inputHashes": {
+      "landmarksJsonl": "8b4ab423e48bd43d3734a99c71212e2dce292d5822b4f8e46e4848b1fa095452",
+      "matrixReport": "fb7ca960e396d1ae2c5839550c0ec6bb51d56a03a6850e2ae0c4f2c9f39a1dee",
+      "candleMeta": "045821f9779e3d1336f82233bac3ad7011bffee4a07e4e572c723544bbf0cbbe"
+    },
+    "note": "PR #142 appendix omitted from this v0 ship; economics use local fee/delay helpers."
+  },
+  "warningSummary": {
+    "n": 696,
+    "g": 8,
+    "nA5": 446,
+    "pA5": 0.6408045977011494,
+    "wLiq": {
+      "incidence": 0.9985632183908046,
+      "nFired": 695,
+      "hitRateGivenA5": 0.9887892376681614,
+      "nPrecedesA5": 441,
+      "meanLeadMs": 40012.89569160998,
+      "medianLeadMs": 25846,
+      "falsePositiveAmongContinuingWinners": 1,
+      "nContinuingWinners": 220,
+      "nFpContinuing": 220
+    },
+    "wDepth": {
+      "incidence": 0.978448275862069,
+      "nFired": 681,
+      "hitRateGivenA5": 0.9663677130044843,
+      "nPrecedesA5": 431,
+      "meanLeadMs": 39561.102088167056,
+      "medianLeadMs": 25683,
+      "falsePositiveAmongContinuingWinners": 0.9772727272727273,
+      "nContinuingWinners": 220,
+      "nFpContinuing": 215
+    },
+    "wSpread": {
+      "incidence": 0.9037356321839081,
+      "nFired": 629,
+      "hitRateGivenA5": 0.8632286995515696,
+      "nPrecedesA5": 385,
+      "meanLeadMs": 36125.454545454544,
+      "medianLeadMs": 22256,
+      "falsePositiveAmongContinuingWinners": 0.95,
+      "nContinuingWinners": 220,
+      "nFpContinuing": 209
+    },
+    "wLiqPersist1s": {
+      "incidence": 0.017241379310344827,
+      "nFired": 12,
+      "hitRateGivenA5": 0.017937219730941704,
+      "nPrecedesA5": 8,
+      "meanLeadMs": 23375.125,
+      "medianLeadMs": 15744,
+      "falsePositiveAmongContinuingWinners": 0.01818181818181818,
+      "nContinuingWinners": 220,
+      "nFpContinuing": 4
+    },
+    "withinFirstSecond": {
+      "wLiq": 0.8620689655172413,
+      "wDepth": 0.7772988505747126,
+      "wSpread": 0.3850574712643678
+    },
+    "firstComponentCounts": {
+      "depth": 472,
+      "spread": 185,
+      "both": 38,
+      "neither": 1
+    },
+    "persistence": {
+      "nObservable": 667,
+      "nFired": 12,
+      "rateAmongWLiq": 0.017266187050359712,
+      "depthRecoveredWithin1sRate": 0.9799072642967542,
+      "spreadRecoveredWithin1sRate": 0.9983333333333333
+    },
+    "btcFunnel": {
+      "no-completed-candle-before-adverse": 249,
+      "no-adverse-in-horizon": 250,
+      "candle-but-no-warning": 179,
+      "warning-at-or-after-adverse": 18
+    },
+    "meanMsLandmarkToNextCandle": 36008.558908045976,
+    "pA5BeforeNextCompletedCandle": 0.5582959641255605,
+    "postWarnBids": {
+      "meanBidAtWarn": 75.70359712230216,
+      "meanBidAfter1s": 76.16834532374101,
+      "meanBidAfter3s": 76.2,
+      "meanBidAfter5s": 76.17697841726618
+    }
+  },
+  "policyEconomics": [
+    {
+      "policyId": "adverse_a5",
+      "delayMs": 0,
+      "n": 696,
+      "nCompleted": 686,
+      "nUnresolved": 10,
+      "meanIncrementalVsLiquidateCents": 2.7638483965014577,
+      "medianIncrementalVsLiquidateCents": -3,
+      "meanPolicyNetCents": 3.5714285714285716,
+      "meanLiquidateNetCents": 0.8075801749271136,
+      "dayClusteredMeanIncrementalCents": 2.7671381157324366,
+      "dayClusteredCi95": {
+        "low": 2.3807947118337784,
+        "high": 3.153481519631095
+      },
+      "decisionKindCounts": {
+        "adverse-a5": 446,
+        "horizon-terminal": 240
+      }
+    },
+    {
+      "policyId": "adverse_a5",
+      "delayMs": 1000,
+      "n": 696,
+      "nCompleted": 686,
+      "nUnresolved": 10,
+      "meanIncrementalVsLiquidateCents": 0.048104956268221574,
+      "medianIncrementalVsLiquidateCents": -4,
+      "meanPolicyNetCents": 2.2230320699708455,
+      "meanLiquidateNetCents": 2.174927113702624,
+      "dayClusteredMeanIncrementalCents": 0.040820690725360584,
+      "dayClusteredCi95": {
+        "low": -0.689991374093809,
+        "high": 0.77163275554453
+      },
+      "decisionKindCounts": {
+        "adverse-a5": 446,
+        "horizon-terminal": 240
+      }
+    },
+    {
+      "policyId": "adverse_a5",
+      "delayMs": 3000,
+      "n": 696,
+      "nCompleted": 686,
+      "nUnresolved": 10,
+      "meanIncrementalVsLiquidateCents": 0.08746355685131195,
+      "medianIncrementalVsLiquidateCents": -2,
+      "meanPolicyNetCents": 2.1355685131195337,
+      "meanLiquidateNetCents": 2.0481049562682214,
+      "dayClusteredMeanIncrementalCents": 0.08520575800323796,
+      "dayClusteredCi95": {
+        "low": -0.6250024912703708,
+        "high": 0.7954140072768466
+      },
+      "decisionKindCounts": {
+        "adverse-a5": 446,
+        "horizon-terminal": 240
+      }
+    },
+    {
+      "policyId": "adverse_a5",
+      "delayMs": 5000,
+      "n": 696,
+      "nCompleted": 685,
+      "nUnresolved": 11,
+      "meanIncrementalVsLiquidateCents": -0.1781021897810219,
+      "medianIncrementalVsLiquidateCents": -1,
+      "meanPolicyNetCents": 1.8846715328467154,
+      "meanLiquidateNetCents": 2.062773722627737,
+      "dayClusteredMeanIncrementalCents": -0.1853399871837944,
+      "dayClusteredCi95": {
+        "low": -0.9881712379825616,
+        "high": 0.6174912636149728
+      },
+      "decisionKindCounts": {
+        "adverse-a5": 446,
+        "horizon-terminal": 239
+      }
+    },
+    {
+      "policyId": "warn_liq_then_a5",
+      "delayMs": 0,
+      "n": 696,
+      "nCompleted": 696,
+      "nUnresolved": 0,
+      "meanIncrementalVsLiquidateCents": 0.7227011494252874,
+      "medianIncrementalVsLiquidateCents": 1,
+      "meanPolicyNetCents": 1.543103448275862,
+      "meanLiquidateNetCents": 0.8204022988505747,
+      "dayClusteredMeanIncrementalCents": 0.7233363649991797,
+      "dayClusteredCi95": {
+        "low": 0.6334506824214833,
+        "high": 0.8132220475768762
+      },
+      "decisionKindCounts": {
+        "warn-liq": 691,
+        "fallback-a5": 5
+      }
+    },
+    {
+      "policyId": "warn_liq_then_a5",
+      "delayMs": 1000,
+      "n": 696,
+      "nCompleted": 696,
+      "nUnresolved": 0,
+      "meanIncrementalVsLiquidateCents": 0.04310344827586207,
+      "medianIncrementalVsLiquidateCents": 0,
+      "meanPolicyNetCents": 2.2270114942528734,
+      "meanLiquidateNetCents": 2.1839080459770117,
+      "dayClusteredMeanIncrementalCents": 0.043033439837967195,
+      "dayClusteredCi95": {
+        "low": -0.04115168997741512,
+        "high": 0.12721856965334952
+      },
+      "decisionKindCounts": {
+        "warn-liq": 691,
+        "fallback-a5": 5
+      }
+    },
+    {
+      "policyId": "warn_liq_then_a5",
+      "delayMs": 3000,
+      "n": 696,
+      "nCompleted": 696,
+      "nUnresolved": 0,
+      "meanIncrementalVsLiquidateCents": 0.06321839080459771,
+      "medianIncrementalVsLiquidateCents": 0,
+      "meanPolicyNetCents": 2.1436781609195403,
+      "meanLiquidateNetCents": 2.0804597701149423,
+      "dayClusteredMeanIncrementalCents": 0.061670810462320196,
+      "dayClusteredCi95": {
+        "low": -0.006970097899687729,
+        "high": 0.13031171882432813
+      },
+      "decisionKindCounts": {
+        "warn-liq": 691,
+        "fallback-a5": 5
+      }
+    },
+    {
+      "policyId": "warn_liq_then_a5",
+      "delayMs": 5000,
+      "n": 696,
+      "nCompleted": 696,
+      "nUnresolved": 0,
+      "meanIncrementalVsLiquidateCents": 0.027298850574712645,
+      "medianIncrementalVsLiquidateCents": 0,
+      "meanPolicyNetCents": 2.1422413793103448,
+      "meanLiquidateNetCents": 2.1149425287356323,
+      "dayClusteredMeanIncrementalCents": 0.025261161303691743,
+      "dayClusteredCi95": {
+        "low": -0.05915380173523106,
+        "high": 0.10967612434261455
+      },
+      "decisionKindCounts": {
+        "warn-liq": 691,
+        "fallback-a5": 5
+      }
+    },
+    {
+      "policyId": "warn_btc_then_a5",
+      "delayMs": 0,
+      "n": 696,
+      "nCompleted": 686,
+      "nUnresolved": 10,
+      "meanIncrementalVsLiquidateCents": 2.7638483965014577,
+      "medianIncrementalVsLiquidateCents": -3,
+      "meanPolicyNetCents": 3.5714285714285716,
+      "meanLiquidateNetCents": 0.8075801749271136,
+      "dayClusteredMeanIncrementalCents": 2.7671381157324366,
+      "dayClusteredCi95": {
+        "low": 2.3807947118337784,
+        "high": 3.153481519631095
+      },
+      "decisionKindCounts": {
+        "fallback-a5": 446,
+        "horizon-terminal": 238,
+        "warn-btc": 2
+      }
+    },
+    {
+      "policyId": "warn_btc_then_a5",
+      "delayMs": 1000,
+      "n": 696,
+      "nCompleted": 686,
+      "nUnresolved": 10,
+      "meanIncrementalVsLiquidateCents": 0.048104956268221574,
+      "medianIncrementalVsLiquidateCents": -4,
+      "meanPolicyNetCents": 2.2230320699708455,
+      "meanLiquidateNetCents": 2.174927113702624,
+      "dayClusteredMeanIncrementalCents": 0.040820690725360584,
+      "dayClusteredCi95": {
+        "low": -0.689991374093809,
+        "high": 0.77163275554453
+      },
+      "decisionKindCounts": {
+        "fallback-a5": 446,
+        "horizon-terminal": 238,
+        "warn-btc": 2
+      }
+    },
+    {
+      "policyId": "warn_btc_then_a5",
+      "delayMs": 3000,
+      "n": 696,
+      "nCompleted": 686,
+      "nUnresolved": 10,
+      "meanIncrementalVsLiquidateCents": 0.08746355685131195,
+      "medianIncrementalVsLiquidateCents": -2,
+      "meanPolicyNetCents": 2.1355685131195337,
+      "meanLiquidateNetCents": 2.0481049562682214,
+      "dayClusteredMeanIncrementalCents": 0.08520575800323796,
+      "dayClusteredCi95": {
+        "low": -0.6250024912703708,
+        "high": 0.7954140072768466
+      },
+      "decisionKindCounts": {
+        "fallback-a5": 446,
+        "horizon-terminal": 238,
+        "warn-btc": 2
+      }
+    },
+    {
+      "policyId": "warn_btc_then_a5",
+      "delayMs": 5000,
+      "n": 696,
+      "nCompleted": 685,
+      "nUnresolved": 11,
+      "meanIncrementalVsLiquidateCents": -0.1781021897810219,
+      "medianIncrementalVsLiquidateCents": -1,
+      "meanPolicyNetCents": 1.8846715328467154,
+      "meanLiquidateNetCents": 2.062773722627737,
+      "dayClusteredMeanIncrementalCents": -0.1853399871837944,
+      "dayClusteredCi95": {
+        "low": -0.9881712379825616,
+        "high": 0.6174912636149728
+      },
+      "decisionKindCounts": {
+        "fallback-a5": 446,
+        "horizon-terminal": 237,
+        "warn-btc": 2
+      }
+    }
+  ],
+  "recommendation": "BTC completed-bar arm lacks temporal opportunity for most A5 events (P(A5 before next candle)≈0.56). Label BTC 1m early-bail `insufficient-temporal-resolution`; do not infer live intrabar indicator behavior. Focus remaining work on liquidity warnings or acquire overlapping tick BTC if second-level timing is required.",
+  "practicalImplications": [
+    "Manual discretionary traders cannot reliably act on sub-second BBO flicker; use persist≥1s diagnostic as the human-relevant liquidity signal.",
+    "Automated systems could react to instantaneous W_liq, but must model delay fills (1–5s) and fee drag; zero-delay is idealized.",
+    "Completed 1m BTC sep contraction is usually too late for A5 within ~30–60s; do not treat TradingView live EMA slopes as validated by this study.",
+    "Friday Coinbase ticks do not overlap this weekday landmark cohort — no second-level BTC lead claim from retained ticks."
+  ],
+  "attestation": {
+    "purchaseOccurred": false,
+    "liveCaptureStarted": false,
+    "tradeOrOrderOccurred": false,
+    "sealedOutcomesOpened": false,
+    "exitPolicyFitted": false,
+    "thresholdSearchPerformed": false,
+    "quoteCacheReusedReadOnly": true,
+    "pr142AppendixIncluded": false
+  }
+}
