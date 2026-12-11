@@ -1,0 +1,25 @@
+{
+  "studyId": "kalshi-kxbtc15m-post-plus5-continuation-matrix-v0",
+  "analysisVersion": "post-plus5-continuation-matrix-v0.1",
+  "disclaimer": "Bounded exploratory post-+5¢ target-versus-giveback characterization on the causal-path-characterization-v0 landmark cohort. Simulated executable bids at observed quotes only. Not an exit-policy fit, not independent confirmation, not demonstrated strategy profitability. Immediate liquidation at the observed landmark bid is the comparison baseline. G≤8 day clusters remain fragile.",
+  "generatedAtUtc": "2026-12-11T04:39:25.214Z",
+  "codeAuthoritySha": "723221d589867f2ee89b582854a77ef643437f4b",
+  "parent": {
+    "studyId": "kalshi-kxbtc15m-causal-path-characterization-v0",
+    "mergeCommit": "723221d589867f2ee89b582854a77ef643437f4b",
+    "exactHead": "36a3d7e86e4a6f192d8eb38db0217380e247a628",
+    "expectedN": {
+      "nObservations": 757,
+      "nLandmarks": 696,
+      "gDays": 8
+    },
+    "artifactHashes": {
+      "observationJsonl": "1bd32967c3d88e69885ce7c9fbc5a537c8b1ebd9ed0e86526daeb1b57f846b34",
+      "continuationJsonl": "ff87f86edbfe43ee5c0ad115873e97a1b9701c8b6f57a0ccb5ad5ea2034c583d",
+      "frozenSpec": "972c0b3f60fde781524a72ee1ffc054de380855f141e93a622f679378931ff16",
+      "parentReport": "9587df7c1c30d16cac949bd7c8d77bad3d6e5b00eeed6756fee6b748df204a4b"
+    }
+  },
+  "quoteCacheEnrichmentReason": "Parent path-events.jsonl.gz retains subsampled BBO-change events and does not reliably cover post-+5¢ paths (empirically ≪5 post-landmark executable prints for most landmarks). Fine target/giveback first-passage requires the parent sparse executable-quote JSONL cache (gitignored local reuse of #140 ingest).",
+  "frozenBeforeMatrices": true
+}
