@@ -175,7 +175,6 @@ export function renderReportMarkdown(report: ReportPayload): string {
   lines.push("- Zero-delay idealized; delayed fills use observability tolerance 250ms.");
   lines.push("- Unresolved exits retained via all-entry terminal-payout bounds.");
   lines.push("- Settlement used when fill missing and parent settlement label present.");
-  lines.push("");
   return `${lines.join("\n")}\n`;
 }
 

@@ -176,4 +176,3 @@ At least one continuation policy flips sign under latency sensitivity. Do not tr
 - Zero-delay idealized; delayed fills use observability tolerance 250ms.
 - Unresolved exits retained via all-entry terminal-payout bounds.
 - Settlement used when fill missing and parent settlement label present.
-
