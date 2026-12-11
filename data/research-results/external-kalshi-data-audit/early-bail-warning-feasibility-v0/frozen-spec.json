@@ -2,8 +2,8 @@
   "studyId": "kalshi-kxbtc15m-early-bail-warning-feasibility-v0",
   "analysisVersion": "early-bail-warning-feasibility-v0.1",
   "disclaimer": "Bounded exploratory early-bail warning feasibility on the #141 +5¢ landmark cohort (N≈696, G≤8). Tests whether Kalshi liquidity deterioration and/or completed 1m BTC EMA9/21 separation contraction precede material executable giveback. Not stop-grid search, not entry alpha, not independent confirmation, not demonstrated strategy profitability. Completed 1m BTC bars are not intrabar/TradingView live indicators. G≤8 day clusters remain fragile.",
-  "generatedAtUtc": "2026-12-11T05:36:26.952Z",
-  "codeAuthoritySha": "c139d43adc7c1c02b17aae90326a19df8ecef31e",
+  "generatedAtUtc": "2026-12-11T06:10:29.222Z",
+  "codeAuthoritySha": "7965be8b37d97420e30d4896508e571a783e51d8",
   "horizonMs": 180000,
   "adverseGivebackCents": 5,
   "delaysMs": [

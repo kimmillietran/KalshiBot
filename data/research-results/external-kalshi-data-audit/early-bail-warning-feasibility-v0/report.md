@@ -2,8 +2,8 @@
 
 Bounded exploratory early-bail warning feasibility on the #141 +5¢ landmark cohort (N≈696, G≤8). Tests whether Kalshi liquidity deterioration and/or completed 1m BTC EMA9/21 separation contraction precede material executable giveback. Not stop-grid search, not entry alpha, not independent confirmation, not demonstrated strategy profitability. Completed 1m BTC bars are not intrabar/TradingView live indicators. G≤8 day clusters remain fragile.
 
-- Generated: 2026-12-11T05:36:26.952Z
-- Code SHA: `c139d43adc7c1c02b17aae90326a19df8ecef31e`
+- Generated: 2026-12-11T06:10:29.222Z
+- Code SHA: `7965be8b37d97420e30d4896508e571a783e51d8`
 - Analysis: `early-bail-warning-feasibility-v0.1`
 
 ## Parent verification
@@ -28,20 +28,20 @@ Bounded exploratory early-bail warning feasibility on the #141 +5¢ landmark coh
 
 | Signal | incidence | hit\|A5 | mean lead ms | FP\|continuing |
 | --- | ---: | ---: | ---: | ---: |
-| W_liq | 0.999 | 0.989 | 40013 | 1.000 |
-| W_depth | 0.978 | 0.966 | 39561 | 0.977 |
-| W_spread | 0.904 | 0.863 | 36125 | 0.950 |
-| W_liq persist≥1s | 0.017 | 0.018 | 23375 | 0.018 |
+| W_liq | 0.993 | 0.989 | 40025 | 1.000 |
+| W_depth | 0.973 | 0.966 | 39573 | 0.977 |
+| W_spread | 0.905 | 0.872 | 36481 | 0.950 |
+| W_liq persist≥1s | 0.000 | 0.000 | n/a | 0.000 |
 
 - Cohort n=696 G=8; A5 rate=0.641 (446).
-- First component among all landmarks: depth=472, spread=185, both=38, neither=1.
-- Within first second: W_liq=0.862, W_depth=0.777, W_spread=0.385.
+- First component among all landmarks: depth=345, spread=187, both=159, neither=5.
+- Within first second: W_liq=0.868, W_depth=0.779, W_spread=0.468.
 
 ## Persistence / transient diagnostics
 
-- Persist≥1s fires among W_liq: 0.017 (observable rows=667).
+- Persist≥1s fires among W_liq: 0.000 (observable rows=679).
 - Depth recovered within 1s: 0.980; spread recovered within 1s: 0.998.
-- Mean bid at W_liq / +1s / +3s / +5s: 75.704 / 76.168 / 76.200 / 76.177.
+- Mean bid at W_liq / +1s / +3s / +5s: 75.459 / 76.166 / 76.188 / 76.159.
 
 ## BTC temporal-opportunity funnel
 
@@ -64,10 +64,10 @@ Bounded exploratory early-bail warning feasibility on the #141 +5¢ landmark coh
 | adverse_a5 | 1000 | 686/696 | 0.048 | -4.000 | 0.041 | [-0.690, 0.772] |
 | adverse_a5 | 3000 | 686/696 | 0.087 | -2.000 | 0.085 | [-0.625, 0.795] |
 | adverse_a5 | 5000 | 685/696 | -0.178 | -1.000 | -0.185 | [-0.988, 0.617] |
-| warn_liq_then_a5 | 0 | 696/696 | 0.723 | 1.000 | 0.723 | [0.633, 0.813] |
-| warn_liq_then_a5 | 1000 | 696/696 | 0.043 | 0.000 | 0.043 | [-0.041, 0.127] |
-| warn_liq_then_a5 | 3000 | 696/696 | 0.063 | 0.000 | 0.062 | [-0.007, 0.130] |
-| warn_liq_then_a5 | 5000 | 696/696 | 0.027 | 0.000 | 0.025 | [-0.059, 0.110] |
+| warn_liq_then_a5 | 0 | 696/696 | 0.103 | 0.000 | 0.104 | [0.027, 0.181] |
+| warn_liq_then_a5 | 1000 | 696/696 | 0.033 | 0.000 | 0.033 | [-0.072, 0.138] |
+| warn_liq_then_a5 | 3000 | 696/696 | 0.036 | 0.000 | 0.035 | [-0.050, 0.119] |
+| warn_liq_then_a5 | 5000 | 696/696 | 0.011 | 0.000 | 0.010 | [-0.075, 0.094] |
 | warn_btc_then_a5 | 0 | 686/696 | 2.764 | -3.000 | 2.767 | [2.381, 3.153] |
 | warn_btc_then_a5 | 1000 | 686/696 | 0.048 | -4.000 | 0.041 | [-0.690, 0.772] |
 | warn_btc_then_a5 | 3000 | 686/696 | 0.087 | -2.000 | 0.085 | [-0.625, 0.795] |
@@ -75,7 +75,7 @@ Bounded exploratory early-bail warning feasibility on the #141 +5¢ landmark coh
 
 ## Recommendation
 
-BTC completed-bar arm lacks temporal opportunity for most A5 events (P(A5 before next candle)≈0.56). Label BTC 1m early-bail `insufficient-temporal-resolution`; do not infer live intrabar indicator behavior. Instantaneous W_liq is near-ubiquitous but not promoteable here (persist≥1s≈0.02; FP|continuing≈1.00). Prefer the persist≥1s diagnostic (or low-latency automation with delay realism) before further liquidity-warning work; tick BTC only if second-level timing is required.
+BTC completed-bar arm lacks temporal opportunity for most A5 events (P(A5 before next candle)≈0.56). Label BTC 1m early-bail `insufficient-temporal-resolution`; do not infer live intrabar indicator behavior. Instantaneous W_liq is near-ubiquitous but not promoteable here (persist≥1s≈0.00; FP|continuing≈1.00). Prefer the persist≥1s diagnostic (or low-latency automation with delay realism) before further liquidity-warning work; tick BTC only if second-level timing is required.
 
 ## Practical implications (manual vs automated)
 

@@ -1,12 +1,12 @@
 {
   "command": "npm run research:early-bail-warning-feasibility",
-  "generatedAtUtc": "2026-12-11T05:36:26.952Z",
-  "codeAuthoritySha": "c139d43adc7c1c02b17aae90326a19df8ecef31e",
+  "generatedAtUtc": "2026-12-11T06:10:29.222Z",
+  "codeAuthoritySha": "7965be8b37d97420e30d4896508e571a783e51d8",
   "inputHashes": {
     "landmarksJsonl": "8b4ab423e48bd43d3734a99c71212e2dce292d5822b4f8e46e4848b1fa095452",
     "matrixReport": "fb7ca960e396d1ae2c5839550c0ec6bb51d56a03a6850e2ae0c4f2c9f39a1dee",
     "candleMeta": "045821f9779e3d1336f82233bac3ad7011bffee4a07e4e572c723544bbf0cbbe"
   },
   "policyOutcomesGz": "policy-outcomes.jsonl.gz",
-  "reportSha256": "8836e2908554d736075f422a066a727d42f32fc67aa920096177b8528f3b5c4a"
+  "reportSha256": "4fb37e708bb8f8634081b6e60bf14823838146732b006531572b2dbdb9b465ce"
 }
