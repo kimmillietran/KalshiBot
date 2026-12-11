@@ -116,6 +116,7 @@
     "research:causal-path-characterization": "NODE_OPTIONS='--max-old-space-size=8192' tsx scripts/research/runCausalPathCharacterization.ts",
     "research:post-plus5-continuation-matrix": "NODE_OPTIONS='--max-old-space-size=8192' tsx scripts/research/runPostPlus5ContinuationMatrix.ts",
     "research:post-plus5-execution-aware-econ": "NODE_OPTIONS='--max-old-space-size=8192' tsx scripts/research/runPostPlus5ExecutionAwareEcon.ts",
+    "research:early-bail-warning-feasibility": "NODE_OPTIONS='--max-old-space-size=8192' tsx scripts/research/runEarlyBailWarningFeasibility.ts",
 
     "research:kalshi-brti-access-probe": "tsx scripts/research/runKalshiBrtiAccessProbe.ts",
     "research:kalshi-settlement-sample-mapping": "tsx scripts/research/runKalshiSettlementSampleMapping.ts",
