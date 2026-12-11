@@ -68,7 +68,7 @@ Only EMA-sep-drop, W_liq, W_liq_persist≥1s, and completed-1m sep-drop define c
 
 Continuous features — not discrete lead-time events. Compare conditional means among A5 vs non-A5; no warn threshold for ER/mom in v0.
 
-| Feature @+15s | Mean | A5 | Mean | non-A5 |
+| Feature @+15s | Mean A5 | Mean non-A5 |
 | --- | ---: | ---: |
 | ER15 | 0.511 | 0.498 |
 | ER30 | 0.438 | 0.606 |

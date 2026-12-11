@@ -121,7 +121,7 @@ export function buildReportMarkdown(input: {
   };
   lines.push(c.note ?? "");
   lines.push("");
-  lines.push(`| Feature @+15s | Mean | A5 | Mean | non-A5 |`);
+  lines.push(`| Feature @+15s | Mean A5 | Mean non-A5 |`);
   lines.push(`| --- | ---: | ---: |`);
   lines.push(
     `| ER15 | ${fmt(c.efficiency15?.meanA5)} | ${fmt(c.efficiency15?.meanNonA5)} |`,
