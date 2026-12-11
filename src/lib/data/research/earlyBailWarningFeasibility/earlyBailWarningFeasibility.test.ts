@@ -115,6 +115,28 @@ describe("earlyBailWarningFeasibility", () => {
     expect(res.wDepth.fired).toBe(false);
   });
 
+  it("stops W_liq when A5 occurs on a landmark-timestamp print before recovery", () => {
+    // Real-cohort failure mode: same-ms batch has A5 (bid<=stop) then later
+    // recovered depth that must not count as a warning after adverse.
+    const landmark = lm({ landmarkBidCents: 65, landmarkTimestampMs: 1_010_000 });
+    const prints = [
+      print(1_010_000, 58, 200, 2), // A5 at landmark time
+      print(1_010_000, 65, 700, 1), // same-ms non-stop print after A5 in batch
+      print(1_018_439, 69, 2.01, 1), // recovered thin book — must not warn
+    ];
+    const a5 = findAdverseA5({ landmark, prints });
+    expect(a5.timestampMs).toBe(1_010_000);
+    const res = detectLiquidityWarnings({
+      landmark,
+      prints,
+      landmarkBidSize: 200,
+      landmarkSpreadCents: 2,
+      adverseStopBid: 60,
+    });
+    expect(res.wLiq.fired).toBe(false);
+    expect(res.wDepth.fired).toBe(false);
+  });
+
   it("requires 1s persistence separately from instantaneous W_liq", () => {
     const landmark = lm();
     const prints = [

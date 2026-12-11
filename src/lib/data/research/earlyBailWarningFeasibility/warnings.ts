@@ -94,16 +94,23 @@ export function detectLiquidityWarnings(input: {
   let wDepth = emptyHit();
   let wSpread = emptyHit();
   let wLiq = emptyHit();
+  // Align landmark inclusion with findAdverseA5 (`<`, not `<=`): A5 can occur
+  // on a landmark-timestamp print; skipping that batch let W_liq fire later on
+  // a recovered book after adverse.
+  let adverseHitTs: number | null = null;
 
   for (const p of input.prints) {
-    if (p.timestampMs <= input.landmark.landmarkTimestampMs) continue;
+    if (p.timestampMs < input.landmark.landmarkTimestampMs) continue;
     if (p.timestampMs > end) break;
     if (p.failClosed || p.chainBreak) break;
     // Align with findAdverseA5: missing executable skips; A5 stop ends the
     // search even when spread is null (otherwise a later recovered print can
     // fire W_liq after adverse).
     if (p.executableBidCents == null) continue;
-    if (p.executableBidCents <= input.adverseStopBid) break;
+    if (p.executableBidCents <= input.adverseStopBid) {
+      adverseHitTs = p.timestampMs;
+      break;
+    }
     if (p.spreadCents == null) continue;
 
     const depth = depthTriggered(p.bidSize, input.landmarkBidSize);
@@ -137,6 +144,19 @@ export function detectLiquidityWarnings(input: {
       };
     }
     if (wLiq.fired && wDepth.fired && wSpread.fired) break;
+  }
+
+  // Warn must strictly precede adverse (same-ms batch counts as not preceding).
+  if (adverseHitTs != null) {
+    const precedes = (hit: ReturnType<typeof emptyHit>) =>
+      hit.fired
+      && hit.timestampMs != null
+      && hit.timestampMs < adverseHitTs
+        ? hit
+        : emptyHit();
+    wLiq = precedes(wLiq);
+    wDepth = precedes(wDepth);
+    wSpread = precedes(wSpread);
   }
 
   let firstComponent: LiquidityWarningResult["firstComponent"] = "neither";
