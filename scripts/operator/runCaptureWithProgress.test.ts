@@ -40,6 +40,21 @@ async function removeTempDir(path: string): Promise<void> {
   });
 }
 
+/** Poll until predicate is true; avoid fixed short sleeps for async first progress ticks. */
+async function waitUntil(
+  predicate: () => boolean,
+  options: { timeoutMs?: number; intervalMs?: number } = {},
+): Promise<boolean> {
+  const timeoutMs = options.timeoutMs ?? 2_000;
+  const intervalMs = options.intervalMs ?? 20;
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (predicate()) return true;
+    await new Promise((resolve) => setTimeout(resolve, intervalMs));
+  }
+  return predicate();
+}
+
 function createIo() {
   const stdout: string[] = [];
   const stderr: string[] = [];
@@ -332,12 +347,15 @@ describe("runCaptureWithProgress child lifecycle", () => {
             const startup = startupJson(runId, captureRoot, exactRunDir);
             options.onStdoutChunk?.(startup);
 
-            await new Promise((resolve) => setTimeout(resolve, 40));
-            const text = stdout.join("");
-            progressSeenWhileRunning =
-              childStillRunning
-              && text.includes("Capture progress attached:")
-              && text.includes(`run ${runId}`);
+            // Immediate attach is sync; the first progress line is an async tick
+            // (countNewLines). Fixed 40ms sleeps flake on slower macOS CI runners.
+            const sawProgressTick = await waitUntil(
+              () =>
+                childStillRunning
+                && stdout.join("").includes("Capture progress attached:")
+                && stdout.join("").includes(`run ${runId}`),
+            );
+            progressSeenWhileRunning = sawProgressTick;
 
             const final = finalJson(runId, captureRoot);
             options.onStdoutChunk?.(final);
