@@ -1,0 +1,15 @@
+{
+  "command": "npm run research:post-plus5-execution-aware-econ",
+  "generatedAtUtc": "2026-12-11T05:12:38.970Z",
+  "codeAuthoritySha": "504648c35afeeca73324badb3082eaf066071893",
+  "matrixParentMergeCommit": "504648c35afeeca73324badb3082eaf066071893",
+  "inputHashes": {
+    "observationJsonl": "1bd32967c3d88e69885ce7c9fbc5a537c8b1ebd9ed0e86526daeb1b57f846b34",
+    "continuationJsonl": "ff87f86edbfe43ee5c0ad115873e97a1b9701c8b6f57a0ccb5ad5ea2034c583d",
+    "frozenSpec": "972c0b3f60fde781524a72ee1ffc054de380855f141e93a622f679378931ff16",
+    "causalReport": "9587df7c1c30d16cac949bd7c8d77bad3d6e5b00eeed6756fee6b748df204a4b",
+    "matrixReport": "fb7ca960e396d1ae2c5839550c0ec6bb51d56a03a6850e2ae0c4f2c9f39a1dee"
+  },
+  "reportSha256": "d11613e429480f32964800ff5f3ad4fbe95eb7b3dbf8256f5c4b149f9f380823",
+  "pairedOutcomesGz": "paired-outcomes.jsonl.gz"
+}

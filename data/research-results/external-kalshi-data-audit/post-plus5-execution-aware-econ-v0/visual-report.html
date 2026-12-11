@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>kalshi-kxbtc15m-post-plus5-execution-aware-econ-v0</title>
+  <style>
+    body { font-family: ui-sans-serif, system-ui, sans-serif; margin: 2rem; color: #1b1b1b; background: #f7f5f2; }
+    h1 { font-size: 1.4rem; }
+    .muted { color: #555; max-width: 60rem; }
+    table { border-collapse: collapse; width: 100%; max-width: 70rem; background: #fff; }
+    th, td { border: 1px solid #ddd; padding: 0.4rem 0.55rem; font-size: 0.85rem; text-align: left; }
+    th { background: #eee; }
+  </style>
+</head>
+<body>
+  <h1>kalshi-kxbtc15m-post-plus5-execution-aware-econ-v0</h1>
+  <p class="muted">Bounded exploratory execution-aware comparison of a small outcome-informed target/giveback policy set versus immediate liquidation at the first executable +5¢ landmark (PR #141 cohort). Policies were selected after seeing the continuation matrix — not independently preregistered. Simulated executable bids with STANDARD taker fees and delay sensitivity; zero-delay is an idealized reference, not proof of tradability. Not an exit-policy fit, not independent confirmation, not demonstrated strategy profitability. G≤8 day clusters remain fragile.</p>
+  <h2>Incremental vs liquidation (qty=1)</h2>
+  <table>
+    <thead>
+      <tr><th>Policy</th><th>Delay ms</th><th>Mean Δ¢</th><th>Day-mean Δ¢</th><th>Class</th><th>Bar</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>cont_p10_gb3_fixed</td>
+        <td>0</td>
+        <td>1.614</td>
+        <td>1.611</td>
+        <td>results-sensitive-to-latency-or-fees</td>
+        <td><div style="height:12px;width:12.908045977011493%;background:#2a9d8f"></div></td>
+      </tr>
+<tr>
+        <td>cont_p10_gb3_fixed</td>
+        <td>1000</td>
+        <td>0.091</td>
+        <td>0.082</td>
+        <td>results-sensitive-to-latency-or-fees</td>
+        <td><div style="height:12px;width:0.7241379310344828%;background:#2a9d8f"></div></td>
+      </tr>
+<tr>
+        <td>cont_p10_gb3_fixed</td>
+        <td>3000</td>
+        <td>0.066</td>
+        <td>0.059</td>
+        <td>results-sensitive-to-latency-or-fees</td>
+        <td><div style="height:12px;width:0.5287356321839081%;background:#2a9d8f"></div></td>
+      </tr>
+<tr>
+        <td>cont_p10_gb3_fixed</td>
+        <td>5000</td>
+        <td>-0.124</td>
+        <td>-0.133</td>
+        <td>results-sensitive-to-latency-or-fees</td>
+        <td><div style="height:12px;width:0.9885057471264368%;background:#e76f51"></div></td>
+      </tr>
+<tr>
+        <td>cont_p15_gb5_fixed</td>
+        <td>0</td>
+        <td>2.201</td>
+        <td>2.201</td>
+        <td>results-sensitive-to-latency-or-fees</td>
+        <td><div style="height:12px;width:17.60919540229885%;background:#2a9d8f"></div></td>
+      </tr>
+<tr>
+        <td>cont_p15_gb5_fixed</td>
+        <td>1000</td>
+        <td>0.042</td>
+        <td>0.037</td>
+        <td>results-sensitive-to-latency-or-fees</td>
+        <td><div style="height:12px;width:0.3333333333333333%;background:#2a9d8f"></div></td>
+      </tr>
+<tr>
+        <td>cont_p15_gb5_fixed</td>
+        <td>3000</td>
+        <td>0.078</td>
+        <td>0.076</td>
+        <td>results-sensitive-to-latency-or-fees</td>
+        <td><div style="height:12px;width:0.6206896551724138%;background:#2a9d8f"></div></td>
+      </tr>
+<tr>
+        <td>cont_p15_gb5_fixed</td>
+        <td>5000</td>
+        <td>-0.078</td>
+        <td>-0.084</td>
+        <td>results-sensitive-to-latency-or-fees</td>
+        <td><div style="height:12px;width:0.6206896551724138%;background:#e76f51"></div></td>
+      </tr>
+<tr>
+        <td>cont_p20_gb5_fixed</td>
+        <td>0</td>
+        <td>2.714</td>
+        <td>2.716</td>
+        <td>positive-but-fragile-exploratory</td>
+        <td><div style="height:12px;width:21.71264367816092%;background:#2a9d8f"></div></td>
+      </tr>
+<tr>
+        <td>cont_p20_gb5_fixed</td>
+        <td>1000</td>
+        <td>0.203</td>
+        <td>0.197</td>
+        <td>positive-but-fragile-exploratory</td>
+        <td><div style="height:12px;width:1.6206896551724137%;background:#2a9d8f"></div></td>
+      </tr>
+<tr>
+        <td>cont_p20_gb5_fixed</td>
+        <td>3000</td>
+        <td>0.221</td>
+        <td>0.216</td>
+        <td>positive-but-fragile-exploratory</td>
+        <td><div style="height:12px;width:1.7701149425287357%;background:#2a9d8f"></div></td>
+      </tr>
+<tr>
+        <td>cont_p20_gb5_fixed</td>
+        <td>5000</td>
+        <td>0.079</td>
+        <td>0.068</td>
+        <td>positive-but-fragile-exploratory</td>
+        <td><div style="height:12px;width:0.632183908045977%;background:#2a9d8f"></div></td>
+      </tr>
+<tr>
+        <td>cont_p30_gb10_fixed</td>
+        <td>0</td>
+        <td>3.842</td>
+        <td>3.826</td>
+        <td>may-justify-future-independent-confirmation</td>
+        <td><div style="height:12px;width:30.735632183908045%;background:#2a9d8f"></div></td>
+      </tr>
+<tr>
+        <td>cont_p30_gb10_fixed</td>
+        <td>1000</td>
+        <td>1.167</td>
+        <td>1.147</td>
+        <td>positive-but-fragile-exploratory</td>
+        <td><div style="height:12px;width:9.333333333333334%;background:#2a9d8f"></div></td>
+      </tr>
+<tr>
+        <td>cont_p30_gb10_fixed</td>
+        <td>3000</td>
+        <td>1.205</td>
+        <td>1.188</td>
+        <td>positive-but-fragile-exploratory</td>
+        <td><div style="height:12px;width:9.64367816091954%;background:#2a9d8f"></div></td>
+      </tr>
+<tr>
+        <td>cont_p30_gb10_fixed</td>
+        <td>5000</td>
+        <td>0.984</td>
+        <td>0.963</td>
+        <td>positive-but-fragile-exploratory</td>
+        <td><div style="height:12px;width:7.873563218390805%;background:#2a9d8f"></div></td>
+      </tr>
+<tr>
+        <td>cont_p15_gb5_trail</td>
+        <td>0</td>
+        <td>2.325</td>
+        <td>2.324</td>
+        <td>results-sensitive-to-latency-or-fees</td>
+        <td><div style="height:12px;width:18.597701149425287%;background:#2a9d8f"></div></td>
+      </tr>
+<tr>
+        <td>cont_p15_gb5_trail</td>
+        <td>1000</td>
+        <td>-0.270</td>
+        <td>-0.273</td>
+        <td>results-sensitive-to-latency-or-fees</td>
+        <td><div style="height:12px;width:2.160919540229885%;background:#e76f51"></div></td>
+      </tr>
+<tr>
+        <td>cont_p15_gb5_trail</td>
+        <td>3000</td>
+        <td>-0.155</td>
+        <td>-0.156</td>
+        <td>results-sensitive-to-latency-or-fees</td>
+        <td><div style="height:12px;width:1.2413793103448276%;background:#e76f51"></div></td>
+      </tr>
+<tr>
+        <td>cont_p15_gb5_trail</td>
+        <td>5000</td>
+        <td>-0.205</td>
+        <td>-0.212</td>
+        <td>results-sensitive-to-latency-or-fees</td>
+        <td><div style="height:12px;width:1.6436781609195403%;background:#e76f51"></div></td>
+      </tr>
+    </tbody>
+  </table>
+  <h2>Recommendation</h2>
+  <p class="muted">At least one continuation policy flips sign under latency sensitivity. Do not treat zero-delay positives as tradable. Next step: freeze a single delay+fee scenario and preregister an independent confirmation sample — or stop if no delay remains positive.</p>
+</body>
+</html>
