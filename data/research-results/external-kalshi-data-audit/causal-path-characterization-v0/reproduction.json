@@ -1,8 +1,8 @@
 {
   "command": "npm run research:causal-path-characterization",
   "studyId": "kalshi-kxbtc15m-causal-path-characterization-v0",
-  "generatedAtUtc": "2026-12-11T04:04:19.698Z",
-  "codeAuthoritySha": "185351188c51d56230c9646443cdc08029590ca9",
+  "generatedAtUtc": "2026-12-11T04:07:30.268Z",
+  "codeAuthoritySha": "a945e572320561a39d30b34062bd586caa696558",
   "labelsSha256": "7c869cd12d1e3189437db5ec3c3781cee3d988eb36421ef5f9043caddf2cfec7",
   "candleHashes": {
     "2026-08-17": "5f8d3d4cb943b18604143c7d3490c41ee8dafe0cdcdf2c10c7a725cbc9e6b4cf",
@@ -25,7 +25,7 @@
     "2026-09-10": "64443cf32d279a7686b18b5085839d36d923fc4662e19c4323bbd71cab94dd6d"
   },
   "outputHashes": {
-    "report.json": "23fac5cd06bce7a527026e24e9ff6c7de176feb9e724b65df5b54f558e73bc42",
-    "report.md": "b2a52ec2d44c67a8a3486de1c1090fd9a1bd5b1b8d0df29d7fb6f096a6f63600"
+    "report.json": "f30cd9f256eefbef9a27ec8ad7b6fcec33c7c333dcc68efa04e29f833e52218d",
+    "report.md": "c1794f21bf2307ffa1df1b7f6a2188dbe668a27ab92ad2c31a514952a2b6413d"
   }
 }

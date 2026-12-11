@@ -2,8 +2,8 @@
 
 Exploratory SPENT state→path characterization on eight weekday M16-ER days. Simulated executable-bid paths at observed quotes only. Not entry alpha, not a fitted regime→exit map, not demonstrated strategy profitability. Coinbase Exchange BTC-USD 1m ≠ TradingView COINBASE:BTCUSDC; no TV parity. CIs / contrasts do not remove SPENT selection or multiple-comparison fragility (G≤8 day clusters).
 
-- Generated: 2026-12-11T04:04:19.698Z
-- Code SHA: `185351188c51d56230c9646443cdc08029590ca9`
+- Generated: 2026-12-11T04:07:30.268Z
+- Code SHA: `a945e572320561a39d30b34062bd586caa696558`
 - Analysis version: `causal-path-characterization-v0.1`
 - Candle instrument: BTC-USD (Research candles are Coinbase Exchange BTC-USD. TradingView COINBASE:BTCUSDC is a different instrument; no parity claim.)
 - F3 tertile cutpoints: {"c1":0.00038953164762903523,"c2":0.0006736923280869157}

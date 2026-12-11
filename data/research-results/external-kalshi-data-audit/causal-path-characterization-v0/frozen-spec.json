@@ -2,8 +2,8 @@
   "studyId": "kalshi-kxbtc15m-causal-path-characterization-v0",
   "analysisVersion": "causal-path-characterization-v0.1",
   "disclaimer": "Exploratory SPENT state→path characterization on eight weekday M16-ER days. Simulated executable-bid paths at observed quotes only. Not entry alpha, not a fitted regime→exit map, not demonstrated strategy profitability. Coinbase Exchange BTC-USD 1m ≠ TradingView COINBASE:BTCUSDC; no TV parity. CIs / contrasts do not remove SPENT selection or multiple-comparison fragility (G≤8 day clusters).",
-  "generatedAtUtc": "2026-12-11T04:04:19.698Z",
-  "codeAuthoritySha": "185351188c51d56230c9646443cdc08029590ca9",
+  "generatedAtUtc": "2026-12-11T04:07:30.268Z",
+  "codeAuthoritySha": "a945e572320561a39d30b34062bd586caa696558",
   "utcDays": [
     "2026-08-17",
     "2026-08-18",
