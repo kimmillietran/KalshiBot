@@ -1,0 +1,2005 @@
+{
+  "studyId": "kalshi-kxbtc15m-intrabar-riskset-er-closeout-v0",
+  "analysisVersion": "intrabar-riskset-er-closeout-v0.1",
+  "disclaimer": "Exploratory Friday-only (G\u22645 SPENT) closeout diagnostic on retained PR #144 market-path artifacts (pinned 9af190d). Prospective risk-set ER15/ER30 at t\u2208{5s,15s,30s}. Adapter-clock; cross-venue sync unverified. Contemporaneous executable contract bid is NOT in the retained artifact \u2014 this cannot establish incremental information beyond contract-price movement. No threshold optimization, exit rule, or fee P&L.",
+  "pinnedArtifactSha": "9af190dbf33d5e0599c473919d2a794babc9427e",
+  "nMarketPaths": 368,
+  "decisionTimesMs": [
+    5000,
+    15000,
+    30000
+  ],
+  "methods": {
+    "riskSet": [
+      "no A5 at or before t",
+      "market open at t (landmark+t < close)",
+      "not fail-closed with unknown timing",
+      "btcMarks@t present with finite ER15 and ER30"
+    ],
+    "outcomes": {
+      "landmarkHorizon120s": "A5 with t < lead \u2264 min(120s, time-to-close); non_event = censored-horizon/close survival; else unresolved",
+      "forwardWindow30s": "A5 with t < lead \u2264 t+30s while open; non_event requires observability through t+30s; close before t+30s \u2192 unresolved"
+    },
+    "unavailable": [
+      "contemporaneous executable contract bid / live distance from landmark"
+    ]
+  },
+  "decisions": {
+    "5000": {
+      "decisionOffsetMs": 5000,
+      "nInputPaths": 368,
+      "nExcluded": 33,
+      "exclusionReasons": {
+        "a5_at_or_before_t": 33
+      },
+      "nRiskSet": 335,
+      "g": 5,
+      "days": [
+        "2026-08-14",
+        "2026-08-21",
+        "2026-08-28",
+        "2026-09-04",
+        "2026-09-11"
+      ],
+      "landmarkHorizon120s": {
+        "outcomeCounts": {
+          "event": 191,
+          "non_event": 144
+        },
+        "unresolvedReasons": {},
+        "features": {
+          "efficiency15": {
+            "meanEvent": 0.6515311637083541,
+            "meanNonEvent": 0.7207226308695952,
+            "nEvent": 191,
+            "nNonEvent": 144,
+            "diffEventMinusNonEvent": -0.06919146716124114,
+            "dayClustered": {
+              "perDay": {
+                "2026-08-14": {
+                  "meanEvent": 0.7882868491171786,
+                  "meanNonEvent": 0.8248935221029418,
+                  "nEvent": 41,
+                  "nNonEvent": 23,
+                  "diffEventMinusNonEvent": -0.036606672985763145
+                },
+                "2026-08-21": {
+                  "meanEvent": 0.49949421911888525,
+                  "meanNonEvent": 0.6246387467471158,
+                  "nEvent": 41,
+                  "nNonEvent": 27,
+                  "diffEventMinusNonEvent": -0.12514452762823058
+                },
+                "2026-08-28": {
+                  "meanEvent": 0.6132650169906806,
+                  "meanNonEvent": 0.73376958226344,
+                  "nEvent": 34,
+                  "nNonEvent": 31,
+                  "diffEventMinusNonEvent": -0.12050456527275943
+                },
+                "2026-09-04": {
+                  "meanEvent": 0.6485527112108618,
+                  "meanNonEvent": 0.7160797276140198,
+                  "nEvent": 43,
+                  "nNonEvent": 27,
+                  "diffEventMinusNonEvent": -0.06752701640315806
+                },
+                "2026-09-11": {
+                  "meanEvent": 0.7157703534645896,
+                  "meanNonEvent": 0.7184792216371315,
+                  "nEvent": 32,
+                  "nNonEvent": 36,
+                  "diffEventMinusNonEvent": -0.0027088681725419006
+                }
+              },
+              "gWithBothArms": 5,
+              "meanDayDiffEventMinusNonEvent": -0.07049833009249062,
+              "dayDiffs": [
+                -0.036606672985763145,
+                -0.12514452762823058,
+                -0.12050456527275943,
+                -0.06752701640315806,
+                -0.0027088681725419006
+              ]
+            }
+          },
+          "efficiency30": {
+            "meanEvent": 0.5370962292786964,
+            "meanNonEvent": 0.548480290526959,
+            "nEvent": 191,
+            "nNonEvent": 144,
+            "diffEventMinusNonEvent": -0.011384061248262634,
+            "dayClustered": {
+              "perDay": {
+                "2026-08-14": {
+                  "meanEvent": 0.7171785067833437,
+                  "meanNonEvent": 0.7055983796865554,
+                  "nEvent": 41,
+                  "nNonEvent": 23,
+                  "diffEventMinusNonEvent": 0.01158012709678835
+                },
+                "2026-08-21": {
+                  "meanEvent": 0.37270445353637854,
+                  "meanNonEvent": 0.45956785832325736,
+                  "nEvent": 41,
+                  "nNonEvent": 27,
+                  "diffEventMinusNonEvent": -0.08686340478687882
+                },
+                "2026-08-28": {
+                  "meanEvent": 0.47908758394651635,
+                  "meanNonEvent": 0.5438976330708828,
+                  "nEvent": 34,
+                  "nNonEvent": 31,
+                  "diffEventMinusNonEvent": -0.06481004912436644
+                },
+                "2026-09-04": {
+                  "meanEvent": 0.5101677621536801,
+                  "meanNonEvent": 0.565951774497986,
+                  "nEvent": 43,
+                  "nNonEvent": 27,
+                  "diffEventMinusNonEvent": -0.055784012344305856
+                },
+                "2026-09-11": {
+                  "meanEvent": 0.6148120872603932,
+                  "meanNonEvent": 0.5056261775477873,
+                  "nEvent": 32,
+                  "nNonEvent": 36,
+                  "diffEventMinusNonEvent": 0.10918590971260589
+                }
+              },
+              "gWithBothArms": 5,
+              "meanDayDiffEventMinusNonEvent": -0.017338285889231374,
+              "dayDiffs": [
+                0.01158012709678835,
+                -0.08686340478687882,
+                -0.06481004912436644,
+                -0.055784012344305856,
+                0.10918590971260589
+              ]
+            }
+          },
+          "momShort": {
+            "meanEvent": 9.977257928764158e-06,
+            "meanNonEvent": 8.716120229445811e-05,
+            "nEvent": 191,
+            "nNonEvent": 144,
+            "diffEventMinusNonEvent": -7.718394436569394e-05,
+            "dayClustered": {
+              "perDay": {
+                "2026-08-14": {
+                  "meanEvent": 4.5199693398679765e-06,
+                  "meanNonEvent": 3.707739701363412e-05,
+                  "nEvent": 41,
+                  "nNonEvent": 23,
+                  "diffEventMinusNonEvent": -3.255742767376614e-05
+                },
+                "2026-08-21": {
+                  "meanEvent": 7.951734855242911e-05,
+                  "meanNonEvent": 0.00018613005289001185,
+                  "nEvent": 41,
+                  "nNonEvent": 27,
+                  "diffEventMinusNonEvent": -0.00010661270433758274
+                },
+                "2026-08-28": {
+                  "meanEvent": -4.10510593879859e-05,
+                  "meanNonEvent": 5.196707805974367e-05,
+                  "nEvent": 34,
+                  "nNonEvent": 31,
+                  "diffEventMinusNonEvent": -9.301813744772957e-05
+                },
+                "2026-09-04": {
+                  "meanEvent": -4.498528719302785e-06,
+                  "meanNonEvent": 6.52380884191548e-05,
+                  "nEvent": 43,
+                  "nNonEvent": 27,
+                  "diffEventMinusNonEvent": -6.973661713845759e-05
+                },
+                "2026-09-11": {
+                  "meanEvent": 1.5405932791035415e-06,
+                  "meanNonEvent": 9.168093788580082e-05,
+                  "nEvent": 32,
+                  "nNonEvent": 36,
+                  "diffEventMinusNonEvent": -9.014034460669728e-05
+                }
+              },
+              "gWithBothArms": 5,
+              "meanDayDiffEventMinusNonEvent": -7.841304624084666e-05,
+              "dayDiffs": [
+                -3.255742767376614e-05,
+                -0.00010661270433758274,
+                -9.301813744772957e-05,
+                -6.973661713845759e-05,
+                -9.014034460669728e-05
+              ]
+            }
+          },
+          "momLong": {
+            "meanEvent": 0.0003395954105548941,
+            "meanNonEvent": 0.00043101594225828326,
+            "nEvent": 191,
+            "nNonEvent": 144,
+            "diffEventMinusNonEvent": -9.142053170338915e-05,
+            "dayClustered": {
+              "perDay": {
+                "2026-08-14": {
+                  "meanEvent": 0.00018986351024404948,
+                  "meanNonEvent": 0.000225561434495238,
+                  "nEvent": 41,
+                  "nNonEvent": 23,
+                  "diffEventMinusNonEvent": -3.569792425118853e-05
+                },
+                "2026-08-21": {
+                  "meanEvent": 0.0005901436082481283,
+                  "meanNonEvent": 0.0009481820447422544,
+                  "nEvent": 41,
+                  "nNonEvent": 27,
+                  "diffEventMinusNonEvent": -0.0003580384364941261
+                },
+                "2026-08-28": {
+                  "meanEvent": 0.0003241472337690494,
+                  "meanNonEvent": 0.0003180567561166307,
+                  "nEvent": 34,
+                  "nNonEvent": 31,
+                  "diffEventMinusNonEvent": 6.090477652418694e-06
+                },
+                "2026-09-04": {
+                  "meanEvent": 0.00031842152675020085,
+                  "meanNonEvent": 0.00028234967700364573,
+                  "nEvent": 43,
+                  "nNonEvent": 27,
+                  "diffEventMinusNonEvent": 3.607184974655512e-05
+                },
+                "2026-09-11": {
+                  "meanEvent": 0.0002552906237312236,
+                  "meanNonEvent": 0.00038317407680687473,
+                  "nEvent": 32,
+                  "nNonEvent": 36,
+                  "diffEventMinusNonEvent": -0.00012788345307565113
+                }
+              },
+              "gWithBothArms": 5,
+              "meanDayDiffEventMinusNonEvent": -9.589149728439839e-05,
+              "dayDiffs": [
+                -3.569792425118853e-05,
+                -0.0003580384364941261,
+                6.090477652418694e-06,
+                3.607184974655512e-05,
+                -0.00012788345307565113
+              ]
+            }
+          },
+          "momDeterioration": {
+            "meanEvent": -0.00032961815262612994,
+            "meanNonEvent": -0.00034385473996382545,
+            "nEvent": 191,
+            "nNonEvent": 144,
+            "diffEventMinusNonEvent": 1.4236587337695505e-05,
+            "dayClustered": {
+              "perDay": {
+                "2026-08-14": {
+                  "meanEvent": -0.0001853435409041815,
+                  "meanNonEvent": -0.00018848403748160397,
+                  "nEvent": 41,
+                  "nNonEvent": 23,
+                  "diffEventMinusNonEvent": 3.1404965774224657e-06
+                },
+                "2026-08-21": {
+                  "meanEvent": -0.000510626259695699,
+                  "meanNonEvent": -0.0007620519918522424,
+                  "nEvent": 41,
+                  "nNonEvent": 27,
+                  "diffEventMinusNonEvent": 0.0002514257321565434
+                },
+                "2026-08-28": {
+                  "meanEvent": -0.00036519829315703533,
+                  "meanNonEvent": -0.0002660896780568871,
+                  "nEvent": 34,
+                  "nNonEvent": 31,
+                  "diffEventMinusNonEvent": -9.910861510014821e-05
+                },
+                "2026-09-04": {
+                  "meanEvent": -0.0003229200554695036,
+                  "meanNonEvent": -0.00021711158858449096,
+                  "nEvent": 43,
+                  "nNonEvent": 27,
+                  "diffEventMinusNonEvent": -0.00010580846688501263
+                },
+                "2026-09-11": {
+                  "meanEvent": -0.00025375003045212006,
+                  "meanNonEvent": -0.0002914931389210739,
+                  "nEvent": 32,
+                  "nNonEvent": 36,
+                  "diffEventMinusNonEvent": 3.774310846895384e-05
+                }
+              },
+              "gWithBothArms": 5,
+              "meanDayDiffEventMinusNonEvent": 1.7478451043551773e-05,
+              "dayDiffs": [
+                3.1404965774224657e-06,
+                0.0002514257321565434,
+                -9.910861510014821e-05,
+                -0.00010580846688501263,
+                3.774310846895384e-05
+              ]
+            }
+          }
+        },
+        "remainingTteMs": {
+          "meanEvent": 505530.387434555,
+          "meanNonEvent": 498211.5416666667,
+          "nEvent": 191,
+          "nNonEvent": 144
+        },
+        "landmarkContractStrata_ER30": {
+          "tte_180_360|dist_0_2": {
+            "nEligible": 28,
+            "nEvent": 16,
+            "nNonEvent": 12,
+            "meanFeatureEvent": 0.5971614198106017,
+            "meanFeatureNonEvent": 0.6859896651180063,
+            "diff": -0.08882824530740463
+          },
+          "tte_360_600|dist_0_2": {
+            "nEligible": 298,
+            "nEvent": 171,
+            "nNonEvent": 127,
+            "meanFeatureEvent": 0.5262711785378389,
+            "meanFeatureNonEvent": 0.538244645061636,
+            "diff": -0.01197346652379716
+          },
+          "tte_other|dist_0_2": {
+            "nEligible": 9,
+            "nEvent": 4,
+            "nNonEvent": 5,
+            "meanFeatureEvent": 0.759606386322742,
+            "meanFeatureNonEvent": 0.4784431863276454,
+            "diff": 0.28116319999509665
+          }
+        }
+      },
+      "forwardWindow30s": {
+        "outcomeCounts": {
+          "event": 114,
+          "non_event": 221
+        },
+        "unresolvedReasons": {},
+        "features": {
+          "efficiency15": {
+            "meanEvent": 0.620560115388818,
+            "meanNonEvent": 0.7125912124850325,
+            "nEvent": 114,
+            "nNonEvent": 221,
+            "diffEventMinusNonEvent": -0.0920310970962146,
+            "dayClustered": {
+              "perDay": {
+                "2026-08-14": {
+                  "meanEvent": 0.7832522902019062,
+                  "meanNonEvent": 0.813888217813748,
+                  "nEvent": 26,
+                  "nNonEvent": 38,
+                  "diffEventMinusNonEvent": -0.03063592761184175
+                },
+                "2026-08-21": {
+                  "meanEvent": 0.50446310613571,
+                  "meanNonEvent": 0.5751844533175271,
+                  "nEvent": 25,
+                  "nNonEvent": 43,
+                  "diffEventMinusNonEvent": -0.0707213471818171
+                },
+                "2026-08-28": {
+                  "meanEvent": 0.6109303598138222,
+                  "meanNonEvent": 0.6954389302475469,
+                  "nEvent": 19,
+                  "nNonEvent": 46,
+                  "diffEventMinusNonEvent": -0.08450857043372473
+                },
+                "2026-09-04": {
+                  "meanEvent": 0.6245197884464285,
+                  "meanNonEvent": 0.7060438358044656,
+                  "nEvent": 27,
+                  "nNonEvent": 43,
+                  "diffEventMinusNonEvent": -0.08152404735803709
+                },
+                "2026-09-11": {
+                  "meanEvent": 0.5469414606568666,
+                  "meanNonEvent": 0.7739587933066057,
+                  "nEvent": 17,
+                  "nNonEvent": 51,
+                  "diffEventMinusNonEvent": -0.2270173326497391
+                }
+              },
+              "gWithBothArms": 5,
+              "meanDayDiffEventMinusNonEvent": -0.09888144504703196,
+              "dayDiffs": [
+                -0.03063592761184175,
+                -0.0707213471818171,
+                -0.08450857043372473,
+                -0.08152404735803709,
+                -0.2270173326497391
+              ]
+            }
+          },
+          "efficiency30": {
+            "meanEvent": 0.5178158035700519,
+            "meanNonEvent": 0.5544594571091727,
+            "nEvent": 114,
+            "nNonEvent": 221,
+            "diffEventMinusNonEvent": -0.0366436535391208,
+            "dayClustered": {
+              "perDay": {
+                "2026-08-14": {
+                  "meanEvent": 0.7081277205447646,
+                  "meanNonEvent": 0.716362125703789,
+                  "nEvent": 26,
+                  "nNonEvent": 38,
+                  "diffEventMinusNonEvent": -0.008234405159024405
+                },
+                "2026-08-21": {
+                  "meanEvent": 0.35379263602706623,
+                  "meanNonEvent": 0.43824183416378654,
+                  "nEvent": 25,
+                  "nNonEvent": 43,
+                  "diffEventMinusNonEvent": -0.0844491981367203
+                },
+                "2026-08-28": {
+                  "meanEvent": 0.4954463614154623,
+                  "meanNonEvent": 0.5160070350540248,
+                  "nEvent": 19,
+                  "nNonEvent": 46,
+                  "diffEventMinusNonEvent": -0.02056067363856251
+                },
+                "2026-09-04": {
+                  "meanEvent": 0.5157370366585825,
+                  "meanNonEvent": 0.541697946378422,
+                  "nEvent": 27,
+                  "nNonEvent": 43,
+                  "diffEventMinusNonEvent": -0.025960909719839442
+                },
+                "2026-09-11": {
+                  "meanEvent": 0.4962637714982274,
+                  "meanNonEvent": 0.5772557856584914,
+                  "nEvent": 17,
+                  "nNonEvent": 51,
+                  "diffEventMinusNonEvent": -0.08099201416026403
+                }
+              },
+              "gWithBothArms": 5,
+              "meanDayDiffEventMinusNonEvent": -0.04403944016288214,
+              "dayDiffs": [
+                -0.008234405159024405,
+                -0.0844491981367203,
+                -0.02056067363856251,
+                -0.025960909719839442,
+                -0.08099201416026403
+              ]
+            }
+          },
+          "momShort": {
+            "meanEvent": -1.7876417392432777e-05,
+            "meanNonEvent": 7.463701799788805e-05,
+            "nEvent": 114,
+            "nNonEvent": 221,
+            "diffEventMinusNonEvent": -9.251343539032083e-05,
+            "dayClustered": {
+              "perDay": {
+                "2026-08-14": {
+                  "meanEvent": 5.655965130645047e-06,
+                  "meanNonEvent": 2.344852054872107e-05,
+                  "nEvent": 26,
+                  "nNonEvent": 38,
+                  "diffEventMinusNonEvent": -1.7792555418076025e-05
+                },
+                "2026-08-21": {
+                  "meanEvent": 1.7725546215791415e-05,
+                  "meanNonEvent": 0.0001823856758903518,
+                  "nEvent": 25,
+                  "nNonEvent": 43,
+                  "diffEventMinusNonEvent": -0.00016466012967456038
+                },
+                "2026-08-28": {
+                  "meanEvent": -6.840550131192271e-05,
+                  "meanNonEvent": 3.293365055624053e-05,
+                  "nEvent": 19,
+                  "nNonEvent": 46,
+                  "diffEventMinusNonEvent": -0.00010133915186816324
+                },
+                "2026-09-04": {
+                  "meanEvent": -2.586484286027367e-05,
+                  "meanNonEvent": 5.270563743289648e-05,
+                  "nEvent": 27,
+                  "nNonEvent": 43,
+                  "diffEventMinusNonEvent": -7.857048029317015e-05
+                },
+                "2026-09-11": {
+                  "meanEvent": -3.706176761029251e-05,
+                  "meanNonEvent": 7.80365254548062e-05,
+                  "nEvent": 17,
+                  "nNonEvent": 51,
+                  "diffEventMinusNonEvent": -0.0001150982930650987
+                }
+              },
+              "gWithBothArms": 5,
+              "meanDayDiffEventMinusNonEvent": -9.54921220638137e-05,
+              "dayDiffs": [
+                -1.7792555418076025e-05,
+                -0.00016466012967456038,
+                -0.00010133915186816324,
+                -7.857048029317015e-05,
+                -0.0001150982930650987
+              ]
+            }
+          },
+          "momLong": {
+            "meanEvent": 0.00032433770415733125,
+            "meanNonEvent": 0.000407034030892497,
+            "nEvent": 114,
+            "nNonEvent": 221,
+            "diffEventMinusNonEvent": -8.269632673516577e-05,
+            "dayClustered": {
+              "perDay": {
+                "2026-08-14": {
+                  "meanEvent": 0.00021869981914127175,
+                  "meanNonEvent": 0.00019174004251903783,
+                  "nEvent": 26,
+                  "nNonEvent": 38,
+                  "diffEventMinusNonEvent": 2.6959776622233927e-05
+                },
+                "2026-08-21": {
+                  "meanEvent": 0.0005275815981892652,
+                  "meanNonEvent": 0.0008513317021274998,
+                  "nEvent": 25,
+                  "nNonEvent": 43,
+                  "diffEventMinusNonEvent": -0.0003237501039382346
+                },
+                "2026-08-28": {
+                  "meanEvent": 0.0003415308162117278,
+                  "meanNonEvent": 0.0003128626060813132,
+                  "nEvent": 19,
+                  "nNonEvent": 46,
+                  "diffEventMinusNonEvent": 2.866821013041462e-05
+                },
+                "2026-09-04": {
+                  "meanEvent": 0.00031613971615182475,
+                  "meanNonEvent": 0.0002972045254246,
+                  "nEvent": 27,
+                  "nNonEvent": 43,
+                  "diffEventMinusNonEvent": 1.893519072722474e-05
+                },
+                "2026-09-11": {
+                  "meanEvent": 0.00018081795161229157,
+                  "meanNonEvent": 0.00037038552053015076,
+                  "nEvent": 17,
+                  "nNonEvent": 51,
+                  "diffEventMinusNonEvent": -0.0001895675689178592
+                }
+              },
+              "gWithBothArms": 5,
+              "meanDayDiffEventMinusNonEvent": -8.77508990752441e-05,
+              "dayDiffs": [
+                2.6959776622233927e-05,
+                -0.0003237501039382346,
+                2.866821013041462e-05,
+                1.893519072722474e-05,
+                -0.0001895675689178592
+              ]
+            }
+          },
+          "momDeterioration": {
+            "meanEvent": -0.00034221412154976393,
+            "meanNonEvent": -0.0003323970128946092,
+            "nEvent": 114,
+            "nNonEvent": 221,
+            "diffEventMinusNonEvent": -9.817108655154716e-06,
+            "dayClustered": {
+              "perDay": {
+                "2026-08-14": {
+                  "meanEvent": -0.00021304385401062667,
+                  "meanNonEvent": -0.00016829152197031676,
+                  "nEvent": 26,
+                  "nNonEvent": 38,
+                  "diffEventMinusNonEvent": -4.4752332040309914e-05
+                },
+                "2026-08-21": {
+                  "meanEvent": -0.0005098560519734737,
+                  "meanNonEvent": -0.0006689460262371477,
+                  "nEvent": 25,
+                  "nNonEvent": 43,
+                  "diffEventMinusNonEvent": 0.00015908997426367392
+                },
+                "2026-08-28": {
+                  "meanEvent": -0.0004099363175236505,
+                  "meanNonEvent": -0.00027992895552507257,
+                  "nEvent": 19,
+                  "nNonEvent": 46,
+                  "diffEventMinusNonEvent": -0.00013000736199857794
+                },
+                "2026-09-04": {
+                  "meanEvent": -0.00034200455901209847,
+                  "meanNonEvent": -0.0002444988879917035,
+                  "nEvent": 27,
+                  "nNonEvent": 43,
+                  "diffEventMinusNonEvent": -9.750567102039497e-05
+                },
+                "2026-09-11": {
+                  "meanEvent": -0.00021787971922258406,
+                  "meanNonEvent": -0.00029234899507534455,
+                  "nEvent": 17,
+                  "nNonEvent": 51,
+                  "diffEventMinusNonEvent": 7.44692758527605e-05
+                }
+              },
+              "gWithBothArms": 5,
+              "meanDayDiffEventMinusNonEvent": -7.741222988569681e-06,
+              "dayDiffs": [
+                -4.4752332040309914e-05,
+                0.00015908997426367392,
+                -0.00013000736199857794,
+                -9.750567102039497e-05,
+                7.44692758527605e-05
+              ]
+            }
+          }
+        },
+        "remainingTteMs": {
+          "meanEvent": 498542.7368421053,
+          "meanNonEvent": 504366.036199095,
+          "nEvent": 114,
+          "nNonEvent": 221
+        },
+        "landmarkContractStrata_ER30": {
+          "tte_180_360|dist_0_2": {
+            "nEligible": 28,
+            "nEvent": 10,
+            "nNonEvent": 18,
+            "meanFeatureEvent": 0.6567405800372146,
+            "meanFeatureNonEvent": 0.6232807165563088,
+            "diff": 0.033459863480905794
+          },
+          "tte_360_600|dist_0_2": {
+            "nEligible": 298,
+            "nEvent": 101,
+            "nNonEvent": 197,
+            "meanFeatureEvent": 0.4929771279628112,
+            "meanFeatureNonEvent": 0.5510596524292095,
+            "diff": -0.05808252446639833
+          },
+          "tte_other|dist_0_2": {
+            "nEligible": 9,
+            "nEvent": 3,
+            "nNonEvent": 6,
+            "meanFeatureEvent": 0.8909686274566159,
+            "meanFeatureNonEvent": 0.4596225990932245,
+            "diff": 0.43134602836339137
+          }
+        }
+      }
+    },
+    "15000": {
+      "decisionOffsetMs": 15000,
+      "nInputPaths": 368,
+      "nExcluded": 90,
+      "exclusionReasons": {
+        "a5_at_or_before_t": 90
+      },
+      "nRiskSet": 278,
+      "g": 5,
+      "days": [
+        "2026-08-14",
+        "2026-08-21",
+        "2026-08-28",
+        "2026-09-04",
+        "2026-09-11"
+      ],
+      "landmarkHorizon120s": {
+        "outcomeCounts": {
+          "event": 134,
+          "non_event": 144
+        },
+        "unresolvedReasons": {},
+        "features": {
+          "efficiency15": {
+            "meanEvent": 0.4696894599406708,
+            "meanNonEvent": 0.4981934471654973,
+            "nEvent": 134,
+            "nNonEvent": 144,
+            "diffEventMinusNonEvent": -0.0285039872248265,
+            "dayClustered": {
+              "perDay": {
+                "2026-08-14": {
+                  "meanEvent": 0.49674439253889563,
+                  "meanNonEvent": 0.7031558311466753,
+                  "nEvent": 24,
+                  "nNonEvent": 23,
+                  "diffEventMinusNonEvent": -0.20641143860777972
+                },
+                "2026-08-21": {
+                  "meanEvent": 0.2921344172649454,
+                  "meanNonEvent": 0.2687849098537854,
+                  "nEvent": 34,
+                  "nNonEvent": 27,
+                  "diffEventMinusNonEvent": 0.023349507411159987
+                },
+                "2026-08-28": {
+                  "meanEvent": 0.5665393965546051,
+                  "meanNonEvent": 0.4431729537651293,
+                  "nEvent": 23,
+                  "nNonEvent": 31,
+                  "diffEventMinusNonEvent": 0.12336644278947578
+                },
+                "2026-09-04": {
+                  "meanEvent": 0.5299417312797502,
+                  "meanNonEvent": 0.598517437903947,
+                  "nEvent": 31,
+                  "nNonEvent": 27,
+                  "diffEventMinusNonEvent": -0.06857570662419676
+                },
+                "2026-09-11": {
+                  "meanEvent": 0.5284251015309123,
+                  "meanNonEvent": 0.5114374255355641,
+                  "nEvent": 22,
+                  "nNonEvent": 36,
+                  "diffEventMinusNonEvent": 0.016987675995348117
+                }
+              },
+              "gWithBothArms": 5,
+              "meanDayDiffEventMinusNonEvent": -0.02225670380719852,
+              "dayDiffs": [
+                -0.20641143860777972,
+                0.023349507411159987,
+                0.12336644278947578,
+                -0.06857570662419676,
+                0.016987675995348117
+              ]
+            }
+          },
+          "efficiency30": {
+            "meanEvent": 0.5104128073560956,
+            "meanNonEvent": 0.6063260511826267,
+            "nEvent": 134,
+            "nNonEvent": 144,
+            "diffEventMinusNonEvent": -0.0959132438265311,
+            "dayClustered": {
+              "perDay": {
+                "2026-08-14": {
+                  "meanEvent": 0.705028135120141,
+                  "meanNonEvent": 0.8237216462086606,
+                  "nEvent": 24,
+                  "nNonEvent": 23,
+                  "diffEventMinusNonEvent": -0.11869351108851967
+                },
+                "2026-08-21": {
+                  "meanEvent": 0.3093896642905363,
+                  "meanNonEvent": 0.41884608299497333,
+                  "nEvent": 34,
+                  "nNonEvent": 27,
+                  "diffEventMinusNonEvent": -0.10945641870443701
+                },
+                "2026-08-28": {
+                  "meanEvent": 0.5210389372786185,
+                  "meanNonEvent": 0.5896908657054748,
+                  "nEvent": 23,
+                  "nNonEvent": 31,
+                  "diffEventMinusNonEvent": -0.0686519284268563
+                },
+                "2026-09-04": {
+                  "meanEvent": 0.5124346562248994,
+                  "meanNonEvent": 0.669396263527482,
+                  "nEvent": 31,
+                  "nNonEvent": 27,
+                  "diffEventMinusNonEvent": -0.15696160730258268
+                },
+                "2026-09-11": {
+                  "meanEvent": 0.5948192025715943,
+                  "meanNonEvent": 0.5750664809589732,
+                  "nEvent": 22,
+                  "nNonEvent": 36,
+                  "diffEventMinusNonEvent": 0.019752721612621094
+                }
+              },
+              "gWithBothArms": 5,
+              "meanDayDiffEventMinusNonEvent": -0.08680214878195491,
+              "dayDiffs": [
+                -0.11869351108851967,
+                -0.10945641870443701,
+                -0.0686519284268563,
+                -0.15696160730258268,
+                0.019752721612621094
+              ]
+            }
+          },
+          "momShort": {
+            "meanEvent": -2.7206390638492914e-05,
+            "meanNonEvent": 2.443847687379983e-05,
+            "nEvent": 134,
+            "nNonEvent": 144,
+            "diffEventMinusNonEvent": -5.1644867512292744e-05,
+            "dayClustered": {
+              "perDay": {
+                "2026-08-14": {
+                  "meanEvent": 4.320822673987376e-06,
+                  "meanNonEvent": 4.3985850111776214e-05,
+                  "nEvent": 24,
+                  "nNonEvent": 23,
+                  "diffEventMinusNonEvent": -3.966502743778884e-05
+                },
+                "2026-08-21": {
+                  "meanEvent": -7.16540631535457e-05,
+                  "meanNonEvent": -1.341414537382482e-05,
+                  "nEvent": 34,
+                  "nNonEvent": 27,
+                  "diffEventMinusNonEvent": -5.8239917779720876e-05
+                },
+                "2026-08-28": {
+                  "meanEvent": -5.476908209359302e-05,
+                  "meanNonEvent": 6.654416757648077e-05,
+                  "nEvent": 23,
+                  "nNonEvent": 31,
+                  "diffEventMinusNonEvent": -0.0001213132496700738
+                },
+                "2026-09-04": {
+                  "meanEvent": 2.9871711788834065e-06,
+                  "meanNonEvent": 2.8223178200417903e-05,
+                  "nEvent": 31,
+                  "nNonEvent": 27,
+                  "diffEventMinusNonEvent": -2.5236007021534498e-05
+                },
+                "2026-09-11": {
+                  "meanEvent": -6.637789132088231e-06,
+                  "meanNonEvent": 1.2431398907612434e-06,
+                  "nEvent": 22,
+                  "nNonEvent": 36,
+                  "diffEventMinusNonEvent": -7.880929022849475e-06
+                }
+              },
+              "gWithBothArms": 5,
+              "meanDayDiffEventMinusNonEvent": -5.04670261863935e-05,
+              "dayDiffs": [
+                -3.966502743778884e-05,
+                -5.8239917779720876e-05,
+                -0.0001213132496700738,
+                -2.5236007021534498e-05,
+                -7.880929022849475e-06
+              ]
+            }
+          },
+          "momLong": {
+            "meanEvent": 0.00033535019396133424,
+            "meanNonEvent": 0.0004657518629739605,
+            "nEvent": 134,
+            "nNonEvent": 144,
+            "diffEventMinusNonEvent": -0.00013040166901262626,
+            "dayClustered": {
+              "perDay": {
+                "2026-08-14": {
+                  "meanEvent": 0.00017962728669414574,
+                  "meanNonEvent": 0.00028054708665440237,
+                  "nEvent": 24,
+                  "nNonEvent": 23,
+                  "diffEventMinusNonEvent": -0.00010091979996025663
+                },
+                "2026-08-21": {
+                  "meanEvent": 0.0005082808205284412,
+                  "meanNonEvent": 0.0008981153766127113,
+                  "nEvent": 34,
+                  "nNonEvent": 27,
+                  "diffEventMinusNonEvent": -0.00038983455608427014
+                },
+                "2026-08-28": {
+                  "meanEvent": 0.0002647006233683472,
+                  "meanNonEvent": 0.0003980253323441093,
+                  "nEvent": 23,
+                  "nNonEvent": 31,
+                  "diffEventMinusNonEvent": -0.0001333247089757621
+                },
+                "2026-09-04": {
+                  "meanEvent": 0.00032154012239874775,
+                  "meanNonEvent": 0.00031735901384016856,
+                  "nEvent": 31,
+                  "nNonEvent": 27,
+                  "diffEventMinusNonEvent": 4.181108558579192e-06
+                },
+                "2026-09-11": {
+                  "meanEvent": 0.00033129386728905093,
+                  "meanNonEvent": 0.00042941920639733044,
+                  "nEvent": 22,
+                  "nNonEvent": 36,
+                  "diffEventMinusNonEvent": -9.81253391082795e-05
+                }
+              },
+              "gWithBothArms": 5,
+              "meanDayDiffEventMinusNonEvent": -0.00014360465911399784,
+              "dayDiffs": [
+                -0.00010091979996025663,
+                -0.00038983455608427014,
+                -0.0001333247089757621,
+                4.181108558579192e-06,
+                -9.81253391082795e-05
+              ]
+            }
+          },
+          "momDeterioration": {
+            "meanEvent": -0.0003625565845998272,
+            "meanNonEvent": -0.0004413133861001606,
+            "nEvent": 134,
+            "nNonEvent": 144,
+            "diffEventMinusNonEvent": 7.875680150033342e-05,
+            "dayClustered": {
+              "perDay": {
+                "2026-08-14": {
+                  "meanEvent": -0.00017530646402015833,
+                  "meanNonEvent": -0.00023656123654262613,
+                  "nEvent": 24,
+                  "nNonEvent": 23,
+                  "diffEventMinusNonEvent": 6.12547725224678e-05
+                },
+                "2026-08-21": {
+                  "meanEvent": -0.000579934883681987,
+                  "meanNonEvent": -0.000911529521986536,
+                  "nEvent": 34,
+                  "nNonEvent": 27,
+                  "diffEventMinusNonEvent": 0.000331594638304549
+                },
+                "2026-08-28": {
+                  "meanEvent": -0.00031946970546194023,
+                  "meanNonEvent": -0.00033148116476762864,
+                  "nEvent": 23,
+                  "nNonEvent": 31,
+                  "diffEventMinusNonEvent": 1.2011459305688403e-05
+                },
+                "2026-09-04": {
+                  "meanEvent": -0.00031855295121986437,
+                  "meanNonEvent": -0.00028913583563975074,
+                  "nEvent": 31,
+                  "nNonEvent": 27,
+                  "diffEventMinusNonEvent": -2.941711558011363e-05
+                },
+                "2026-09-11": {
+                  "meanEvent": -0.0003379316564211392,
+                  "meanNonEvent": -0.00042817606650656913,
+                  "nEvent": 22,
+                  "nNonEvent": 36,
+                  "diffEventMinusNonEvent": 9.024441008542993e-05
+                }
+              },
+              "gWithBothArms": 5,
+              "meanDayDiffEventMinusNonEvent": 9.313763292760432e-05,
+              "dayDiffs": [
+                6.12547725224678e-05,
+                0.000331594638304549,
+                1.2011459305688403e-05,
+                -2.941711558011363e-05,
+                9.024441008542993e-05
+              ]
+            }
+          }
+        },
+        "remainingTteMs": {
+          "meanEvent": 500427.947761194,
+          "meanNonEvent": 488211.5416666667,
+          "nEvent": 134,
+          "nNonEvent": 144
+        },
+        "landmarkContractStrata_ER30": {
+          "tte_180_360|dist_0_2": {
+            "nEligible": 22,
+            "nEvent": 10,
+            "nNonEvent": 12,
+            "meanFeatureEvent": 0.47261172865442547,
+            "meanFeatureNonEvent": 0.6672813607675095,
+            "diff": -0.19466963211308408
+          },
+          "tte_360_600|dist_0_2": {
+            "nEligible": 248,
+            "nEvent": 121,
+            "nNonEvent": 127,
+            "meanFeatureEvent": 0.5063619723388336,
+            "meanFeatureNonEvent": 0.6013149015592503,
+            "diff": -0.09495292922041665
+          },
+          "tte_other|dist_0_2": {
+            "nEligible": 8,
+            "nEvent": 3,
+            "nNonEvent": 5,
+            "meanFeatureEvent": 0.7998000820578873,
+            "meanFeatureNonEvent": 0.5873165086126673,
+            "diff": 0.21248357344522006
+          }
+        }
+      },
+      "forwardWindow30s": {
+        "outcomeCounts": {
+          "event": 71,
+          "non_event": 207
+        },
+        "unresolvedReasons": {},
+        "features": {
+          "efficiency15": {
+            "meanEvent": 0.479016547442748,
+            "meanNonEvent": 0.4863191746639924,
+            "nEvent": 71,
+            "nNonEvent": 207,
+            "diffEventMinusNonEvent": -0.007302627221244362,
+            "dayClustered": {
+              "perDay": {
+                "2026-08-14": {
+                  "meanEvent": 0.7193388378086858,
+                  "meanNonEvent": 0.5648935448437884,
+                  "nEvent": 10,
+                  "nNonEvent": 37,
+                  "diffEventMinusNonEvent": 0.1544452929648974
+                },
+                "2026-08-21": {
+                  "meanEvent": 0.28205823093794136,
+                  "meanNonEvent": 0.28166349758408954,
+                  "nEvent": 21,
+                  "nNonEvent": 40,
+                  "diffEventMinusNonEvent": 0.0003947333538518172
+                },
+                "2026-08-28": {
+                  "meanEvent": 0.6203769746089394,
+                  "meanNonEvent": 0.4561918784770418,
+                  "nEvent": 13,
+                  "nNonEvent": 41,
+                  "diffEventMinusNonEvent": 0.16418509613189758
+                },
+                "2026-09-04": {
+                  "meanEvent": 0.4971366644671581,
+                  "meanNonEvent": 0.5933991761077646,
+                  "nEvent": 19,
+                  "nNonEvent": 39,
+                  "diffEventMinusNonEvent": -0.09626251164060651
+                },
+                "2026-09-11": {
+                  "meanEvent": 0.4228832932324075,
+                  "meanNonEvent": 0.5330806641420223,
+                  "nEvent": 8,
+                  "nNonEvent": 50,
+                  "diffEventMinusNonEvent": -0.11019737090961479
+                }
+              },
+              "gWithBothArms": 5,
+              "meanDayDiffEventMinusNonEvent": 0.022513047980085098,
+              "dayDiffs": [
+                0.1544452929648974,
+                0.0003947333538518172,
+                0.16418509613189758,
+                -0.09626251164060651,
+                -0.11019737090961479
+              ]
+            }
+          },
+          "efficiency30": {
+            "meanEvent": 0.42891357998175755,
+            "meanNonEvent": 0.6050889052043972,
+            "nEvent": 71,
+            "nNonEvent": 207,
+            "diffEventMinusNonEvent": -0.17617532522263962,
+            "dayClustered": {
+              "perDay": {
+                "2026-08-14": {
+                  "meanEvent": 0.5969158672852378,
+                  "meanNonEvent": 0.8080301198062214,
+                  "nEvent": 10,
+                  "nNonEvent": 37,
+                  "diffEventMinusNonEvent": -0.2111142525209836
+                },
+                "2026-08-21": {
+                  "meanEvent": 0.2865883822680971,
+                  "meanNonEvent": 0.39524341997781176,
+                  "nEvent": 21,
+                  "nNonEvent": 40,
+                  "diffEventMinusNonEvent": -0.10865503770971469
+                },
+                "2026-08-28": {
+                  "meanEvent": 0.48914415894155894,
+                  "meanNonEvent": 0.5830594714155529,
+                  "nEvent": 13,
+                  "nNonEvent": 41,
+                  "diffEventMinusNonEvent": -0.09391531247399398
+                },
+                "2026-09-04": {
+                  "meanEvent": 0.42303338287722275,
+                  "meanNonEvent": 0.6646548508601708,
+                  "nEvent": 19,
+                  "nNonEvent": 39,
+                  "diffEventMinusNonEvent": -0.2416214679829481
+                },
+                "2026-09-11": {
+                  "meanEvent": 0.50860514216436,
+                  "meanNonEvent": 0.5943914926756644,
+                  "nEvent": 8,
+                  "nNonEvent": 50,
+                  "diffEventMinusNonEvent": -0.08578635051130434
+                }
+              },
+              "gWithBothArms": 5,
+              "meanDayDiffEventMinusNonEvent": -0.14821848423978895,
+              "dayDiffs": [
+                -0.2111142525209836,
+                -0.10865503770971469,
+                -0.09391531247399398,
+                -0.2416214679829481,
+                -0.08578635051130434
+              ]
+            }
+          },
+          "momShort": {
+            "meanEvent": -3.802548007206534e-05,
+            "meanNonEvent": 1.2431369127467457e-05,
+            "nEvent": 71,
+            "nNonEvent": 207,
+            "diffEventMinusNonEvent": -5.04568491995328e-05,
+            "dayClustered": {
+              "perDay": {
+                "2026-08-14": {
+                  "meanEvent": 1.4713118357065138e-06,
+                  "meanNonEvent": 2.9747599415932022e-05,
+                  "nEvent": 10,
+                  "nNonEvent": 37,
+                  "diffEventMinusNonEvent": -2.8276287580225507e-05
+                },
+                "2026-08-21": {
+                  "meanEvent": -8.792823253723391e-05,
+                  "meanNonEvent": -2.3798179725797797e-05,
+                  "nEvent": 21,
+                  "nNonEvent": 40,
+                  "diffEventMinusNonEvent": -6.413005281143612e-05
+                },
+                "2026-08-28": {
+                  "meanEvent": -8.987459155683303e-05,
+                  "meanNonEvent": 4.808658529163646e-05,
+                  "nEvent": 13,
+                  "nNonEvent": 41,
+                  "diffEventMinusNonEvent": -0.0001379611768484695
+                },
+                "2026-09-04": {
+                  "meanEvent": 9.5232672813939e-06,
+                  "meanNonEvent": 1.7274001015645773e-05,
+                  "nEvent": 19,
+                  "nNonEvent": 39,
+                  "diffEventMinusNonEvent": -7.750733734251873e-06
+                },
+                "2026-09-11": {
+                  "meanEvent": 1.4924786462569088e-05,
+                  "meanNonEvent": -4.413532330781784e-06,
+                  "nEvent": 8,
+                  "nNonEvent": 50,
+                  "diffEventMinusNonEvent": 1.9338318793350872e-05
+                }
+              },
+              "gWithBothArms": 5,
+              "meanDayDiffEventMinusNonEvent": -4.3755986436206424e-05,
+              "dayDiffs": [
+                -2.8276287580225507e-05,
+                -6.413005281143612e-05,
+                -0.0001379611768484695,
+                -7.750733734251873e-06,
+                1.9338318793350872e-05
+              ]
+            }
+          },
+          "momLong": {
+            "meanEvent": 0.00031489215947752905,
+            "meanNonEvent": 0.0004330814054887175,
+            "nEvent": 71,
+            "nNonEvent": 207,
+            "diffEventMinusNonEvent": -0.00011818924601118846,
+            "dayClustered": {
+              "perDay": {
+                "2026-08-14": {
+                  "meanEvent": 0.0002346666060780555,
+                  "meanNonEvent": 0.00022748572467378908,
+                  "nEvent": 10,
+                  "nNonEvent": 37,
+                  "diffEventMinusNonEvent": 7.180881404266409e-06
+                },
+                "2026-08-21": {
+                  "meanEvent": 0.00033961549613903023,
+                  "meanNonEvent": 0.0008599684411897644,
+                  "nEvent": 21,
+                  "nNonEvent": 40,
+                  "diffEventMinusNonEvent": -0.0005203529450507343
+                },
+                "2026-08-28": {
+                  "meanEvent": 0.0003214865914372808,
+                  "meanNonEvent": 0.00034750180369401776,
+                  "nEvent": 13,
+                  "nNonEvent": 41,
+                  "diffEventMinusNonEvent": -2.601521225673698e-05
+                },
+                "2026-09-04": {
+                  "meanEvent": 0.00033511829319062426,
+                  "meanNonEvent": 0.000312030502498048,
+                  "nEvent": 19,
+                  "nNonEvent": 39,
+                  "diffEventMinusNonEvent": 2.3087790692576278e-05
+                },
+                "2026-09-11": {
+                  "meanEvent": 0.00029152232298723245,
+                  "meanNonEvent": 0.00040830755853530325,
+                  "nEvent": 8,
+                  "nNonEvent": 50,
+                  "diffEventMinusNonEvent": -0.0001167852355480708
+                }
+              },
+              "gWithBothArms": 5,
+              "meanDayDiffEventMinusNonEvent": -0.00012657694415173985,
+              "dayDiffs": [
+                7.180881404266409e-06,
+                -0.0005203529450507343,
+                -2.601521225673698e-05,
+                2.3087790692576278e-05,
+                -0.0001167852355480708
+              ]
+            }
+          },
+          "momDeterioration": {
+            "meanEvent": -0.00035291763954959434,
+            "meanNonEvent": -0.00042065003636125,
+            "nEvent": 71,
+            "nNonEvent": 207,
+            "diffEventMinusNonEvent": 6.773239681165567e-05,
+            "dayClustered": {
+              "perDay": {
+                "2026-08-14": {
+                  "meanEvent": -0.00023319529424234894,
+                  "meanNonEvent": -0.00019773812525785705,
+                  "nEvent": 10,
+                  "nNonEvent": 37,
+                  "diffEventMinusNonEvent": -3.5457168984491896e-05
+                },
+                "2026-08-21": {
+                  "meanEvent": -0.00042754372867626414,
+                  "meanNonEvent": -0.0008837666209155623,
+                  "nEvent": 21,
+                  "nNonEvent": 40,
+                  "diffEventMinusNonEvent": 0.0004562228922392981
+                },
+                "2026-08-28": {
+                  "meanEvent": -0.00041136118299411385,
+                  "meanNonEvent": -0.00029941521840238134,
+                  "nEvent": 13,
+                  "nNonEvent": 41,
+                  "diffEventMinusNonEvent": -0.00011194596459173251
+                },
+                "2026-09-04": {
+                  "meanEvent": -0.00032559502590923036,
+                  "meanNonEvent": -0.0002947565014824022,
+                  "nEvent": 19,
+                  "nNonEvent": 39,
+                  "diffEventMinusNonEvent": -3.083852442682818e-05
+                },
+                "2026-09-11": {
+                  "meanEvent": -0.00027659753652466336,
+                  "meanNonEvent": -0.000412721090866085,
+                  "nEvent": 8,
+                  "nNonEvent": 50,
+                  "diffEventMinusNonEvent": 0.00013612355434142165
+                }
+              },
+              "gWithBothArms": 5,
+              "meanDayDiffEventMinusNonEvent": 8.282095771553343e-05,
+              "dayDiffs": [
+                -3.5457168984491896e-05,
+                0.0004562228922392981,
+                -0.00011194596459173251,
+                -3.083852442682818e-05,
+                0.00013612355434142165
+              ]
+            }
+          }
+        },
+        "remainingTteMs": {
+          "meanEvent": 485077.0,
+          "meanNonEvent": 497194.87922705314,
+          "nEvent": 71,
+          "nNonEvent": 207
+        },
+        "landmarkContractStrata_ER30": {
+          "tte_180_360|dist_0_2": {
+            "nEligible": 22,
+            "nEvent": 8,
+            "nNonEvent": 14,
+            "meanFeatureEvent": 0.3515297853731284,
+            "meanFeatureNonEvent": 0.7086610951978101,
+            "diff": -0.35713130982468166
+          },
+          "tte_360_600|dist_0_2": {
+            "nEligible": 248,
+            "nEvent": 61,
+            "nNonEvent": 187,
+            "meanFeatureEvent": 0.42119900587971576,
+            "meanFeatureNonEvent": 0.5986291539698447,
+            "diff": -0.17743014809012897
+          },
+          "tte_other|dist_0_2": {
+            "nEligible": 8,
+            "nEvent": 2,
+            "nNonEvent": 6,
+            "meanFeatureEvent": 0.973743268528551,
+            "meanFeatureNonEvent": 0.564749375363316,
+            "diff": 0.40899389316523493
+          }
+        }
+      }
+    },
+    "30000": {
+      "decisionOffsetMs": 30000,
+      "nInputPaths": 368,
+      "nExcluded": 135,
+      "exclusionReasons": {
+        "a5_at_or_before_t": 135
+      },
+      "nRiskSet": 233,
+      "g": 5,
+      "days": [
+        "2026-08-14",
+        "2026-08-21",
+        "2026-08-28",
+        "2026-09-04",
+        "2026-09-11"
+      ],
+      "landmarkHorizon120s": {
+        "outcomeCounts": {
+          "non_event": 144,
+          "event": 89
+        },
+        "unresolvedReasons": {},
+        "features": {
+          "efficiency15": {
+            "meanEvent": 0.4811810355807642,
+            "meanNonEvent": 0.44228157742033347,
+            "nEvent": 89,
+            "nNonEvent": 144,
+            "diffEventMinusNonEvent": 0.03889945816043072,
+            "dayClustered": {
+              "perDay": {
+                "2026-08-14": {
+                  "meanEvent": 0.6665711749140797,
+                  "meanNonEvent": 0.5827139366622565,
+                  "nEvent": 18,
+                  "nNonEvent": 23,
+                  "diffEventMinusNonEvent": 0.08385723825182323
+                },
+                "2026-08-21": {
+                  "meanEvent": 0.30699275275012494,
+                  "meanNonEvent": 0.36094389052765347,
+                  "nEvent": 20,
+                  "nNonEvent": 27,
+                  "diffEventMinusNonEvent": -0.053951137777528524
+                },
+                "2026-08-28": {
+                  "meanEvent": 0.4270520550895774,
+                  "meanNonEvent": 0.474241794328327,
+                  "nEvent": 16,
+                  "nNonEvent": 31,
+                  "diffEventMinusNonEvent": -0.04718973923874964
+                },
+                "2026-09-04": {
+                  "meanEvent": 0.5112105548089112,
+                  "meanNonEvent": 0.4259126066976275,
+                  "nEvent": 20,
+                  "nNonEvent": 27,
+                  "diffEventMinusNonEvent": 0.08529794811128372
+                },
+                "2026-09-11": {
+                  "meanEvent": 0.5086621323747076,
+                  "meanNonEvent": 0.3983195987787609,
+                  "nEvent": 15,
+                  "nNonEvent": 36,
+                  "diffEventMinusNonEvent": 0.1103425335959467
+                }
+              },
+              "gWithBothArms": 5,
+              "meanDayDiffEventMinusNonEvent": 0.035671368588555095,
+              "dayDiffs": [
+                0.08385723825182323,
+                -0.053951137777528524,
+                -0.04718973923874964,
+                0.08529794811128372,
+                0.1103425335959467
+              ]
+            }
+          },
+          "efficiency30": {
+            "meanEvent": 0.3772240150155544,
+            "meanNonEvent": 0.44219465931320134,
+            "nEvent": 89,
+            "nNonEvent": 144,
+            "diffEventMinusNonEvent": -0.06497064429764693,
+            "dayClustered": {
+              "perDay": {
+                "2026-08-14": {
+                  "meanEvent": 0.4989437373336238,
+                  "meanNonEvent": 0.6769017337007828,
+                  "nEvent": 18,
+                  "nNonEvent": 23,
+                  "diffEventMinusNonEvent": -0.17795799636715898
+                },
+                "2026-08-21": {
+                  "meanEvent": 0.21246153983854238,
+                  "meanNonEvent": 0.2742612686672043,
+                  "nEvent": 20,
+                  "nNonEvent": 27,
+                  "diffEventMinusNonEvent": -0.061799728828661915
+                },
+                "2026-08-28": {
+                  "meanEvent": 0.3821433006808282,
+                  "meanNonEvent": 0.36312427255042645,
+                  "nEvent": 16,
+                  "nNonEvent": 31,
+                  "diffEventMinusNonEvent": 0.01901902813040174
+                },
+                "2026-09-04": {
+                  "meanEvent": 0.4259152464709886,
+                  "meanNonEvent": 0.4658866680567482,
+                  "nEvent": 20,
+                  "nNonEvent": 27,
+                  "diffEventMinusNonEvent": -0.039971421585759614
+                },
+                "2026-09-11": {
+                  "meanEvent": 0.38067476848634996,
+                  "meanNonEvent": 0.4685123423714731,
+                  "nEvent": 15,
+                  "nNonEvent": 36,
+                  "diffEventMinusNonEvent": -0.08783757388512314
+                }
+              },
+              "gWithBothArms": 5,
+              "meanDayDiffEventMinusNonEvent": -0.06970953850726039,
+              "dayDiffs": [
+                -0.17795799636715898,
+                -0.061799728828661915,
+                0.01901902813040174,
+                -0.039971421585759614,
+                -0.08783757388512314
+              ]
+            }
+          },
+          "momShort": {
+            "meanEvent": -3.294938784276382e-05,
+            "meanNonEvent": 3.3934386565407794e-05,
+            "nEvent": 89,
+            "nNonEvent": 144,
+            "diffEventMinusNonEvent": -6.688377440817161e-05,
+            "dayClustered": {
+              "perDay": {
+                "2026-08-14": {
+                  "meanEvent": -3.0427946928944377e-05,
+                  "meanNonEvent": 1.520507132388686e-05,
+                  "nEvent": 18,
+                  "nNonEvent": 23,
+                  "diffEventMinusNonEvent": -4.5633018252831235e-05
+                },
+                "2026-08-21": {
+                  "meanEvent": -5.526644465059543e-05,
+                  "meanNonEvent": 5.753145682069507e-05,
+                  "nEvent": 20,
+                  "nNonEvent": 27,
+                  "diffEventMinusNonEvent": -0.0001127979014712905
+                },
+                "2026-08-28": {
+                  "meanEvent": -6.433874240299462e-05,
+                  "meanNonEvent": 2.3005032196651562e-05,
+                  "nEvent": 16,
+                  "nNonEvent": 31,
+                  "diffEventMinusNonEvent": -8.734377459964618e-05
+                },
+                "2026-09-04": {
+                  "meanEvent": 9.493876318165077e-06,
+                  "meanNonEvent": 3.2161700834639236e-05,
+                  "nEvent": 20,
+                  "nNonEvent": 27,
+                  "diffEventMinusNonEvent": -2.2667824516474158e-05
+                },
+                "2026-09-11": {
+                  "meanEvent": -2.9328081879230604e-05,
+                  "meanNonEvent": 3.8943438060530575e-05,
+                  "nEvent": 15,
+                  "nNonEvent": 36,
+                  "diffEventMinusNonEvent": -6.827151993976118e-05
+                }
+              },
+              "gWithBothArms": 5,
+              "meanDayDiffEventMinusNonEvent": -6.734280775600064e-05,
+              "dayDiffs": [
+                -4.5633018252831235e-05,
+                -0.0001127979014712905,
+                -8.734377459964618e-05,
+                -2.2667824516474158e-05,
+                -6.827151993976118e-05
+              ]
+            }
+          },
+          "momLong": {
+            "meanEvent": 5.417472041265172e-05,
+            "meanNonEvent": 0.00024762365246062246,
+            "nEvent": 89,
+            "nNonEvent": 144,
+            "diffEventMinusNonEvent": -0.00019344893204797074,
+            "dayClustered": {
+              "perDay": {
+                "2026-08-14": {
+                  "meanEvent": 2.6368854477738798e-05,
+                  "meanNonEvent": 0.00016970792712671116,
+                  "nEvent": 18,
+                  "nNonEvent": 23,
+                  "diffEventMinusNonEvent": -0.00014333907264897237
+                },
+                "2026-08-21": {
+                  "meanEvent": 9.750931468555582e-05,
+                  "meanNonEvent": 0.0004392387056559065,
+                  "nEvent": 20,
+                  "nNonEvent": 27,
+                  "diffEventMinusNonEvent": -0.00034172939097035064
+                },
+                "2026-08-28": {
+                  "meanEvent": -1.748408163510413e-05,
+                  "meanNonEvent": 0.0001531895956280716,
+                  "nEvent": 16,
+                  "nNonEvent": 31,
+                  "diffEventMinusNonEvent": -0.00017067367726317573
+                },
+                "2026-09-04": {
+                  "meanEvent": 0.00012210094311880003,
+                  "meanNonEvent": 0.00020183625703941777,
+                  "nEvent": 20,
+                  "nNonEvent": 27,
+                  "diffEventMinusNonEvent": -7.973531392061774e-05
+                },
+                "2026-09-11": {
+                  "meanEvent": 1.563005908008358e-05,
+                  "meanNonEvent": 0.00026935061592142493,
+                  "nEvent": 15,
+                  "nNonEvent": 36,
+                  "diffEventMinusNonEvent": -0.00025372055684134135
+                }
+              },
+              "gWithBothArms": 5,
+              "meanDayDiffEventMinusNonEvent": -0.00019783960232889157,
+              "dayDiffs": [
+                -0.00014333907264897237,
+                -0.00034172939097035064,
+                -0.00017067367726317573,
+                -7.973531392061774e-05,
+                -0.00025372055684134135
+              ]
+            }
+          },
+          "momDeterioration": {
+            "meanEvent": -8.712410825541552e-05,
+            "meanNonEvent": -0.00021368926589521468,
+            "nEvent": 89,
+            "nNonEvent": 144,
+            "diffEventMinusNonEvent": 0.00012656515763979914,
+            "dayClustered": {
+              "perDay": {
+                "2026-08-14": {
+                  "meanEvent": -5.679680140668317e-05,
+                  "meanNonEvent": -0.0001545028558028243,
+                  "nEvent": 18,
+                  "nNonEvent": 23,
+                  "diffEventMinusNonEvent": 9.770605439614113e-05
+                },
+                "2026-08-21": {
+                  "meanEvent": -0.00015277575933615126,
+                  "meanNonEvent": -0.00038170724883521145,
+                  "nEvent": 20,
+                  "nNonEvent": 27,
+                  "diffEventMinusNonEvent": 0.0002289314894990602
+                },
+                "2026-08-28": {
+                  "meanEvent": -4.685466076789051e-05,
+                  "meanNonEvent": -0.00013018456343142005,
+                  "nEvent": 16,
+                  "nNonEvent": 31,
+                  "diffEventMinusNonEvent": 8.332990266352954e-05
+                },
+                "2026-09-04": {
+                  "meanEvent": -0.00011260706680063497,
+                  "meanNonEvent": -0.00016967455620477858,
+                  "nEvent": 20,
+                  "nNonEvent": 27,
+                  "diffEventMinusNonEvent": 5.706748940414361e-05
+                },
+                "2026-09-11": {
+                  "meanEvent": -4.4958140959314186e-05,
+                  "meanNonEvent": -0.0002304071778608943,
+                  "nEvent": 15,
+                  "nNonEvent": 36,
+                  "diffEventMinusNonEvent": 0.00018544903690158012
+                }
+              },
+              "gWithBothArms": 5,
+              "meanDayDiffEventMinusNonEvent": 0.0001304967945728909,
+              "dayDiffs": [
+                9.770605439614113e-05,
+                0.0002289314894990602,
+                8.332990266352954e-05,
+                5.706748940414361e-05,
+                0.00018544903690158012
+              ]
+            }
+          }
+        },
+        "remainingTteMs": {
+          "meanEvent": 491251.3820224719,
+          "meanNonEvent": 473211.5416666667,
+          "nEvent": 89,
+          "nNonEvent": 144
+        },
+        "landmarkContractStrata_ER30": {
+          "tte_180_360|dist_0_2": {
+            "nEligible": 20,
+            "nEvent": 8,
+            "nNonEvent": 12,
+            "meanFeatureEvent": 0.3863140278523967,
+            "meanFeatureNonEvent": 0.4949872222142468,
+            "diff": -0.10867319436185008
+          },
+          "tte_360_600|dist_0_2": {
+            "nEligible": 207,
+            "nEvent": 80,
+            "nNonEvent": 127,
+            "meanFeatureEvent": 0.37742123967575064,
+            "meanFeatureNonEvent": 0.43654899648208106,
+            "diff": -0.05912775680633042
+          },
+          "tte_other|dist_0_2": {
+            "nEligible": 6,
+            "nEvent": 1,
+            "nNonEvent": 5,
+            "meanFeatureEvent": 0.28872593950511666,
+            "meanFeatureNonEvent": 0.4588923442611444,
+            "diff": -0.17016640475602773
+          }
+        }
+      },
+      "forwardWindow30s": {
+        "outcomeCounts": {
+          "non_event": 185,
+          "event": 48
+        },
+        "unresolvedReasons": {},
+        "features": {
+          "efficiency15": {
+            "meanEvent": 0.47865783481739604,
+            "meanNonEvent": 0.45155720672422167,
+            "nEvent": 48,
+            "nNonEvent": 185,
+            "diffEventMinusNonEvent": 0.027100628093174373,
+            "dayClustered": {
+              "perDay": {
+                "2026-08-14": {
+                  "meanEvent": 0.4965518264584375,
+                  "meanNonEvent": 0.6406111637981345,
+                  "nEvent": 6,
+                  "nNonEvent": 35,
+                  "diffEventMinusNonEvent": -0.14405933733969706
+                },
+                "2026-08-21": {
+                  "meanEvent": 0.3271108932922065,
+                  "meanNonEvent": 0.3417145537069333,
+                  "nEvent": 12,
+                  "nNonEvent": 35,
+                  "diffEventMinusNonEvent": -0.014603660414726827
+                },
+                "2026-08-28": {
+                  "meanEvent": 0.47736703933235397,
+                  "meanNonEvent": 0.45231364091543014,
+                  "nEvent": 11,
+                  "nNonEvent": 36,
+                  "diffEventMinusNonEvent": 0.025053398416923833
+                },
+                "2026-09-04": {
+                  "meanEvent": 0.4736211915397293,
+                  "meanNonEvent": 0.458297062243926,
+                  "nEvent": 12,
+                  "nNonEvent": 35,
+                  "diffEventMinusNonEvent": 0.01532412929580329
+                },
+                "2026-09-11": {
+                  "meanEvent": 0.7337775231207508,
+                  "meanNonEvent": 0.3825680654502443,
+                  "nEvent": 7,
+                  "nNonEvent": 44,
+                  "diffEventMinusNonEvent": 0.35120945767050654
+                }
+              },
+              "gWithBothArms": 5,
+              "meanDayDiffEventMinusNonEvent": 0.04658479752576196,
+              "dayDiffs": [
+                -0.14405933733969706,
+                -0.014603660414726827,
+                0.025053398416923833,
+                0.01532412929580329,
+                0.35120945767050654
+              ]
+            }
+          },
+          "efficiency30": {
+            "meanEvent": 0.28469026349054566,
+            "meanNonEvent": 0.4518045169185899,
+            "nEvent": 48,
+            "nNonEvent": 185,
+            "diffEventMinusNonEvent": -0.16711425342804426,
+            "dayClustered": {
+              "perDay": {
+                "2026-08-14": {
+                  "meanEvent": 0.1513447870492576,
+                  "meanNonEvent": 0.6754759549950767,
+                  "nEvent": 6,
+                  "nNonEvent": 35,
+                  "diffEventMinusNonEvent": -0.5241311679458192
+                },
+                "2026-08-21": {
+                  "meanEvent": 0.19099460236946955,
+                  "meanNonEvent": 0.2674957092100494,
+                  "nEvent": 12,
+                  "nNonEvent": 35,
+                  "diffEventMinusNonEvent": -0.07650110684057984
+                },
+                "2026-08-28": {
+                  "meanEvent": 0.33304892813978665,
+                  "meanNonEvent": 0.38076686251163383,
+                  "nEvent": 11,
+                  "nNonEvent": 36,
+                  "diffEventMinusNonEvent": -0.04771793437184718
+                },
+                "2026-09-04": {
+                  "meanEvent": 0.40129920719971607,
+                  "meanNonEvent": 0.4651901280158682,
+                  "nEvent": 12,
+                  "nNonEvent": 35,
+                  "diffEventMinusNonEvent": -0.06389092081615211
+                },
+                "2026-09-11": {
+                  "meanEvent": 0.2837142858403948,
+                  "meanNonEvent": 0.4679674057223981,
+                  "nEvent": 7,
+                  "nNonEvent": 44,
+                  "diffEventMinusNonEvent": -0.18425311988200327
+                }
+              },
+              "gWithBothArms": 5,
+              "meanDayDiffEventMinusNonEvent": -0.17929884997128034,
+              "dayDiffs": [
+                -0.5241311679458192,
+                -0.07650110684057984,
+                -0.04771793437184718,
+                -0.06389092081615211,
+                -0.18425311988200327
+              ]
+            }
+          },
+          "momShort": {
+            "meanEvent": -7.385066153354305e-05,
+            "meanNonEvent": 2.9723718383907072e-05,
+            "nEvent": 48,
+            "nNonEvent": 185,
+            "diffEventMinusNonEvent": -0.00010357437991745013,
+            "dayClustered": {
+              "perDay": {
+                "2026-08-14": {
+                  "meanEvent": -8.335708116975452e-05,
+                  "meanNonEvent": 8.633030935626463e-06,
+                  "nEvent": 6,
+                  "nNonEvent": 35,
+                  "diffEventMinusNonEvent": -9.199011210538099e-05
+                },
+                "2026-08-21": {
+                  "meanEvent": -0.0001517813445174836,
+                  "meanNonEvent": 6.483990215304749e-05,
+                  "nEvent": 12,
+                  "nNonEvent": 35,
+                  "diffEventMinusNonEvent": -0.0002166212466705311
+                },
+                "2026-08-28": {
+                  "meanEvent": -5.8726221978838996e-05,
+                  "meanNonEvent": 9.15901559487536e-06,
+                  "nEvent": 11,
+                  "nNonEvent": 36,
+                  "diffEventMinusNonEvent": -6.788523757371435e-05
+                },
+                "2026-09-04": {
+                  "meanEvent": -1.7797084560148647e-05,
+                  "meanNonEvent": 3.6337384674866994e-05,
+                  "nEvent": 12,
+                  "nNonEvent": 35,
+                  "diffEventMinusNonEvent": -5.413446923501564e-05
+                },
+                "2026-09-11": {
+                  "meanEvent": -5.1965667984674615e-05,
+                  "meanNonEvent": 3.013186858825827e-05,
+                  "nEvent": 7,
+                  "nNonEvent": 44,
+                  "diffEventMinusNonEvent": -8.209753657293289e-05
+                }
+              },
+              "gWithBothArms": 5,
+              "meanDayDiffEventMinusNonEvent": -0.00010254572043151498,
+              "dayDiffs": [
+                -9.199011210538099e-05,
+                -0.0002166212466705311,
+                -6.788523757371435e-05,
+                -5.413446923501564e-05,
+                -8.209753657293289e-05
+              ]
+            }
+          },
+          "momLong": {
+            "meanEvent": -4.331588940455969e-05,
+            "meanNonEvent": 0.00023004604736472694,
+            "nEvent": 48,
+            "nNonEvent": 185,
+            "diffEventMinusNonEvent": -0.0002733619367692866,
+            "dayClustered": {
+              "perDay": {
+                "2026-08-14": {
+                  "meanEvent": -2.6634661980005066e-05,
+                  "meanNonEvent": 0.00012964941932553384,
+                  "nEvent": 6,
+                  "nNonEvent": 35,
+                  "diffEventMinusNonEvent": -0.0001562840813055389
+                },
+                "2026-08-21": {
+                  "meanEvent": -0.00014916925086552236,
+                  "meanNonEvent": 0.00044570463876591023,
+                  "nEvent": 12,
+                  "nNonEvent": 35,
+                  "diffEventMinusNonEvent": -0.0005948738896314326
+                },
+                "2026-08-28": {
+                  "meanEvent": -6.57192999081876e-05,
+                  "meanNonEvent": 0.0001442234571471838,
+                  "nEvent": 11,
+                  "nNonEvent": 36,
+                  "diffEventMinusNonEvent": -0.00020994275705537137
+                },
+                "2026-09-04": {
+                  "meanEvent": 8.325013887723018e-05,
+                  "meanNonEvent": 0.0001969313181689577,
+                  "nEvent": 12,
+                  "nNonEvent": 35,
+                  "diffEventMinusNonEvent": -0.00011368117929172751
+                },
+                "2026-09-11": {
+                  "meanEvent": -5.791615381275215e-05,
+                  "meanNonEvent": 0.00023492013945595038,
+                  "nEvent": 7,
+                  "nNonEvent": 44,
+                  "diffEventMinusNonEvent": -0.00029283629326870255
+                }
+              },
+              "gWithBothArms": 5,
+              "meanDayDiffEventMinusNonEvent": -0.00027352364011055464,
+              "dayDiffs": [
+                -0.0001562840813055389,
+                -0.0005948738896314326,
+                -0.00020994275705537137,
+                -0.00011368117929172751,
+                -0.00029283629326870255
+              ]
+            }
+          },
+          "momDeterioration": {
+            "meanEvent": -3.053477212898332e-05,
+            "meanNonEvent": -0.00020032232898081992,
+            "nEvent": 48,
+            "nNonEvent": 185,
+            "diffEventMinusNonEvent": 0.0001697875568518366,
+            "dayClustered": {
+              "perDay": {
+                "2026-08-14": {
+                  "meanEvent": -5.672241918974945e-05,
+                  "meanNonEvent": -0.00012101638838990739,
+                  "nEvent": 6,
+                  "nNonEvent": 35,
+                  "diffEventMinusNonEvent": 6.429396920015794e-05
+                },
+                "2026-08-21": {
+                  "meanEvent": -2.612093651961203e-06,
+                  "meanNonEvent": -0.00038086473661286285,
+                  "nEvent": 12,
+                  "nNonEvent": 35,
+                  "diffEventMinusNonEvent": 0.0003782526429609016
+                },
+                "2026-08-28": {
+                  "meanEvent": 6.993077929348607e-06,
+                  "meanNonEvent": -0.0001350644415523084,
+                  "nEvent": 11,
+                  "nNonEvent": 36,
+                  "diffEventMinusNonEvent": 0.000142057519481657
+                },
+                "2026-09-04": {
+                  "meanEvent": -0.00010104722343737883,
+                  "meanNonEvent": -0.0001605939334940907,
+                  "nEvent": 12,
+                  "nNonEvent": 35,
+                  "diffEventMinusNonEvent": 5.9546710056711876e-05
+                },
+                "2026-09-11": {
+                  "meanEvent": 5.950485828077543e-06,
+                  "meanNonEvent": -0.00020478827086769204,
+                  "nEvent": 7,
+                  "nNonEvent": 44,
+                  "diffEventMinusNonEvent": 0.00021073875669576958
+                }
+              },
+              "gWithBothArms": 5,
+              "meanDayDiffEventMinusNonEvent": 0.00017097791967903957,
+              "dayDiffs": [
+                6.429396920015794e-05,
+                0.0003782526429609016,
+                0.000142057519481657,
+                5.9546710056711876e-05,
+                0.00021073875669576958
+              ]
+            }
+          }
+        },
+        "remainingTteMs": {
+          "meanEvent": 481993.625,
+          "meanNonEvent": 479611.572972973,
+          "nEvent": 48,
+          "nNonEvent": 185
+        },
+        "landmarkContractStrata_ER30": {
+          "tte_180_360|dist_0_2": {
+            "nEligible": 20,
+            "nEvent": 7,
+            "nNonEvent": 13,
+            "meanFeatureEvent": 0.32045623011871255,
+            "meanFeatureNonEvent": 0.5220896368122421,
+            "diff": -0.20163340669352953
+          },
+          "tte_360_600|dist_0_2": {
+            "nEligible": 207,
+            "nEvent": 41,
+            "nNonEvent": 166,
+            "meanFeatureEvent": 0.2785838789442732,
+            "meanFeatureNonEvent": 0.44706917283475395,
+            "diff": -0.16848529389048073
+          },
+          "tte_other|dist_0_2": {
+            "nEligible": 6,
+            "nEvent": 0,
+            "nNonEvent": 6,
+            "meanFeatureEvent": null,
+            "meanFeatureNonEvent": 0.4305312768018064,
+            "diff": null
+          }
+        }
+      }
+    }
+  },
+  "generatedAtUtc": "2026-12-11T06:58:55.308657Z",
+  "sourcePathsJsonl": "/Users/builder/Desktop/kalshi-builder1/data/research-results/external-kalshi-data-audit/intrabar-riskset-er-closeout-v0/market-paths.9af190d.jsonl",
+  "verdict": {
+    "label": "primarily_explained_by_temporal_contamination",
+    "detail": "The audited pooled ER30@+15s association is primarily temporal contamination (90 pre-+15s A5 paths; at t=5s risk-set forward-30s \u0394=-0.037). Residual lower ER30 among later survivors (forward-30s \u0394@15s=-0.176, \u0394@30s=-0.167) is material-but-uncertain under G\u22645 without contemporaneous bid \u2014 not a basis for another cycle.",
+    "recommend": "close_research_branch",
+    "forward30_ER30_diffs": [
+      {
+        "tMs": 5000,
+        "diff": -0.0366436535391208,
+        "nEvent": 114,
+        "nNonEvent": 221
+      },
+      {
+        "tMs": 15000,
+        "diff": -0.17617532522263962,
+        "nEvent": 71,
+        "nNonEvent": 207
+      },
+      {
+        "tMs": 30000,
+        "diff": -0.16711425342804426,
+        "nEvent": 48,
+        "nNonEvent": 185
+      }
+    ],
+    "unresolvedQuestionWorthFurtherWork": null,
+    "note": "No further investigation automatically justified: live contract bid absent from artifact; adding it would be a new data dependency, not a continuation of this closeout."
+  }
+}
