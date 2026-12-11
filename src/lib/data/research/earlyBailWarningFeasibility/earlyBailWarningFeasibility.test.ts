@@ -84,6 +84,37 @@ describe("earlyBailWarningFeasibility", () => {
     expect(res.firstComponent).toBe("depth");
   });
 
+  it("stops W_liq search at A5 even when the A5 print has null spread", () => {
+    const landmark = lm({ landmarkBidCents: 65 });
+    const prints = [
+      print(1_010_000, 65, 100, 1),
+      // A5 crossing with null spread — adverse records it; warn must not skip.
+      {
+        timestampMs: 1_020_000,
+        executableBidCents: 58,
+        spreadCents: null,
+        bidSize: 100,
+        askSize: 10,
+        gap: false,
+        chainBreak: false,
+        failClosed: false,
+      },
+      // Recovered book that would otherwise look like a depth warning.
+      print(1_030_000, 69, 10, 1),
+    ];
+    const a5 = findAdverseA5({ landmark, prints });
+    expect(a5.timestampMs).toBe(1_020_000);
+    const res = detectLiquidityWarnings({
+      landmark,
+      prints,
+      landmarkBidSize: 100,
+      landmarkSpreadCents: 1,
+      adverseStopBid: 60,
+    });
+    expect(res.wLiq.fired).toBe(false);
+    expect(res.wDepth.fired).toBe(false);
+  });
+
   it("requires 1s persistence separately from instantaneous W_liq", () => {
     const landmark = lm();
     const prints = [

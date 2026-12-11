@@ -74,7 +74,7 @@ export function renderReportMarkdown(report: ReportPayload): string {
     `- Cohort n=${w.n} G=${w.g}; A5 rate=${fmt(w.pA5, 3)} (${w.nA5}).`,
   );
   lines.push(
-    `- First component among W_liq paths: depth=${w.firstComponentCounts.depth}, `
+    `- First component among all landmarks: depth=${w.firstComponentCounts.depth}, `
       + `spread=${w.firstComponentCounts.spread}, both=${w.firstComponentCounts.both}, `
       + `neither=${w.firstComponentCounts.neither}.`,
   );

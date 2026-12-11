@@ -34,7 +34,7 @@ Bounded exploratory early-bail warning feasibility on the #141 +5¢ landmark coh
 | W_liq persist≥1s | 0.017 | 0.018 | 23375 | 0.018 |
 
 - Cohort n=696 G=8; A5 rate=0.641 (446).
-- First component among W_liq paths: depth=472, spread=185, both=38, neither=1.
+- First component among all landmarks: depth=472, spread=185, both=38, neither=1.
 - Within first second: W_liq=0.862, W_depth=0.777, W_spread=0.385.
 
 ## Persistence / transient diagnostics

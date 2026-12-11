@@ -99,9 +99,12 @@ export function detectLiquidityWarnings(input: {
     if (p.timestampMs <= input.landmark.landmarkTimestampMs) continue;
     if (p.timestampMs > end) break;
     if (p.failClosed || p.chainBreak) break;
-    if (p.executableBidCents == null || p.spreadCents == null) continue;
-    // Require warn while still above adverse threshold.
+    // Align with findAdverseA5: missing executable skips; A5 stop ends the
+    // search even when spread is null (otherwise a later recovered print can
+    // fire W_liq after adverse).
+    if (p.executableBidCents == null) continue;
     if (p.executableBidCents <= input.adverseStopBid) break;
+    if (p.spreadCents == null) continue;
 
     const depth = depthTriggered(p.bidSize, input.landmarkBidSize);
     const spread = spreadTriggered(p.spreadCents, input.landmarkSpreadCents);
@@ -202,19 +205,26 @@ function detectLiqPersist1s(input: {
         reason: "fail-closed-during-persist-window",
       };
     }
-    // Missing executable / null spread: treat as unobservable interval.
-    if (p.executableBidCents == null || p.spreadCents == null) {
+    if (p.executableBidCents == null) {
       return {
         ...emptyHit(),
         observable: false,
         reason: "invalid-book-during-persist-window",
       };
     }
+    // Adverse stop beats null-spread unobservable (same order as W_liq scan).
     if (p.executableBidCents <= input.adverseStopBid) {
       return {
         ...emptyHit(),
         observable: true,
         reason: "adverse-before-1s-persist",
+      };
+    }
+    if (p.spreadCents == null) {
+      return {
+        ...emptyHit(),
+        observable: false,
+        reason: "invalid-book-during-persist-window",
       };
     }
     const cond =
