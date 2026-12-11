@@ -114,6 +114,8 @@
     "research:external-btc-delayed-repricing-pilot": "tsx scripts/research/runExternalBtcDelayedRepricingPilot.ts",
     "research:causal-path-characterization-fetch-candles": "tsx scripts/research/fetchCausalPathCoinbaseCandles.ts",
     "research:causal-path-characterization": "NODE_OPTIONS='--max-old-space-size=8192' tsx scripts/research/runCausalPathCharacterization.ts",
+    "research:post-plus5-continuation-matrix": "NODE_OPTIONS='--max-old-space-size=8192' tsx scripts/research/runPostPlus5ContinuationMatrix.ts",
+
     "research:kalshi-brti-access-probe": "tsx scripts/research/runKalshiBrtiAccessProbe.ts",
     "research:kalshi-settlement-sample-mapping": "tsx scripts/research/runKalshiSettlementSampleMapping.ts",
     "research:kalshi-one-close-settlement-fidelity": "tsx scripts/research/runOneCloseSettlementFidelity.ts",

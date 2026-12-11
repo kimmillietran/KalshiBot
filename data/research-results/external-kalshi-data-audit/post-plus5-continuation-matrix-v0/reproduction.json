@@ -1,0 +1,13 @@
+{
+  "command": "npm run research:post-plus5-continuation-matrix",
+  "generatedAtUtc": "2026-12-11T04:57:46.013Z",
+  "codeAuthoritySha": "4c507997341c984482e9db23689ad2442e6116ef",
+  "parentMergeCommit": "723221d589867f2ee89b582854a77ef643437f4b",
+  "inputHashes": {
+    "observationJsonl": "1bd32967c3d88e69885ce7c9fbc5a537c8b1ebd9ed0e86526daeb1b57f846b34",
+    "continuationJsonl": "ff87f86edbfe43ee5c0ad115873e97a1b9701c8b6f57a0ccb5ad5ea2034c583d",
+    "frozenSpec": "972c0b3f60fde781524a72ee1ffc054de380855f141e93a622f679378931ff16",
+    "parentReport": "9587df7c1c30d16cac949bd7c8d77bad3d6e5b00eeed6756fee6b748df204a4b"
+  },
+  "reportSha256": "fb7ca960e396d1ae2c5839550c0ec6bb51d56a03a6850e2ae0c4f2c9f39a1dee"
+}
