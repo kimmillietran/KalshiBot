@@ -2,8 +2,8 @@
 
 Bounded exploratory post-+5¢ target-versus-giveback characterization on the causal-path-characterization-v0 landmark cohort. Simulated executable bids at observed quotes only. Not an exit-policy fit, not independent confirmation, not demonstrated strategy profitability. Immediate liquidation at the observed landmark bid is the comparison baseline. G≤8 day clusters remain fragile.
 
-- Generated: 2026-12-11T04:39:25.214Z
-- Code SHA: `723221d589867f2ee89b582854a77ef643437f4b`
+- Generated: 2026-12-11T04:41:55.519Z
+- Code SHA: `899591e49edbffb5c8e4e48ebf84f9ea8301c3dc`
 - Analysis: `post-plus5-continuation-matrix-v0.1`
 - Frozen median time-to-+5 cut: 50027 ms
 
