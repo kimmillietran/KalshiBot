@@ -1974,7 +1974,8 @@
     }
   },
   "generatedAtUtc": "2026-12-11T06:58:55.308657Z",
-  "sourcePathsJsonl": "/Users/builder/Desktop/kalshi-builder1/data/research-results/external-kalshi-data-audit/intrabar-riskset-er-closeout-v0/market-paths.9af190d.jsonl",
+  "sourcePathsJsonl": "market-paths.9af190d.jsonl",
+  "sourcePathsProvenance": "git show 9af190dbf33d5e0599c473919d2a794babc9427e:data/research-results/external-kalshi-data-audit/intrabar-timescale-path-char-v0/market-paths.jsonl",
   "verdict": {
     "label": "primarily_explained_by_temporal_contamination",
     "detail": "The audited pooled ER30@+15s association is primarily temporal contamination (90 pre-+15s A5 paths; at t=5s risk-set forward-30s \u0394=-0.037). Residual lower ER30 among later survivors (forward-30s \u0394@15s=-0.176, \u0394@30s=-0.167) is material-but-uncertain under G\u22645 without contemporaneous bid \u2014 not a basis for another cycle.",

@@ -10,7 +10,6 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import statistics
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -592,7 +591,13 @@ def main() -> None:
     generated = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
     results = analyze(rows)
     results["generatedAtUtc"] = generated
-    results["sourcePathsJsonl"] = str(Path(args.paths_jsonl).resolve())
+    # Keep the caller path as given (often a git-show temp file). Do not embed
+    # machine-local absolute builder paths in committed artifacts.
+    results["sourcePathsJsonl"] = str(args.paths_jsonl)
+    results["sourcePathsProvenance"] = (
+        f"git show {PINNED_SHA}:data/research-results/external-kalshi-data-audit/"
+        "intrabar-timescale-path-char-v0/market-paths.jsonl"
+    )
     verdict_obj = verdict(results)
     results["verdict"] = verdict_obj
 
