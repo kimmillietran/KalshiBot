@@ -2,8 +2,8 @@
 
 Bounded exploratory post-+5¢ target-versus-giveback characterization on the causal-path-characterization-v0 landmark cohort. Simulated executable bids at observed quotes only. Not an exit-policy fit, not independent confirmation, not demonstrated strategy profitability. Immediate liquidation at the observed landmark bid is the comparison baseline. G≤8 day clusters remain fragile.
 
-- Generated: 2026-12-11T04:41:55.519Z
-- Code SHA: `899591e49edbffb5c8e4e48ebf84f9ea8301c3dc`
+- Generated: 2026-12-11T04:57:46.013Z
+- Code SHA: `4c507997341c984482e9db23689ad2442e6116ef`
 - Analysis: `post-plus5-continuation-matrix-v0.1`
 - Frozen median time-to-+5 cut: 50027 ms
 
@@ -33,35 +33,35 @@ Bounded exploratory post-+5¢ target-versus-giveback characterization on the cau
 
 | target | gb | n | pFav | pGB | meanInc¢ | class counts unreachable/already |
 | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| +10 | 3 | 696 | 0.473 | 0.527 | 4.480 | U0/A0 |
-| +10 | 5 | 696 | 0.588 | 0.412 | 4.348 | U0/A0 |
-| +10 | 10 | 696 | 0.697 | 0.303 | 4.016 | U0/A0 |
-| +15 | 3 | 696 | 0.313 | 0.687 | 8.316 | U82/A0 |
-| +15 | 5 | 696 | 0.399 | 0.601 | 8.055 | U82/A0 |
-| +15 | 10 | 696 | 0.539 | 0.461 | 7.410 | U82/A0 |
-| +20 | 3 | 696 | 0.233 | 0.767 | 11.992 | U168/A0 |
-| +20 | 5 | 696 | 0.316 | 0.684 | 11.657 | U168/A0 |
-| +20 | 10 | 696 | 0.456 | 0.544 | 10.835 | U168/A0 |
-| +30 | 3 | 696 | 0.174 | 0.826 | 18.524 | U362/A0 |
-| +30 | 5 | 696 | 0.251 | 0.749 | 18.072 | U362/A0 |
-| +30 | 10 | 696 | 0.365 | 0.635 | 16.922 | U362/A0 |
+| +10 | 3 | 696 | 0.473 | 0.527 | 0.744 | U0/A0 |
+| +10 | 5 | 696 | 0.588 | 0.412 | 0.851 | U0/A0 |
+| +10 | 10 | 696 | 0.697 | 0.303 | 0.422 | U0/A0 |
+| +15 | 3 | 696 | 0.313 | 0.687 | 1.026 | U82/A0 |
+| +15 | 5 | 696 | 0.399 | 0.601 | 0.951 | U82/A0 |
+| +15 | 10 | 696 | 0.539 | 0.461 | 0.739 | U82/A0 |
+| +20 | 3 | 696 | 0.233 | 0.767 | 1.146 | U168/A0 |
+| +20 | 5 | 696 | 0.316 | 0.684 | 1.284 | U168/A0 |
+| +20 | 10 | 696 | 0.456 | 0.544 | 1.367 | U168/A0 |
+| +30 | 3 | 696 | 0.174 | 0.826 | 1.808 | U362/A0 |
+| +30 | 5 | 696 | 0.251 | 0.749 | 2.509 | U362/A0 |
+| +30 | 10 | 696 | 0.365 | 0.635 | 2.751 | U362/A0 |
 
 ## Trailing-peak matrix (same excerpt)
 
 | target | gb | n | pFav | pGB | meanInc¢ |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| +10 | 3 | 696 | 0.333 | 0.667 | 4.569 |
-| +10 | 5 | 696 | 0.484 | 0.516 | 4.453 |
-| +10 | 10 | 696 | 0.671 | 0.329 | 4.135 |
-| +15 | 3 | 696 | 0.116 | 0.884 | 8.642 |
-| +15 | 5 | 696 | 0.228 | 0.772 | 8.445 |
-| +15 | 10 | 696 | 0.446 | 0.554 | 7.865 |
-| +20 | 3 | 696 | 0.049 | 0.951 | 12.470 |
-| +20 | 5 | 696 | 0.114 | 0.886 | 12.282 |
-| +20 | 10 | 696 | 0.299 | 0.701 | 11.561 |
-| +30 | 3 | 696 | 0.006 | 0.994 | 19.281 |
-| +30 | 5 | 696 | 0.027 | 0.973 | 19.042 |
-| +30 | 10 | 696 | 0.132 | 0.868 | 18.260 |
+| +10 | 3 | 696 | 0.333 | 0.667 | 0.733 |
+| +10 | 5 | 696 | 0.484 | 0.516 | 0.718 |
+| +10 | 10 | 696 | 0.671 | 0.329 | 0.614 |
+| +15 | 3 | 696 | 0.116 | 0.884 | 1.107 |
+| +15 | 5 | 696 | 0.228 | 0.772 | 1.060 |
+| +15 | 10 | 696 | 0.446 | 0.554 | 0.958 |
+| +20 | 3 | 696 | 0.049 | 0.951 | 1.275 |
+| +20 | 5 | 696 | 0.114 | 0.886 | 1.271 |
+| +20 | 10 | 696 | 0.299 | 0.701 | 1.178 |
+| +30 | 3 | 696 | 0.006 | 0.994 | 1.557 |
+| +30 | 5 | 696 | 0.027 | 0.973 | 1.751 |
+| +30 | 10 | 696 | 0.132 | 0.868 | 1.650 |
 
 ## Predeclared landmark-state contrasts (+15 / gb5 landmark-fixed)
 
@@ -75,10 +75,10 @@ Bounded exploratory post-+5¢ target-versus-giveback characterization on the cau
 ## Representative paths (deterministic quantiles of incremental ¢)
 
 - {"marketTicker":"KXBTC15M-26SEP010100-00","side":"YES","referenceAskCents":76,"landmarkBidCents":83,"status":"giveback-first","incrementalVsLandmarkCents":-10,"timeToPlus5Ms":326441,"updatedEfficiency15":0.047415998635487205}
-- {"marketTicker":"KXBTC15M-26AUG172100-00","side":"NO","referenceAskCents":67,"landmarkBidCents":72,"status":"giveback-first","incrementalVsLandmarkCents":10,"timeToPlus5Ms":5130,"updatedEfficiency15":0.31868245514243365}
-- {"marketTicker":"KXBTC15M-26AUG250730-30","side":"YES","referenceAskCents":72,"landmarkBidCents":77,"status":"favorable-first","incrementalVsLandmarkCents":10,"timeToPlus5Ms":6519,"updatedEfficiency15":0.16912230453580152}
-- {"marketTicker":"KXBTC15M-26SEP011545-45","side":"NO","referenceAskCents":62,"landmarkBidCents":67,"status":"giveback-first","incrementalVsLandmarkCents":10,"timeToPlus5Ms":105748,"updatedEfficiency15":0.2087058065555509}
-- {"marketTicker":"KXBTC15M-26AUG190645-45","side":"NO","referenceAskCents":45,"landmarkBidCents":51,"status":"giveback-first","incrementalVsLandmarkCents":26,"timeToPlus5Ms":356537,"updatedEfficiency15":0.42639098411578774}
+- {"marketTicker":"KXBTC15M-26AUG250030-30","side":"NO","referenceAskCents":75,"landmarkBidCents":80,"status":"giveback-first","incrementalVsLandmarkCents":-5,"timeToPlus5Ms":17194,"updatedEfficiency15":0.1685850894280049}
+- {"marketTicker":"KXBTC15M-26SEP021215-15","side":"YES","referenceAskCents":56,"landmarkBidCents":61,"status":"giveback-first","incrementalVsLandmarkCents":-5,"timeToPlus5Ms":663,"updatedEfficiency15":0.3847497816048831}
+- {"marketTicker":"KXBTC15M-26AUG250115-15","side":"YES","referenceAskCents":79,"landmarkBidCents":84,"status":"favorable-first","incrementalVsLandmarkCents":10,"timeToPlus5Ms":67636,"updatedEfficiency15":0.31980559475012343}
+- {"marketTicker":"KXBTC15M-26SEP010530-30","side":"YES","referenceAskCents":53,"landmarkBidCents":58,"status":"favorable-first","incrementalVsLandmarkCents":11,"timeToPlus5Ms":81146,"updatedEfficiency15":0.07108244279711398}
 
 ## Limitations
 
@@ -87,7 +87,3 @@ Bounded exploratory post-+5¢ target-versus-giveback characterization on the cau
 - Crossing bids include overshoot; stops are not fillable at exact levels.
 - Parent path-events insufficient; quote-cache enrichment required (documented).
 - Not an authorization to deploy an exit policy.
-- STALE UNTIL REGEN: committed meanInc / representative paths / matrix-rows
-  incrementalVsLandmarkCents for giveback-first can be overwritten by a later
-  target print (crossingBid kept first-event only in code after LRM fix).
-  Re-run `npm run research:post-plus5-continuation-matrix` with parent quote cache.

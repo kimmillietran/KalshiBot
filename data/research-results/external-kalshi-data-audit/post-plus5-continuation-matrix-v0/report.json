@@ -2,8 +2,8 @@
   "studyId": "kalshi-kxbtc15m-post-plus5-continuation-matrix-v0",
   "analysisVersion": "post-plus5-continuation-matrix-v0.1",
   "disclaimer": "Bounded exploratory post-+5¢ target-versus-giveback characterization on the causal-path-characterization-v0 landmark cohort. Simulated executable bids at observed quotes only. Not an exit-policy fit, not independent confirmation, not demonstrated strategy profitability. Immediate liquidation at the observed landmark bid is the comparison baseline. G≤8 day clusters remain fragile.",
-  "generatedAtUtc": "2026-12-11T04:41:55.519Z",
-  "codeAuthoritySha": "899591e49edbffb5c8e4e48ebf84f9ea8301c3dc",
+  "generatedAtUtc": "2026-12-11T04:57:46.013Z",
+  "codeAuthoritySha": "4c507997341c984482e9db23689ad2442e6116ef",
   "parentVerification": {
     "mergeCommit": "723221d589867f2ee89b582854a77ef643437f4b",
     "exactHead": "36a3d7e86e4a6f192d8eb38db0217380e247a628",
@@ -37,7 +37,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.37787356321839083,
       "pGivebackFirst": 0.6221264367816092,
-      "meanIncrementalVsLandmarkCents": 4.544540229885057,
+      "meanIncrementalVsLandmarkCents": 0.5919540229885057,
       "meanTimeToTargetMs": 31962.330798479088,
       "meanTimeToGivebackMs": 11807.233256351039
     },
@@ -55,7 +55,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.47270114942528735,
       "pGivebackFirst": 0.5272988505747126,
-      "meanIncrementalVsLandmarkCents": 4.4798850574712645,
+      "meanIncrementalVsLandmarkCents": 0.7442528735632183,
       "meanTimeToTargetMs": 34757.55623100304,
       "meanTimeToGivebackMs": 18131.207084468664
     },
@@ -73,7 +73,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.5876436781609196,
       "pGivebackFirst": 0.41235632183908044,
-      "meanIncrementalVsLandmarkCents": 4.347701149425287,
+      "meanIncrementalVsLandmarkCents": 0.8505747126436781,
       "meanTimeToTargetMs": 43656.74816625917,
       "meanTimeToGivebackMs": 25649.696864111498
     },
@@ -91,7 +91,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.6695402298850575,
       "pGivebackFirst": 0.33045977011494254,
-      "meanIncrementalVsLandmarkCents": 4.146551724137931,
+      "meanIncrementalVsLandmarkCents": 0.6724137931034483,
       "meanTimeToTargetMs": 48266.81974248927,
       "meanTimeToGivebackMs": 43000.717391304344
     },
@@ -109,7 +109,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.6968390804597702,
       "pGivebackFirst": 0.3031609195402299,
-      "meanIncrementalVsLandmarkCents": 4.015804597701149,
+      "meanIncrementalVsLandmarkCents": 0.4224137931034483,
       "meanTimeToTargetMs": 51123.27216494845,
       "meanTimeToGivebackMs": 48977.85308056872
     },
@@ -127,7 +127,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.7758620689655172,
       "pGivebackFirst": 0.22413793103448276,
-      "meanIncrementalVsLandmarkCents": 3.682471264367816,
+      "meanIncrementalVsLandmarkCents": 0.48419540229885055,
       "meanTimeToTargetMs": 59678.753703703704,
       "meanTimeToGivebackMs": 70946.86538461539
     },
@@ -145,7 +145,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.249185667752443,
       "pGivebackFirst": 0.750814332247557,
-      "meanIncrementalVsLandmarkCents": 8.439739413680782,
+      "meanIncrementalVsLandmarkCents": 0.9267100977198697,
       "meanTimeToTargetMs": 58443.84967320262,
       "meanTimeToGivebackMs": 16167.984815618222
     },
@@ -163,7 +163,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.3127035830618892,
       "pGivebackFirst": 0.6872964169381107,
-      "meanIncrementalVsLandmarkCents": 8.315960912052118,
+      "meanIncrementalVsLandmarkCents": 1.0260586319218241,
       "meanTimeToTargetMs": 58905.09375,
       "meanTimeToGivebackMs": 24116.464454976303
     },
@@ -181,7 +181,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.3990228013029316,
       "pGivebackFirst": 0.6009771986970684,
-      "meanIncrementalVsLandmarkCents": 8.055374592833877,
+      "meanIncrementalVsLandmarkCents": 0.9511400651465798,
       "meanTimeToTargetMs": 67333.21224489796,
       "meanTimeToGivebackMs": 34793.75338753388
     },
@@ -199,7 +199,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.498371335504886,
       "pGivebackFirst": 0.501628664495114,
-      "meanIncrementalVsLandmarkCents": 7.6677524429967425,
+      "meanIncrementalVsLandmarkCents": 0.9283387622149837,
       "meanTimeToTargetMs": 76746.37908496732,
       "meanTimeToGivebackMs": 51434.545454545456
     },
@@ -217,7 +217,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.5390879478827362,
       "pGivebackFirst": 0.4609120521172638,
-      "meanIncrementalVsLandmarkCents": 7.41042345276873,
+      "meanIncrementalVsLandmarkCents": 0.739413680781759,
       "meanTimeToTargetMs": 84338.30513595167,
       "meanTimeToGivebackMs": 58184.16254416961
     },
@@ -235,7 +235,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.6368078175895765,
       "pGivebackFirst": 0.36319218241042345,
-      "meanIncrementalVsLandmarkCents": 6.758957654723127,
+      "meanIncrementalVsLandmarkCents": 0.8843648208469055,
       "meanTimeToTargetMs": 97563.37340153453,
       "meanTimeToGivebackMs": 85571.43049327354
     },
@@ -253,7 +253,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.18371212121212122,
       "pGivebackFirst": 0.8162878787878788,
-      "meanIncrementalVsLandmarkCents": 12.149621212121213,
+      "meanIncrementalVsLandmarkCents": 1.0454545454545454,
       "meanTimeToTargetMs": 112860.45360824742,
       "meanTimeToGivebackMs": 22756.399071925753
     },
@@ -271,7 +271,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.23295454545454544,
       "pGivebackFirst": 0.7670454545454546,
-      "meanIncrementalVsLandmarkCents": 11.992424242424242,
+      "meanIncrementalVsLandmarkCents": 1.1458333333333333,
       "meanTimeToTargetMs": 110816.9268292683,
       "meanTimeToGivebackMs": 30814.938271604937
     },
@@ -289,7 +289,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.3162878787878788,
       "pGivebackFirst": 0.6837121212121212,
-      "meanIncrementalVsLandmarkCents": 11.657196969696969,
+      "meanIncrementalVsLandmarkCents": 1.2840909090909092,
       "meanTimeToTargetMs": 120046.38922155689,
       "meanTimeToGivebackMs": 41697.65096952909
     },
@@ -307,7 +307,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.4185606060606061,
       "pGivebackFirst": 0.5814393939393939,
-      "meanIncrementalVsLandmarkCents": 11.162878787878787,
+      "meanIncrementalVsLandmarkCents": 1.5833333333333333,
       "meanTimeToTargetMs": 124134.85972850678,
       "meanTimeToGivebackMs": 57538.85667752443
     },
@@ -325,7 +325,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.4564393939393939,
       "pGivebackFirst": 0.5435606060606061,
-      "meanIncrementalVsLandmarkCents": 10.835227272727273,
+      "meanIncrementalVsLandmarkCents": 1.3674242424242424,
       "meanTimeToTargetMs": 128905.07883817428,
       "meanTimeToGivebackMs": 67008.67944250871
     },
@@ -343,7 +343,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.5568181818181818,
       "pGivebackFirst": 0.4431818181818182,
-      "meanIncrementalVsLandmarkCents": 10,
+      "meanIncrementalVsLandmarkCents": 1.6515151515151516,
       "meanTimeToTargetMs": 147040.74489795917,
       "meanTimeToGivebackMs": 98401.56410256411
     },
@@ -361,7 +361,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.14416475972540047,
       "pGivebackFirst": 0.8558352402745996,
-      "meanIncrementalVsLandmarkCents": 15.862700228832953,
+      "meanIncrementalVsLandmarkCents": 1.0846681922196797,
       "meanTimeToTargetMs": 150040.6984126984,
       "meanTimeToGivebackMs": 24586.9679144385
     },
@@ -379,7 +379,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.18764302059496568,
       "pGivebackFirst": 0.8123569794050344,
-      "meanIncrementalVsLandmarkCents": 15.68649885583524,
+      "meanIncrementalVsLandmarkCents": 1.2723112128146452,
       "meanTimeToTargetMs": 142395.4756097561,
       "meanTimeToGivebackMs": 32879.19718309859
     },
@@ -397,7 +397,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.2745995423340961,
       "pGivebackFirst": 0.7254004576659039,
-      "meanIncrementalVsLandmarkCents": 15.311212814645309,
+      "meanIncrementalVsLandmarkCents": 1.8306636155606408,
       "meanTimeToTargetMs": 154064.75833333333,
       "meanTimeToGivebackMs": 43921.3785488959
     },
@@ -415,7 +415,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.38215102974828374,
       "pGivebackFirst": 0.6178489702517163,
-      "meanIncrementalVsLandmarkCents": 14.74141876430206,
+      "meanIncrementalVsLandmarkCents": 2.6613272311212817,
       "meanTimeToTargetMs": 166452.76047904193,
       "meanTimeToGivebackMs": 63420.02962962963
     },
@@ -433,7 +433,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.41876430205949655,
       "pGivebackFirst": 0.5812356979405034,
-      "meanIncrementalVsLandmarkCents": 14.37299771167048,
+      "meanIncrementalVsLandmarkCents": 2.5240274599542336,
       "meanTimeToTargetMs": 171471,
       "meanTimeToGivebackMs": 74262.43700787402
     },
@@ -451,7 +451,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.517162471395881,
       "pGivebackFirst": 0.482837528604119,
-      "meanIncrementalVsLandmarkCents": 13.4324942791762,
+      "meanIncrementalVsLandmarkCents": 3.054919908466819,
       "meanTimeToTargetMs": 188991.26548672566,
       "meanTimeToGivebackMs": 105795.86255924171
     },
@@ -469,7 +469,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.13101604278074866,
       "pGivebackFirst": 0.8689839572192514,
-      "meanIncrementalVsLandmarkCents": 17.566844919786096,
+      "meanIncrementalVsLandmarkCents": 1.1844919786096257,
       "meanTimeToTargetMs": 187927.95918367346,
       "meanTimeToGivebackMs": 26993.815384615384
     },
@@ -487,7 +487,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.18449197860962566,
       "pGivebackFirst": 0.8155080213903744,
-      "meanIncrementalVsLandmarkCents": 17.363636363636363,
+      "meanIncrementalVsLandmarkCents": 1.7486631016042782,
       "meanTimeToTargetMs": 183751.01449275363,
       "meanTimeToGivebackMs": 34253.89508196721
     },
@@ -505,7 +505,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.2700534759358289,
       "pGivebackFirst": 0.7299465240641712,
-      "meanIncrementalVsLandmarkCents": 16.933155080213904,
+      "meanIncrementalVsLandmarkCents": 2.5294117647058822,
       "meanTimeToTargetMs": 186116.82178217822,
       "meanTimeToGivebackMs": 46131.10989010989
     },
@@ -523,7 +523,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.3502673796791444,
       "pGivebackFirst": 0.6497326203208557,
-      "meanIncrementalVsLandmarkCents": 16.27540106951872,
+      "meanIncrementalVsLandmarkCents": 2.8128342245989306,
       "meanTimeToTargetMs": 188802.92366412215,
       "meanTimeToGivebackMs": 72595.81481481482
     },
@@ -541,7 +541,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.38235294117647056,
       "pGivebackFirst": 0.6176470588235294,
-      "meanIncrementalVsLandmarkCents": 15.850267379679144,
+      "meanIncrementalVsLandmarkCents": 2.590909090909091,
       "meanTimeToTargetMs": 195921.9160839161,
       "meanTimeToGivebackMs": 83023.25108225108
     },
@@ -559,7 +559,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.48128342245989303,
       "pGivebackFirst": 0.5187165775401069,
-      "meanIncrementalVsLandmarkCents": 14.764705882352942,
+      "meanIncrementalVsLandmarkCents": 3.2540106951871657,
       "meanTimeToTargetMs": 211157.4388888889,
       "meanTimeToGivebackMs": 113090.706185567
     },
@@ -577,7 +577,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.12574850299401197,
       "pGivebackFirst": 0.874251497005988,
-      "meanIncrementalVsLandmarkCents": 18.736526946107784,
+      "meanIncrementalVsLandmarkCents": 1.3023952095808384,
       "meanTimeToTargetMs": 186594.45238095237,
       "meanTimeToGivebackMs": 27331.19178082192
     },
@@ -595,7 +595,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.17365269461077845,
       "pGivebackFirst": 0.8263473053892215,
-      "meanIncrementalVsLandmarkCents": 18.523952095808383,
+      "meanIncrementalVsLandmarkCents": 1.8083832335329342,
       "meanTimeToTargetMs": 197505.6896551724,
       "meanTimeToGivebackMs": 34419.942028985504
     },
@@ -613,7 +613,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.25149700598802394,
       "pGivebackFirst": 0.7485029940119761,
-      "meanIncrementalVsLandmarkCents": 18.07185628742515,
+      "meanIncrementalVsLandmarkCents": 2.5089820359281436,
       "meanTimeToTargetMs": 198341.79761904763,
       "meanTimeToGivebackMs": 49180.504
     },
@@ -631,7 +631,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.3323353293413174,
       "pGivebackFirst": 0.6676646706586826,
-      "meanIncrementalVsLandmarkCents": 17.365269461077844,
+      "meanIncrementalVsLandmarkCents": 2.913173652694611,
       "meanTimeToTargetMs": 204497.97297297296,
       "meanTimeToGivebackMs": 70150.12107623319
     },
@@ -649,7 +649,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.3652694610778443,
       "pGivebackFirst": 0.6347305389221557,
-      "meanIncrementalVsLandmarkCents": 16.922155688622755,
+      "meanIncrementalVsLandmarkCents": 2.751497005988024,
       "meanTimeToTargetMs": 213087.4180327869,
       "meanTimeToGivebackMs": 79067.68867924529
     },
@@ -667,7 +667,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.47305389221556887,
       "pGivebackFirst": 0.5269461077844312,
-      "meanIncrementalVsLandmarkCents": 15.769461077844312,
+      "meanIncrementalVsLandmarkCents": 3.8802395209580838,
       "meanTimeToTargetMs": 227202.33544303797,
       "meanTimeToGivebackMs": 108287.28977272728
     },
@@ -685,7 +685,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.22701149425287356,
       "pGivebackFirst": 0.7729885057471264,
-      "meanIncrementalVsLandmarkCents": 4.623563218390805,
+      "meanIncrementalVsLandmarkCents": 0.6752873563218391,
       "meanTimeToTargetMs": 15309.037974683544,
       "meanTimeToGivebackMs": 9037.39033457249
     },
@@ -703,7 +703,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.3333333333333333,
       "pGivebackFirst": 0.6666666666666666,
-      "meanIncrementalVsLandmarkCents": 4.568965517241379,
+      "meanIncrementalVsLandmarkCents": 0.7327586206896551,
       "meanTimeToTargetMs": 23504.603448275862,
       "meanTimeToGivebackMs": 13922.189655172413
     },
@@ -721,7 +721,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.48419540229885055,
       "pGivebackFirst": 0.5158045977011494,
-      "meanIncrementalVsLandmarkCents": 4.452586206896552,
+      "meanIncrementalVsLandmarkCents": 0.7183908045977011,
       "meanTimeToTargetMs": 35078.059347181006,
       "meanTimeToGivebackMs": 21118.72423398329
     },
@@ -739,7 +739,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.610632183908046,
       "pGivebackFirst": 0.38936781609195403,
-      "meanIncrementalVsLandmarkCents": 4.264367816091954,
+      "meanIncrementalVsLandmarkCents": 0.6221264367816092,
       "meanTimeToTargetMs": 44618.98117647059,
       "meanTimeToGivebackMs": 36831.51660516605
     },
@@ -757,7 +757,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.6709770114942529,
       "pGivebackFirst": 0.3290229885057471,
-      "meanIncrementalVsLandmarkCents": 4.135057471264368,
+      "meanIncrementalVsLandmarkCents": 0.6135057471264368,
       "meanTimeToTargetMs": 48956.93790149893,
       "meanTimeToGivebackMs": 42717.12663755458
     },
@@ -775,7 +775,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.7528735632183908,
       "pGivebackFirst": 0.2471264367816092,
-      "meanIncrementalVsLandmarkCents": 3.810344827586207,
+      "meanIncrementalVsLandmarkCents": 0.46695402298850575,
       "meanTimeToTargetMs": 57011.53244274809,
       "meanTimeToGivebackMs": 64674.936046511626
     },
@@ -793,7 +793,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.04723127035830619,
       "pGivebackFirst": 0.9527687296416938,
-      "meanIncrementalVsLandmarkCents": 8.690553745928339,
+      "meanIncrementalVsLandmarkCents": 0.8729641693811075,
       "meanTimeToTargetMs": 18234.03448275862,
       "meanTimeToGivebackMs": 8336.504273504273
     },
@@ -811,7 +811,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.11563517915309446,
       "pGivebackFirst": 0.8843648208469055,
-      "meanIncrementalVsLandmarkCents": 8.64169381107492,
+      "meanIncrementalVsLandmarkCents": 1.1074918566775245,
       "meanTimeToTargetMs": 33923.54929577465,
       "meanTimeToGivebackMs": 13120.390423572744
     },
@@ -829,7 +829,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.2280130293159609,
       "pGivebackFirst": 0.7719869706840391,
-      "meanIncrementalVsLandmarkCents": 8.444625407166123,
+      "meanIncrementalVsLandmarkCents": 1.0602605863192183,
       "meanTimeToTargetMs": 49725.671428571426,
       "meanTimeToGivebackMs": 22920.369198312237
     },
@@ -847,7 +847,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.3762214983713355,
       "pGivebackFirst": 0.6237785016286646,
-      "meanIncrementalVsLandmarkCents": 8.11400651465798,
+      "meanIncrementalVsLandmarkCents": 1.022801302931596,
       "meanTimeToTargetMs": 66802.50649350649,
       "meanTimeToGivebackMs": 37060.07310704961
     },
@@ -865,7 +865,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.44625407166123776,
       "pGivebackFirst": 0.5537459283387622,
-      "meanIncrementalVsLandmarkCents": 7.864820846905538,
+      "meanIncrementalVsLandmarkCents": 0.9576547231270358,
       "meanTimeToTargetMs": 70603.16788321167,
       "meanTimeToGivebackMs": 46574.75294117647
     },
@@ -883,7 +883,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.5700325732899023,
       "pGivebackFirst": 0.42996742671009774,
-      "meanIncrementalVsLandmarkCents": 7.231270358306189,
+      "meanIncrementalVsLandmarkCents": 0.8697068403908795,
       "meanTimeToTargetMs": 86757.70285714285,
       "meanTimeToGivebackMs": 68023.19696969698
     },
@@ -901,7 +901,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.013257575757575758,
       "pGivebackFirst": 0.9867424242424242,
-      "meanIncrementalVsLandmarkCents": 12.522727272727273,
+      "meanIncrementalVsLandmarkCents": 0.9356060606060606,
       "meanTimeToTargetMs": 11448.285714285714,
       "meanTimeToGivebackMs": 7928.456813819577
     },
@@ -919,7 +919,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.04924242424242424,
       "pGivebackFirst": 0.9507575757575758,
-      "meanIncrementalVsLandmarkCents": 12.469696969696969,
+      "meanIncrementalVsLandmarkCents": 1.2746212121212122,
       "meanTimeToTargetMs": 67883.65384615384,
       "meanTimeToGivebackMs": 13018.577689243028
     },
@@ -937,7 +937,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.11363636363636363,
       "pGivebackFirst": 0.8863636363636364,
-      "meanIncrementalVsLandmarkCents": 12.282196969696969,
+      "meanIncrementalVsLandmarkCents": 1.2708333333333333,
       "meanTimeToTargetMs": 76416.7,
       "meanTimeToGivebackMs": 24455.297008547008
     },
@@ -955,7 +955,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.23106060606060605,
       "pGivebackFirst": 0.7689393939393939,
-      "meanIncrementalVsLandmarkCents": 11.882575757575758,
+      "meanIncrementalVsLandmarkCents": 1.183712121212121,
       "meanTimeToTargetMs": 107090.10655737705,
       "meanTimeToGivebackMs": 41314.44827586207
     },
@@ -973,7 +973,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.29924242424242425,
       "pGivebackFirst": 0.7007575757575758,
-      "meanIncrementalVsLandmarkCents": 11.56060606060606,
+      "meanIncrementalVsLandmarkCents": 1.178030303030303,
       "meanTimeToTargetMs": 113067.64556962025,
       "meanTimeToGivebackMs": 51162.086486486485
     },
@@ -991,7 +991,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.44696969696969696,
       "pGivebackFirst": 0.553030303030303,
-      "meanIncrementalVsLandmarkCents": 10.833333333333334,
+      "meanIncrementalVsLandmarkCents": 1.4715909090909092,
       "meanTimeToTargetMs": 126824.40677966102,
       "meanTimeToGivebackMs": 78816.29452054795
     },
@@ -1009,7 +1009,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.004576659038901602,
       "pGivebackFirst": 0.9954233409610984,
-      "meanIncrementalVsLandmarkCents": 16.336384439359268,
+      "meanIncrementalVsLandmarkCents": 1.102974828375286,
       "meanTimeToTargetMs": 10012.5,
       "meanTimeToGivebackMs": 6902.701149425287
     },
@@ -1027,7 +1027,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.018306636155606407,
       "pGivebackFirst": 0.9816933638443935,
-      "meanIncrementalVsLandmarkCents": 16.290617848970253,
+      "meanIncrementalVsLandmarkCents": 1.366132723112128,
       "meanTimeToTargetMs": 40017.25,
       "meanTimeToGivebackMs": 12307.988344988345
     },
@@ -1045,7 +1045,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.057208237986270026,
       "pGivebackFirst": 0.9427917620137299,
-      "meanIncrementalVsLandmarkCents": 16.08237986270023,
+      "meanIncrementalVsLandmarkCents": 1.459954233409611,
       "meanTimeToTargetMs": 76715.24,
       "meanTimeToGivebackMs": 25875.007281553397
     },
@@ -1063,7 +1063,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.14874141876430205,
       "pGivebackFirst": 0.851258581235698,
-      "meanIncrementalVsLandmarkCents": 15.675057208237986,
+      "meanIncrementalVsLandmarkCents": 1.4439359267734553,
       "meanTimeToTargetMs": 123739.6,
       "meanTimeToGivebackMs": 42734.029569892475
     },
@@ -1081,7 +1081,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.21052631578947367,
       "pGivebackFirst": 0.7894736842105263,
-      "meanIncrementalVsLandmarkCents": 15.359267734553775,
+      "meanIncrementalVsLandmarkCents": 1.5606407322654463,
       "meanTimeToTargetMs": 134476.89130434784,
       "meanTimeToGivebackMs": 54851.64347826087
     },
@@ -1099,7 +1099,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.3707093821510298,
       "pGivebackFirst": 0.6292906178489702,
-      "meanIncrementalVsLandmarkCents": 14.613272311212814,
+      "meanIncrementalVsLandmarkCents": 2.4439359267734555,
       "meanTimeToTargetMs": 162883.93827160494,
       "meanTimeToGivebackMs": 82077.77818181818
     },
@@ -1117,7 +1117,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0,
       "pGivebackFirst": 1,
-      "meanIncrementalVsLandmarkCents": 18.13368983957219,
+      "meanIncrementalVsLandmarkCents": 1.1925133689839573,
       "meanTimeToTargetMs": null,
       "meanTimeToGivebackMs": 6766.403743315508
     },
@@ -1135,7 +1135,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.0053475935828877,
       "pGivebackFirst": 0.9946524064171123,
-      "meanIncrementalVsLandmarkCents": 18.077540106951872,
+      "meanIncrementalVsLandmarkCents": 1.4705882352941178,
       "meanTimeToTargetMs": 33789.5,
       "meanTimeToGivebackMs": 12709.599462365592
     },
@@ -1153,7 +1153,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.03208556149732621,
       "pGivebackFirst": 0.9679144385026738,
-      "meanIncrementalVsLandmarkCents": 17.844919786096256,
+      "meanIncrementalVsLandmarkCents": 1.5802139037433156,
       "meanTimeToTargetMs": 75464.25,
       "meanTimeToGivebackMs": 25813.698895027625
     },
@@ -1171,7 +1171,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.09090909090909091,
       "pGivebackFirst": 0.9090909090909091,
-      "meanIncrementalVsLandmarkCents": 17.377005347593585,
+      "meanIncrementalVsLandmarkCents": 1.339572192513369,
       "meanTimeToTargetMs": 132227.58823529413,
       "meanTimeToGivebackMs": 45849.882352941175
     },
@@ -1189,7 +1189,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.1443850267379679,
       "pGivebackFirst": 0.8556149732620321,
-      "meanIncrementalVsLandmarkCents": 17.037433155080215,
+      "meanIncrementalVsLandmarkCents": 1.4545454545454546,
       "meanTimeToTargetMs": 135106.62962962964,
       "meanTimeToGivebackMs": 60818.090625
     },
@@ -1207,7 +1207,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.3181818181818182,
       "pGivebackFirst": 0.6818181818181818,
-      "meanIncrementalVsLandmarkCents": 16.235294117647058,
+      "meanIncrementalVsLandmarkCents": 2.7112299465240643,
       "meanTimeToTargetMs": 174365.67226890757,
       "meanTimeToGivebackMs": 88755.63137254902
     },
@@ -1225,7 +1225,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0,
       "pGivebackFirst": 1,
-      "meanIncrementalVsLandmarkCents": 19.335329341317365,
+      "meanIncrementalVsLandmarkCents": 1.2664670658682635,
       "meanTimeToTargetMs": null,
       "meanTimeToGivebackMs": 6500.538922155689
     },
@@ -1243,7 +1243,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.005988023952095809,
       "pGivebackFirst": 0.9940119760479041,
-      "meanIncrementalVsLandmarkCents": 19.281437125748504,
+      "meanIncrementalVsLandmarkCents": 1.5568862275449102,
       "meanTimeToTargetMs": 40063,
       "meanTimeToGivebackMs": 12006.72891566265
     },
@@ -1261,7 +1261,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.02694610778443114,
       "pGivebackFirst": 0.9730538922155688,
-      "meanIncrementalVsLandmarkCents": 19.04191616766467,
+      "meanIncrementalVsLandmarkCents": 1.751497005988024,
       "meanTimeToTargetMs": 105582.22222222222,
       "meanTimeToGivebackMs": 24823.60923076923
     },
@@ -1279,7 +1279,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.0718562874251497,
       "pGivebackFirst": 0.9281437125748503,
-      "meanIncrementalVsLandmarkCents": 18.550898203592816,
+      "meanIncrementalVsLandmarkCents": 1.4431137724550898,
       "meanTimeToTargetMs": 136033.375,
       "meanTimeToGivebackMs": 44069.74838709678
     },
@@ -1297,7 +1297,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.1317365269461078,
       "pGivebackFirst": 0.8682634730538922,
-      "meanIncrementalVsLandmarkCents": 18.260479041916167,
+      "meanIncrementalVsLandmarkCents": 1.6497005988023952,
       "meanTimeToTargetMs": 158164.31818181818,
       "meanTimeToGivebackMs": 55810.65172413793
     },
@@ -1315,7 +1315,7 @@
       "nAlreadySatisfied": 0,
       "pFavorableFirst": 0.2874251497005988,
       "pGivebackFirst": 0.7125748502994012,
-      "meanIncrementalVsLandmarkCents": 17.392215568862277,
+      "meanIncrementalVsLandmarkCents": 2.913173652694611,
       "meanTimeToTargetMs": 181671.53125,
       "meanTimeToGivebackMs": 85871.3193277311
     }
@@ -1332,8 +1332,8 @@
       "pFavA": 0.48,
       "pFavB": 0.40336134453781514,
       "diffPp": 7.663865546218485,
-      "meanIncA": 8.8,
-      "meanIncB": 7.909663865546219,
+      "meanIncA": 2.2,
+      "meanIncB": 1.0210084033613445,
       "decisionClass": "evidence-against-material-association",
       "note": "|pp| below 10pp materiality reference."
     },
@@ -1348,8 +1348,8 @@
       "pFavA": 0.3586626139817629,
       "pFavB": 0.4456140350877193,
       "diffPp": -8.695142110595638,
-      "meanIncA": 7.702127659574468,
-      "meanIncB": 8.463157894736842,
+      "meanIncA": 0.3677811550151976,
+      "meanIncB": 1.6245614035087719,
       "decisionClass": "evidence-against-material-association",
       "note": "|pp| below 10pp materiality reference."
     },
@@ -1380,8 +1380,8 @@
       "pFavA": 0.3333333333333333,
       "pFavB": 0.43548387096774194,
       "diffPp": -10.215053763440862,
-      "meanIncA": 10,
-      "meanIncB": 7.717741935483871,
+      "meanIncA": 0,
+      "meanIncB": 1.4758064516129032,
       "decisionClass": "insufficient-observability-or-sample",
       "note": "Below N/G contrast floor."
     },
@@ -1396,8 +1396,8 @@
       "pFavA": 0.5,
       "pFavB": 0.3903133903133903,
       "diffPp": 10.96866096866097,
-      "meanIncA": 8.636363636363637,
-      "meanIncB": 7.971509971509971,
+      "meanIncA": 2.5,
+      "meanIncB": 0.8347578347578347,
       "decisionClass": "material-but-uncertain-exploratory",
       "note": "Material |pp| difference under G≤8 fragility; no CI excluding zero claimed."
     },
@@ -1412,8 +1412,8 @@
       "pFavA": 0.39226519337016574,
       "pFavB": 0.4507042253521127,
       "diffPp": -5.8439031981946945,
-      "meanIncA": 8.086556169429098,
-      "meanIncB": 7.816901408450704,
+      "meanIncA": 0.860036832412523,
+      "meanIncB": 1.647887323943662,
       "decisionClass": "evidence-against-material-association",
       "note": "|pp| below 10pp materiality reference."
     }
@@ -1430,44 +1430,44 @@
       "updatedEfficiency15": 0.047415998635487205
     },
     {
-      "marketTicker": "KXBTC15M-26AUG172100-00",
+      "marketTicker": "KXBTC15M-26AUG250030-30",
       "side": "NO",
-      "referenceAskCents": 67,
-      "landmarkBidCents": 72,
+      "referenceAskCents": 75,
+      "landmarkBidCents": 80,
       "status": "giveback-first",
-      "incrementalVsLandmarkCents": 10,
-      "timeToPlus5Ms": 5130,
-      "updatedEfficiency15": 0.31868245514243365
+      "incrementalVsLandmarkCents": -5,
+      "timeToPlus5Ms": 17194,
+      "updatedEfficiency15": 0.1685850894280049
     },
     {
-      "marketTicker": "KXBTC15M-26AUG250730-30",
+      "marketTicker": "KXBTC15M-26SEP021215-15",
       "side": "YES",
-      "referenceAskCents": 72,
-      "landmarkBidCents": 77,
+      "referenceAskCents": 56,
+      "landmarkBidCents": 61,
+      "status": "giveback-first",
+      "incrementalVsLandmarkCents": -5,
+      "timeToPlus5Ms": 663,
+      "updatedEfficiency15": 0.3847497816048831
+    },
+    {
+      "marketTicker": "KXBTC15M-26AUG250115-15",
+      "side": "YES",
+      "referenceAskCents": 79,
+      "landmarkBidCents": 84,
       "status": "favorable-first",
       "incrementalVsLandmarkCents": 10,
-      "timeToPlus5Ms": 6519,
-      "updatedEfficiency15": 0.16912230453580152
+      "timeToPlus5Ms": 67636,
+      "updatedEfficiency15": 0.31980559475012343
     },
     {
-      "marketTicker": "KXBTC15M-26SEP011545-45",
-      "side": "NO",
-      "referenceAskCents": 62,
-      "landmarkBidCents": 67,
-      "status": "giveback-first",
-      "incrementalVsLandmarkCents": 10,
-      "timeToPlus5Ms": 105748,
-      "updatedEfficiency15": 0.2087058065555509
-    },
-    {
-      "marketTicker": "KXBTC15M-26AUG190645-45",
-      "side": "NO",
-      "referenceAskCents": 45,
-      "landmarkBidCents": 51,
-      "status": "giveback-first",
-      "incrementalVsLandmarkCents": 26,
-      "timeToPlus5Ms": 356537,
-      "updatedEfficiency15": 0.42639098411578774
+      "marketTicker": "KXBTC15M-26SEP010530-30",
+      "side": "YES",
+      "referenceAskCents": 53,
+      "landmarkBidCents": 58,
+      "status": "favorable-first",
+      "incrementalVsLandmarkCents": 11,
+      "timeToPlus5Ms": 81146,
+      "updatedEfficiency15": 0.07108244279711398
     }
   ],
   "attestation": {
