@@ -9,18 +9,18 @@ Parallel milestones conflict when agents share **mutable working directories** o
 switch branches inside another agent’s checkout. Linked Git worktrees isolate
 checkouts; they do **not** stop an agent from `cd`’ing into the wrong path.
 
-Full root-cause notes: `docs/worktree-isolation.md`.
+Canonical prose: `docs/development.md` and `docs/worktree-isolation.md`.
 
-## Worktree map
+## Worktree map (typical local layout)
 
 | Worktree | Path pattern | Purpose | Allowed branches |
 | --- | --- | --- | --- |
-| Primary | `KalshiBot` | Dev server / read-only | `main` only — **no commits** |
-| Builder N | `kalshi-builder1` … `kalshi-builder4` | Long-lived builder slots | `feature/*` |
-| Builder dedicated | `kalshi-builderN-<slug>` | **One live PR / agent** | `feature/*` |
+| Primary | `KalshiBot` | Dev server / read-oriented | `main` only — **no feature commits** |
+| Builder N | `kalshi-builderN` or `kalshi-builderN-<slug>` | Feature milestones | `feature/*` |
 | Review | `kalshi-review` | PR review + bugfixes | `review/*`, `fix/*` |
 
-**Never** put two concurrent implementation agents in the same absolute directory.
+Prefer **dedicated** `kalshi-builderN-<slug>` paths for concurrent PRs. Never reuse one
+builder directory for two live agents.
 
 ## Session start (required — fail-closed)
 
@@ -39,8 +39,19 @@ npm run worktree:preflight -- --expect-root "$PWD" --expect-branch feature/<bran
 npm run worktree:private-layout   # research agents; outs → data/local-private-out/
 ```
 
+Resume an existing checkout:
+
+```bash
+cd /absolute/path/to/this/worktree
+export KALSHI_AGENT_ID=<owner-id>
+npm run worktree:own -- heartbeat
+npm run worktree:assign -- <branch>   # if .worktree-branch missing
+npm run worktree:preflight -- --expect-root "$PWD" --expect-branch <branch> --require-owner
+```
+
 If preflight fails: **stop**. Do not auto-checkout your branch in a shared tree.
-`--force-stale` refuses live owners; reclaim abandoned locks only after TTL expiry or `KALSHI_OWNER_STALE_SECONDS=0` when confirmed abandoned.
+`--force-stale` refuses live owners; reclaim abandoned locks only after TTL expiry or
+`KALSHI_OWNER_STALE_SECONDS=0` when confirmed abandoned.
 
 ## Existing guards (still required)
 
@@ -49,20 +60,21 @@ If preflight fails: **stop**. Do not auto-checkout your branch in a shared tree.
 
 ## Forbidden
 
-- Commits from `KalshiBot` (primary)
+- Commits from the primary `main` worktree
 - Two agents using `kalshi-builder1` (or any single path) at once
 - `git checkout` / `git switch` / `git rebase` in another agent’s worktree
 - Bugfixes in builder slots — use `kalshi-review`
 - `git checkout main` inside a builder worktree
-- `git merge` / `cherry-pick` on `merge/*` development branches
+- `git merge` / cherry-pick development on `merge/*` branches
 - `git stash` / `stash pop` across concurrent agents (stash is **shared** via git-common-dir)
+- Auto-recovering from preflight failure by stealing another agent’s directory
 - Overwriting shared `data/local-private/**/LATEST` from concurrent writers
 
 ## Private data
 
-- Shared RO inputs via symlink (no multi-GB copies by default)
-- Mutable outputs only under `data/local-private-out/` for **this** worktree
-- See `npm run worktree:private-layout`
+Shared `data/local-private` via symlink is RO **by convention** (not filesystem RO).
+Mutable outputs only under `data/local-private-out/` for **this** worktree
+(`npm run worktree:private-layout`). Never commit private journals, account ids, or licensed Parquet.
 
 ## Commit scope
 

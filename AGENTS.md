@@ -1,26 +1,49 @@
-<!-- BEGIN:nextjs-agent-rules -->
-# This is NOT the Next.js you know
+# Agent handoff (tool-agnostic)
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
-<!-- END:nextjs-agent-rules -->
+This file is for **any** coding agent (Codex, Claude Code, Cursor, etc.) and their subagents.
+Do not assume a particular IDE, cloud VM, or prior chat transcript. Prefer repository files over memory.
 
-## Cursor Cloud specific instructions
+## Project in one paragraph
 
-Single Next.js 16 app (App Router), package manager is **npm** (`package-lock.json`). Standard commands live in `README.md` / `package.json` scripts: `npm run dev` (dashboard on port 3000 at `/`), `npm run lint`, `npm run test` (Vitest), `npm run build`.
+KalshiBot is a Next.js app plus a large **offline research** codebase for Kalshi BTC 15m markets.
+The dashboard shows live public market data; the research CLIs study historical books, settlements,
+and (privately) actual manual fills. Results are exploratory unless a doc explicitly says otherwise.
+**Never treat research output as permission to place live orders.**
 
-Non-obvious notes for future agents:
-- The dev server is the only service needed. The app's `src/app/api/*` BFF routes proxy to **public** external APIs (Coinbase for the live BTC price/candles, Kalshi for live BTC markets/pricing). No API keys/secrets are required for the core dashboard, but live UI use needs outbound internet to `api.exchange.coinbase.com` and `external-api.kalshi.com`.
-- `npm run lint`, `npm run test`, and `npm run build` need **no** network — all external calls are mocked in the test suite.
-- The many `scripts/research/*`, `scripts/import/*`, etc. `tsx` CLIs are offline research/backtesting tools that read/write `data/`; they are not part of the running app and are not needed to run or test the dashboard.
-- Install the local worktree pre-commit guard with `npm run worktree:install-hooks` on multi-worktree machines. Cloud VMs may lack the hook — still do not share one absolute checkout across concurrent agents.
+## Read these first
 
-## Concurrent agents (mandatory)
+1. [README.md](README.md) — entry point
+2. [docs/architecture.md](docs/architecture.md) — where code belongs
+3. [docs/data-sources.md](docs/data-sources.md) — what each data plane is (and is not)
+4. [docs/research/STATUS.md](docs/research/STATUS.md) — what is active / stopped / exploratory
+5. [docs/development.md](docs/development.md) — setup, worktrees, private data, gates
+6. [docs/worktree-isolation.md](docs/worktree-isolation.md) — fail-closed concurrent-agent controls
 
-Linked worktrees isolate checkouts; they do **not** stop two agents from sharing one absolute directory or switching each other’s branches. See `docs/worktree-isolation.md` and `.cursor/rules/worktree.mdc`.
+For Next.js APIs in *this* repo, also check `node_modules/next/dist/docs/` — this App Router
+generation may differ from older training data.
 
-Existing guards (kept): `worktree:assign`, `pre-commit-worktree-guard.sh`.
+## Hard boundaries
 
-Added fail-closed controls: `worktree:bootstrap`, `worktree:own`, `worktree:preflight`, `worktree:private-layout`.
+- **Scope:** Implement only the milestone / PR explicitly requested. Do not “helpfully” add auth,
+  DB, AI providers, live order routing, or reopen stopped research families.
+- **Private data:** Never commit `data/local-private/`, account ids, fills, `.env`, keys, PEMs,
+  or licensed Parquet. Synthetic fixtures belong in tests.
+- **Economics wording:** Distinguish actual fills, observed quotes, simulated opportunities,
+  and hypothetical passive fills. Do not claim counterfactual fillability.
+- **Commands:** Verify against `package.json`. Do not invent scripts.
+- **Main:** Do not commit on `main` from a builder worktree. Open a PR.
+
+## Worktree / concurrency safety
+
+Linked worktrees isolate checkouts, **not** overlapping responsibilities.
+
+- One absolute checkout → one branch → one agent ownership at a time.
+- Before edits: confirm `git rev-parse --show-toplevel`, `git branch --show-current`, and
+  that `.worktree-branch` matches the task.
+- Do **not** `git checkout` another live PR’s branch inside a shared builder directory.
+- Do **not** `git stash` / `stash pop` across concurrent agents (stash is shared via
+  `git-common-dir`).
+- Prefer bootstrapping a dedicated path for concurrent work:
 
 ```bash
 export KALSHI_AGENT_ID=<unique>   # set BEFORE bootstrap so ownership matches preflight
@@ -30,4 +53,39 @@ cd <dedicated-path>               # must equal Cursor agent root
 npm run worktree:preflight -- --expect-root "$PWD" --expect-branch feature/<branch> --require-owner
 ```
 
-**Never** `git stash` across concurrent agents (stash is shared via `git-common-dir`). **Never** auto-checkout “my branch” after a preflight failure in a foreign tree. Write research outputs to `data/local-private-out/`, not a shared `LATEST` pointer. Shared `data/local-private` is RO **by convention** only.
+See [docs/worktree-isolation.md](docs/worktree-isolation.md) and `.cursor/rules/worktree.mdc`.
+Shared `data/local-private` is read-only **by convention**; write mutable outs to
+`data/local-private-out/`. Install hooks with `npm run worktree:install-hooks` on multi-worktree
+machines.
+
+## How to avoid redundant work
+
+1. Search `src/lib/data/research/` and `docs/research/STATUS.md` for an existing study id.
+2. Prefer extending a module over copying a parallel pipeline.
+3. Treat open PRs as **not** shipped on `main` until merged. Document pending vs available.
+4. Historical `docs/prs/*` and frozen memos are evidence — add “superseded” notices; do not
+   rewrite past results to match today’s architecture.
+
+## Interpreting research results
+
+| Label | Meaning |
+| --- | --- |
+| Exploratory / do-not-promote | Descriptive association only |
+| Stopped / rejected | Spec closed; do not reopen without explicit human direction |
+| Preregistered validation | Outcome-blind protocol required before claims |
+| Manual-trade join | Actual fills + historical quotes; still not live trading |
+
+## Quality bar
+
+```bash
+npm run lint
+npm run build
+npm run test
+```
+
+Docs-only changes: still run `git diff --check` and fix broken internal links you touch.
+
+## What not to put in this file
+
+Long procedure dumps belong in `docs/*`. Keep `AGENTS.md` short enough that every agent
+reads it fully at session start.
