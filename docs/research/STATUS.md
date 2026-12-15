@@ -2,8 +2,8 @@
 
 Last reconciled against `main` including merges of **PR #144** (intrabar timescale path-char),
 **PR #146** (manual-trade hybrid pilot), **PR #147** (actual path-char), **PR #148**
-(worktree isolation), and **PR #150** (exit-policy compare). Open PRs are noted separately
-and are **not** shipped capabilities until merged.
+(worktree isolation), **PR #150** (exit-policy compare), and **PR #152** (entry-quality char).
+Open PRs are noted separately and are **not** shipped capabilities until merged.
 
 This file is the living index. Frozen memos under `docs/research/*.md` and historical
 `docs/prs/*` remain evidence — do not rewrite their empirics; add superseded notices instead.
@@ -52,7 +52,7 @@ Do not imply profitability.
   `npm run research:actual-manual-trade-path-char`
 - **Limits:** Descriptive only; private artifacts; not live trading
 
-### Actual manual-trade exit-policy comparison v0 — **Available on main** (exploratory)
+### Actual manual-trade exit-policy comparison v0 — **Available on main** (exploratory / do-not-promote)
 
 - **Question:** Would frozen exit policies (targets/stops/overlays) have changed outcomes vs actual exits?
 - **Impl:** `src/lib/data/research/actualManualTradeExitPolicyCompare/`,
@@ -61,7 +61,7 @@ Do not imply profitability.
 - **Limits:** Intent-to-treat single-entry; no threshold search; not an established edge.
   Stops truncate left-tail losses but cut many eventual winners — do-not-promote.
 
-### Actual manual-trade entry quality characterization v0 — **Pending PR** (exploratory)
+### Actual manual-trade entry quality characterization v0 — **Available on main** (exploratory / do-not-promote)
 
 - **Question:** Are observable technical/market conditions at actual entries associated with
   different subsequent paths and outcomes?
@@ -70,6 +70,21 @@ Do not imply profitability.
 - **Outputs:** `data/local-private-out/entry-quality-char-v0/` (gitignored)
 - **Limits:** Descriptive tertiles/correlations only; completed 1m Coinbase mid bars;
   session mean ≠ VWAP; December cohort already examined — not independent validation
+
+### Actual manual-trade partial profit-taking comparison v0 — **Pending PR** (exploratory / do-not-promote)
+
+- **Question:** Would frozen partial-profit rules (PP1–PP4) improve outcomes of actual
+  BTC15M entries vs actual exits and full-liquidation baselines, after fees/depth/delay?
+- **Impl:** `src/lib/data/research/actualManualTradePartialProfitCompare/`,
+  `npm run research:actual-manual-trade-partial-profit-compare`
+- **Cohort:** path-char-v0 single_entry ∩ joined (n≈93); ITT includes qty&lt;2 full fallback
+- **Outs:** private `data/local-private-out/partial-profit-compare-v0/` only
+- **Disposition:** Partial profit-taking does **not** demonstrate sufficient incremental
+  benefit over simpler full-liquidation policies on this exploratory cohort. **Do not promote.**
+  Paired Δ vs B1 is non-positive across delays 0/250/1000/3000 ms; size-normalized diagnostics
+  agree. B1/B2 meanExitActions &lt; 1 solely from unresolved insufficient-depth episodes.
+- **Limits:** Exploratory Dec cohort; entry-price stop ≠ net breakeven; no threshold search;
+  parallel to exit-policy-v0 (mirrors semantics; does not depend on that branch)
 
 ### Intrabar timescale path characterization v0 — **Available on main** (do-not-promote)
 
