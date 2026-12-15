@@ -1,9 +1,9 @@
 # Research status (canonical)
 
 Last reconciled against `main` including merges of **PR #144** (intrabar timescale path-char),
-**PR #146** (manual-trade hybrid pilot), **PR #147** (actual path-char), and **PR #148**
-(worktree isolation). Open PRs are noted separately and are **not** shipped capabilities
-until merged.
+**PR #146** (manual-trade hybrid pilot), **PR #147** (actual path-char), **PR #148**
+(worktree isolation), and **PR #150** (exit-policy compare). Open PRs are noted separately
+and are **not** shipped capabilities until merged.
 
 This file is the living index. Frozen memos under `docs/research/*.md` and historical
 `docs/prs/*` remain evidence — do not rewrite their empirics; add superseded notices instead.
@@ -52,13 +52,24 @@ Do not imply profitability.
   `npm run research:actual-manual-trade-path-char`
 - **Limits:** Descriptive only; private artifacts; not live trading
 
-### Actual manual-trade exit-policy comparison v0 — **Pending PR** (exploratory)
+### Actual manual-trade exit-policy comparison v0 — **Available on main** (exploratory)
 
 - **Question:** Would frozen exit policies (targets/stops/overlays) have changed outcomes vs actual exits?
 - **Impl:** `src/lib/data/research/actualManualTradeExitPolicyCompare/`,
   `npm run research:actual-manual-trade-exit-policy-compare`
 - **Outputs:** `data/local-private-out/exit-policy-compare-v0/` (gitignored)
-- **Limits:** Intent-to-treat single-entry; no threshold search; not an established edge
+- **Limits:** Intent-to-treat single-entry; no threshold search; not an established edge.
+  Stops truncate left-tail losses but cut many eventual winners — do-not-promote.
+
+### Actual manual-trade entry quality characterization v0 — **Pending PR** (exploratory)
+
+- **Question:** Are observable technical/market conditions at actual entries associated with
+  different subsequent paths and outcomes?
+- **Impl:** `src/lib/data/research/actualManualTradeEntryQualityChar/`,
+  `npm run research:actual-manual-trade-entry-quality-char`
+- **Outputs:** `data/local-private-out/entry-quality-char-v0/` (gitignored)
+- **Limits:** Descriptive tertiles/correlations only; completed 1m Coinbase mid bars;
+  session mean ≠ VWAP; December cohort already examined — not independent validation
 
 ### Intrabar timescale path characterization v0 — **Available on main** (do-not-promote)
 
