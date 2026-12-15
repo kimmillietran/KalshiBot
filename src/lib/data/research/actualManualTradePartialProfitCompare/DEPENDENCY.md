@@ -44,3 +44,7 @@ Empirics recomputed B1/B2 locally (full +5/−10 and +10/−10). No import of si
 private aggregates was required. Fee/delay/terminal/depth behavior follows the same
 family as exit-policy-v0 (`modeled_split_roundtrip`, trigger-then-delayed executable,
 fail-closed depth, equal-ts ambiguity, terminal executable liquidation).
+
+Cross-check against sibling private outs (when present): B1↔P2 and B2↔P4 episode
+outcomes/nets match on the shared cohort after equal-timestamp scan semantics are
+preserved (window-row depth at trigger; as-of depth at execution).

@@ -60,6 +60,12 @@ terminal liquidation (same family as exit-policy-v0). Insufficient depth → unr
 
 Private only: `data/local-private-out/partial-profit-compare-v0/`.
 
+## Disposition (frozen closeout)
+
+Partial profit-taking does not demonstrate sufficient incremental benefit over simpler
+full-liquidation policies on this exploratory cohort. **Do not promote.** No additional
+threshold or allocation variants.
+
 ## Dependency
 
 Parallel to exit-policy-v0. Mirrors its fee/delay/terminal/missing-book semantics; does not

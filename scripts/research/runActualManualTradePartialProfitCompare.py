@@ -10,6 +10,7 @@ Frozen policies B0/B1/B2 + PP1–PP4. Exploratory only.
 """
 from __future__ import annotations
 
+import bisect
 import hashlib
 import json
 import math
@@ -202,14 +203,30 @@ def load_bbo(ticker: str) -> list[tuple]:
     return out
 
 
+# Timestamp index cache keyed by id(quotes); cleared per ticker in main.
+_QUOTE_TS_CACHE: dict[int, list[int]] = {}
+
+
+def clear_quote_ts_cache():
+    _QUOTE_TS_CACHE.clear()
+
+
+def _quote_timestamps(quotes) -> list[int]:
+    key = id(quotes)
+    cached = _QUOTE_TS_CACHE.get(key)
+    if cached is None:
+        cached = [q[0] for q in quotes]
+        _QUOTE_TS_CACHE[key] = cached
+    return cached
+
+
 def asof(quotes, tms):
-    best = None
-    for q in quotes:
-        if q[0] <= tms:
-            best = q
-        else:
-            break
-    return best
+    """Last quote at or before tms. O(log n) via cached timestamps + bisect."""
+    if not quotes:
+        return None
+    ts = _quote_timestamps(quotes)
+    i = bisect.bisect_right(ts, tms) - 1
+    return quotes[i] if i >= 0 else None
 
 
 def quotes_for_window(quotes, start_ms, end_ms):
@@ -270,17 +287,45 @@ def allocate_partial(qty: int, fraction: float) -> dict:
     }
 
 
-def fee_leg(observed: float, leg_qty: float, entry_qty: float, is_actual: bool = False) -> dict:
+def fee_leg(
+    observed: float,
+    leg_qty: float,
+    entry_qty: float,
+    is_actual: bool = False,
+    prior_allocated: float = 0.0,
+    is_final: bool = False,
+) -> dict:
     if not (observed > 0):
         return {"feesDollars": 0.0, "source": "unknown_zero"}
     if is_actual:
         return {"feesDollars": float(observed), "source": "observed"}
     if not (entry_qty > 0) or not (leg_qty > 0):
         return {"feesDollars": 0.0, "source": "unknown_zero"}
+    if is_final:
+        residual = float(observed) - float(prior_allocated)
+        return {
+            "feesDollars": residual if residual > 0 else 0.0,
+            "source": "modeled_split_roundtrip",
+        }
     return {
         "feesDollars": float(observed) * (leg_qty / entry_qty),
         "source": "modeled_split_roundtrip",
     }
+
+
+def available_depth(direction, quotes, as_of_ms, ledger: dict | None):
+    q = asof(quotes, as_of_ms)
+    if q is None or q[5]:
+        return q, 0.0, (q[0] if q else None)
+    displayed = exec_size(direction, q)
+    consumed = (ledger or {}).get(q[0], 0.0)
+    return q, max(0.0, displayed - consumed), q[0]
+
+
+def record_depth(ledger: dict | None, underlying_ts, qty: float):
+    if ledger is None or underlying_ts is None or not (qty > 0):
+        return
+    ledger[underlying_ts] = ledger.get(underlying_ts, 0.0) + qty
 
 
 def pnl_leg(direction, entry_cents, exit_cents, qty, fees):
@@ -289,23 +334,30 @@ def pnl_leg(direction, entry_cents, exit_cents, qty, fees):
     return gross, gross - fees, signed
 
 
-def execute_after_delay(direction, qty, decision_ms, delay_ms, terminal_ms, quotes):
+def execute_after_delay(direction, qty, decision_ms, delay_ms, terminal_ms, quotes, ledger=None):
     exec_ms = decision_ms + delay_ms
     if exec_ms > terminal_ms:
-        return None, None, None, "unresolved", "execution_after_terminal"
-    q = asof(quotes, exec_ms)
+        return None, None, None, "unresolved", "execution_after_terminal", None
+    q, available, underlying_ts = available_depth(direction, quotes, exec_ms, ledger)
     if q is None or q[5]:
-        return exec_ms, None, False, "insufficient_depth", "fail_closed_or_missing_book_at_execution"
+        return exec_ms, None, False, "insufficient_depth", "fail_closed_or_missing_book_at_execution", underlying_ts
     px = exec_px(direction, q)
-    depth = exec_size(direction, q)
     if px is None:
-        return exec_ms, None, False, "insufficient_depth", "no_executable_exit"
-    if depth + 1e-9 < qty:
-        return exec_ms, px, False, "insufficient_depth", "displayed_size_lt_qty_no_invented_fill"
-    return exec_ms, px, True, None, None
+        return exec_ms, None, False, "insufficient_depth", "no_executable_exit", underlying_ts
+    if available + 1e-9 < qty:
+        return exec_ms, px, False, "insufficient_depth", "displayed_size_lt_qty_no_invented_fill", underlying_ts
+    return exec_ms, px, True, None, None, underlying_ts
 
 
-def scan_target_stop(direction, entry_cents, qty, start_ms, end_ms, target, stop, quotes):
+def window_ledger_key(quotes, q, start_ms):
+    """Seed rows are stamped at start_ms; map them to the underlying as-of quote ts."""
+    if q[0] == start_ms:
+        real = asof(quotes, start_ms)
+        return real[0] if real is not None else q[0]
+    return q[0]
+
+
+def scan_target_stop(direction, entry_cents, qty, start_ms, end_ms, target, stop, quotes, ledger=None):
     if target is not None and target > 0 and fav_cap(direction, entry_cents) < target:
         return None, False, True, "contract_cap_below_target"
     window = quotes_for_window(quotes, start_ms, end_ms)
@@ -314,7 +366,11 @@ def scan_target_stop(direction, entry_cents, qty, start_ms, end_ms, target, stop
         mark = signed_mark(direction, entry_cents, q)
         if mark is None:
             continue
-        depth_ok = exec_size(direction, q) + 1e-9 >= qty
+        # Use this window row's own size (preserves equal-ts ordering vs exit-policy).
+        # Ledger subtracts prior multi-leg consumption on the underlying book key.
+        key = window_ledger_key(quotes, q, start_ms)
+        available = exec_size(direction, q) - (ledger or {}).get(key, 0.0)
+        depth_ok = available + 1e-9 >= qty
         if target is not None and th is None:
             if mark >= target and depth_ok:
                 th = ("target", q[0], mark)
@@ -339,11 +395,11 @@ def scan_target_stop(direction, entry_cents, qty, start_ms, end_ms, target, stop
     return None, False, False, "neither_reached"
 
 
-def terminal_liquidate(direction, qty, opened_ms, hold_end, delay_ms, quotes):
+def terminal_liquidate(direction, qty, opened_ms, hold_end, delay_ms, quotes, ledger=None):
     if delay_ms > 0:
         term_decision = max(opened_ms, hold_end - delay_ms)
-        return execute_after_delay(direction, qty, term_decision, delay_ms, hold_end, quotes)
-    return execute_after_delay(direction, qty, hold_end, 0, hold_end, quotes)
+        return execute_after_delay(direction, qty, term_decision, delay_ms, hold_end, quotes, ledger)
+    return execute_after_delay(direction, qty, hold_end, 0, hold_end, quotes, ledger)
 
 
 def make_leg(
@@ -518,8 +574,9 @@ def simulate_full(ep, quotes, policy, delay_ms, qty_override=None):
 
     if policy["kind"] == "actual":
         fees = fee_leg(fees_obs, qty, qty, is_actual=True)
+        signed_trig = (actual_exit - entry) if direction == "long" else (entry - actual_exit)
         leg = make_leg(
-            "actual", qty, ("actual", closed, actual_exit - entry),
+            "actual", qty, ("actual", closed, signed_trig),
             closed, actual_exit, True, "actual", fees, "observed_exit",
         )
         return finish(base, [leg], 0, "actual", None, None, None, False, None, opened, "observed_exit")
@@ -536,27 +593,27 @@ def simulate_full(ep, quotes, policy, delay_ms, qty_override=None):
 
     if hit:
         kind, at_ms, mark = hit
-        exec_ms, exec_cents, depth_ok, extra, enote = execute_after_delay(
+        exec_ms, exec_cents, depth_ok, extra, enote, _uts = execute_after_delay(
             direction, qty, at_ms, delay_ms, hold_end, quotes,
         )
         if extra is not None or exec_cents is None:
             leg = make_leg("full", qty, hit, exec_ms, exec_cents, depth_ok, extra or "unresolved",
                            {"feesDollars": 0.0, "source": "unknown_zero"}, enote)
             return finish(base, [leg], qty, extra or "unresolved", None, None, None, False, None, opened, enote)
-        fees = fee_leg(fees_obs, qty, qty)
+        fees = fee_leg(fees_obs, qty, qty, is_final=True)
         outcome = "target" if kind == "target" else "stop"
         sn = "stop_trigger_then_delayed_executable_exit" if kind == "stop" else None
         leg = make_leg("full", qty, hit, exec_ms, exec_cents, True, outcome, fees, sn)
         return finish(base, [leg], 0, outcome, None, None, None, False, None, opened, None)
 
-    exec_ms, exec_cents, depth_ok, extra, enote = terminal_liquidate(
+    exec_ms, exec_cents, depth_ok, extra, enote, _uts = terminal_liquidate(
         direction, qty, opened, hold_end, delay_ms, quotes,
     )
     if exec_cents is None or extra is not None:
         leg = make_leg("full", qty, None, exec_ms, exec_cents, depth_ok, extra or "unresolved",
                        {"feesDollars": 0.0, "source": "unknown_zero"}, enote or "terminal_unresolved")
         return finish(base, [leg], qty, extra or "unresolved", None, None, None, False, None, opened, enote)
-    fees = fee_leg(fees_obs, qty, qty)
+    fees = fee_leg(fees_obs, qty, qty, is_final=True)
     leg = make_leg("full", qty, None, exec_ms, exec_cents, True, "terminal_liq", fees, "terminal_executable_liquidation")
     return finish(base, [leg], 0, "terminal_liq", None, None, None, False, None, opened, None)
 
@@ -605,13 +662,14 @@ def simulate_partial(ep, quotes, policy, delay_ms, qty_override=None):
 
     sell_q = alloc["sellQty"]
     retain_q = alloc["retainQty"]
+    ledger: dict = {}
 
     # Stage 1: partial target (depth vs sell_q) OR full stop (depth vs qty)
     t_hit, t_amb, t_struct, t_note = scan_target_stop(
-        direction, entry, sell_q, opened, hold_end, policy["first_target"], None, quotes,
+        direction, entry, sell_q, opened, hold_end, policy["first_target"], None, quotes, ledger,
     )
     s_hit, s_amb, s_struct, s_note = scan_target_stop(
-        direction, entry, qty, opened, hold_end, None, policy["initial_stop"], quotes,
+        direction, entry, qty, opened, hold_end, None, policy["initial_stop"], quotes, ledger,
     )
 
     ambiguous = False
@@ -642,37 +700,39 @@ def simulate_partial(ep, quotes, policy, delay_ms, qty_override=None):
                       alloc["realizedFraction"], False, None, opened, stage_note)
 
     if stage1 and stage1[0] == "stop":
-        exec_ms, exec_cents, depth_ok, extra, enote = execute_after_delay(
-            direction, qty, stage1[1], delay_ms, hold_end, quotes,
+        exec_ms, exec_cents, depth_ok, extra, enote, uts = execute_after_delay(
+            direction, qty, stage1[1], delay_ms, hold_end, quotes, ledger,
         )
         if extra is not None or exec_cents is None:
             leg = make_leg("full", qty, stage1, exec_ms, exec_cents, depth_ok, extra or "unresolved",
                            {"feesDollars": 0.0, "source": "unknown_zero"}, enote)
             return finish(base, [leg], qty, extra or "unresolved", sell_q, retain_q,
                           alloc["realizedFraction"], False, None, opened, enote)
-        fees = fee_leg(fees_obs, qty, qty)
+        record_depth(ledger, uts, qty)
+        fees = fee_leg(fees_obs, qty, qty, is_final=True)
         leg = make_leg("full", qty, stage1, exec_ms, exec_cents, True, "stop", fees,
                        "stop_before_partial_full_liquidation")
         return finish(base, [leg], 0, "stop", sell_q, retain_q, alloc["realizedFraction"],
                       False, None, opened, "stop_before_partial_full_liquidation")
 
     if not stage1 or stage1[0] != "target":
-        exec_ms, exec_cents, depth_ok, extra, enote = terminal_liquidate(
-            direction, qty, opened, hold_end, delay_ms, quotes,
+        exec_ms, exec_cents, depth_ok, extra, enote, uts = terminal_liquidate(
+            direction, qty, opened, hold_end, delay_ms, quotes, ledger,
         )
         if exec_cents is None or extra is not None:
             leg = make_leg("full", qty, None, exec_ms, exec_cents, depth_ok, extra or "unresolved",
                            {"feesDollars": 0.0, "source": "unknown_zero"}, enote or "terminal_before_partial")
             return finish(base, [leg], qty, extra or "unresolved", sell_q, retain_q,
                           alloc["realizedFraction"], False, None, opened, enote)
-        fees = fee_leg(fees_obs, qty, qty)
+        record_depth(ledger, uts, qty)
+        fees = fee_leg(fees_obs, qty, qty, is_final=True)
         leg = make_leg("full", qty, None, exec_ms, exec_cents, True, "terminal_liq", fees, "terminal_before_partial")
         return finish(base, [leg], 0, "terminal_liq", sell_q, retain_q, alloc["realizedFraction"],
                       False, None, opened, "terminal_before_partial")
 
     # First partial
-    exec_ms, exec_cents, depth_ok, extra, enote = execute_after_delay(
-        direction, sell_q, stage1[1], delay_ms, hold_end, quotes,
+    exec_ms, exec_cents, depth_ok, extra, enote, uts = execute_after_delay(
+        direction, sell_q, stage1[1], delay_ms, hold_end, quotes, ledger,
     )
     if extra is not None or exec_cents is None:
         leg = make_leg("first_partial", sell_q, stage1, exec_ms, exec_cents, depth_ok,
@@ -680,6 +740,7 @@ def simulate_partial(ep, quotes, policy, delay_ms, qty_override=None):
         return finish(base, [leg], qty, extra or "unresolved", sell_q, retain_q,
                       alloc["realizedFraction"], False, None, opened, enote)
 
+    record_depth(ledger, uts, sell_q)
     fees1 = fee_leg(fees_obs, sell_q, qty)
     leg1 = make_leg(
         "first_partial", sell_q, stage1, exec_ms, exec_cents, True, "partial_target", fees1,
@@ -692,14 +753,14 @@ def simulate_partial(ep, quotes, policy, delay_ms, qty_override=None):
 
     hit2, amb2, struct2, note2 = scan_target_stop(
         direction, entry, remaining, rem_start, hold_end,
-        policy["remainder_target"], stop_after, quotes,
+        policy["remainder_target"], stop_after, quotes, ledger,
     )
     if amb2:
         return finish(base, [leg1], remaining, "ambiguous_equal_ts", sell_q, retain_q,
                       alloc["realizedFraction"], False, stop_after, opened, f"partial_ok;{note2}")
     if struct2 and not hit2:
         hit2, amb2, _, note2 = scan_target_stop(
-            direction, entry, remaining, rem_start, hold_end, None, stop_after, quotes,
+            direction, entry, remaining, rem_start, hold_end, None, stop_after, quotes, ledger,
         )
         if amb2:
             return finish(base, [leg1], remaining, "ambiguous_equal_ts", sell_q, retain_q,
@@ -707,15 +768,16 @@ def simulate_partial(ep, quotes, policy, delay_ms, qty_override=None):
 
     if hit2:
         kind, at_ms, mark = hit2
-        e2, c2, d2, extra2, en2 = execute_after_delay(
-            direction, remaining, at_ms, delay_ms, hold_end, quotes,
+        e2, c2, d2, extra2, en2, uts2 = execute_after_delay(
+            direction, remaining, at_ms, delay_ms, hold_end, quotes, ledger,
         )
         if extra2 is not None or c2 is None:
             leg2 = make_leg("remainder", remaining, hit2, e2, c2, d2, extra2 or "unresolved",
                             {"feesDollars": 0.0, "source": "unknown_zero"}, en2)
             return finish(base, [leg1, leg2], remaining, extra2 or "unresolved", sell_q, retain_q,
                           alloc["realizedFraction"], False, stop_after, opened, f"partial_ok;remainder_{en2}")
-        fees2 = fee_leg(fees_obs, remaining, qty)
+        record_depth(ledger, uts2, remaining)
+        fees2 = fee_leg(fees_obs, remaining, qty, prior_allocated=fees1["feesDollars"], is_final=True)
         rem_out = "remainder_target" if kind == "target" else "remainder_stop"
         sn = None
         if rem_out == "remainder_stop" and stop_after == 0:
@@ -726,15 +788,16 @@ def simulate_partial(ep, quotes, policy, delay_ms, qty_override=None):
         return finish(base, [leg1, leg2], 0, rem_out, sell_q, retain_q, alloc["realizedFraction"],
                       False, stop_after, opened, None)
 
-    e2, c2, d2, extra2, en2 = terminal_liquidate(
-        direction, remaining, rem_start, hold_end, delay_ms, quotes,
+    e2, c2, d2, extra2, en2, uts2 = terminal_liquidate(
+        direction, remaining, rem_start, hold_end, delay_ms, quotes, ledger,
     )
     if c2 is None or extra2 is not None:
         leg2 = make_leg("remainder", remaining, None, e2, c2, d2, extra2 or "unresolved",
                         {"feesDollars": 0.0, "source": "unknown_zero"}, en2 or "remainder_terminal_unresolved")
         return finish(base, [leg1, leg2], remaining, extra2 or "unresolved", sell_q, retain_q,
                       alloc["realizedFraction"], False, stop_after, opened, en2)
-    fees2 = fee_leg(fees_obs, remaining, qty)
+    record_depth(ledger, uts2, remaining)
+    fees2 = fee_leg(fees_obs, remaining, qty, prior_allocated=fees1["feesDollars"], is_final=True)
     leg2 = make_leg("remainder", remaining, None, e2, c2, True, "terminal_liq", fees2,
                     "remainder_terminal_executable_liquidation")
     return finish(base, [leg1, leg2], 0, "terminal_liq", sell_q, retain_q, alloc["realizedFraction"],
@@ -902,21 +965,55 @@ def manual_practicality() -> dict:
 def interpret(summary, by_date, top_deltas) -> dict:
     b0 = summary["byPolicyDelay"].get("B0:0", {})
     b1 = summary["byPolicyDelay"].get("B1:0", {})
-    pp2 = summary["byPolicyDelay"].get("PP2:0", {})
     delay_sens = {d: summary["byPolicyDelay"].get(f"PP2:{d}") for d in DELAYS}
+    b1_exit_note = (
+        f"B1 meanExitActions={b1.get('meanExitActions')} because "
+        f"{b1.get('nInsufficientDepth')} / {b1.get('nEligible')} episodes are "
+        "insufficient_depth (exitActionCount=0; no invented fill). "
+        f"Resolved mean net={b1.get('meanNetResolved')}; "
+        f"ITT bound using actual for unresolved={b1.get('meanNetBoundUsingActualForUnresolved')}."
+    )
     return {
         "cohort": summary.get("cohort"),
         "headline_paired_vs_actual_delay0": {
             pid: (summary["byPolicyDelay"].get(f"{pid}:0") or {}).get("pairedMeanDeltaVsActual")
             for pid in ("B1", "B2", "PP1", "PP2", "PP3", "PP4")
         },
-        "pp2_delay_sensitivity": {
+        "headline_paired_vs_b1_all_delays": {
+            pid: {
+                str(d): (summary["byPolicyDelay"].get(f"{pid}:{d}") or {}).get("pairedMeanDeltaVsB1")
+                for d in DELAYS
+            }
+            for pid in ("PP1", "PP2", "PP3", "PP4", "B2")
+        },
+        "pp2_delay_sensitivity_vs_actual": {
             str(d): (delay_sens[d] or {}).get("pairedMeanDeltaVsActual") for d in DELAYS
         },
+        "pp2_delay_sensitivity_vs_b1": {
+            str(d): (delay_sens[d] or {}).get("pairedMeanDeltaVsB1") for d in DELAYS
+        },
+        "b1_exit_action_lt_one": b1_exit_note,
         "b0_vs_b1_maxLoss": {"b0": b0.get("maxLoss"), "b1": b1.get("maxLoss")},
-        "date_strata_pp2": (by_date.get("PP2:0") or {}),
+        "date_strata_pp2": {
+            dt: {
+                "pairedMeanDeltaVsActual": agg.get("pairedMeanDeltaVsActual"),
+                "pairedMeanDeltaVsB1": agg.get("pairedMeanDeltaVsB1"),
+                "nResolved": agg.get("nResolved"),
+            }
+            for dt, agg in (by_date.get("PP2:0") or {}).items()
+        },
+        "normalized_pp2_vs_b1": {
+            str(nq): (summary.get("normalizedQtyDiagnostics") or {}).get(f"PP2:norm{nq}", {}).get(
+                "pairedMeanDeltaVsB1"
+            )
+            for nq in NORMALIZED_QTY
+        },
         "largest_abs_paired_deltas_vs_actual": top_deltas[:10],
         "qty_insufficient_itt": summary["cohort"].get("nQtyInsufficient"),
+        "disposition": (
+            "Partial profit-taking does not demonstrate sufficient incremental benefit over "
+            "simpler full-liquidation policies on this exploratory cohort. Do not promote."
+        ),
         "limitations": [
             "Displayed BBO ≠ guaranteed fill; depth filter necessary but not sufficient.",
             "Zero delay is optimistic reference only.",
@@ -925,14 +1022,15 @@ def interpret(summary, by_date, top_deltas) -> dict:
             "Repeated trades in one market are not independent evidence.",
             "Do not optimize thresholds or promote a policy from these results.",
             "One-contract positions cannot partial; counted in ITT via full fallback.",
+            "B1/B2 meanExitActions < 1 solely from unresolved insufficient-depth episodes.",
         ],
         "practicality": (
             "PP2–PP4 require two exit actions plus a manual stop move after the first fill. "
-            "If paired gains vs B1 are small or delay-fragile, prefer simpler full-liquidation rules."
+            "Paired deltas versus B1 are non-positive across delays on this cohort."
         ),
         "recommendation": (
-            "Treat as hypothesis generation only. Any candidate for follow-up needs a "
-            "preregistered held-out period — not production promotion."
+            "Close as exploratory / do-not-promote. Prefer simpler full-liquidation rules "
+            "if any exit-policy follow-up continues; no partial-profit threshold search."
         ),
     }
 
@@ -988,7 +1086,9 @@ def main():
     n_tick = len(by_ticker)
     for i, (ticker, eps) in enumerate(sorted(by_ticker.items()), 1):
         print(f"Loading BBO {i}/{n_tick} {ticker} ({len(eps)} eps)…", flush=True)
+        clear_quote_ts_cache()
         quotes = load_bbo(ticker)
+        _quote_timestamps(quotes)  # warm bisect index once
         print(f"  rows={len(quotes)}", flush=True)
         for ep in eps:
             if not ep.get("closeMs"):
@@ -1005,32 +1105,37 @@ def main():
                         continue  # actual sized only
                     norm_results.append(simulate(ep, quotes, pol, 0, qty_override=nq))
 
-    baselines = {
-        "actual": {
-            r["episodeId"]: r["netDollars"]
-            for r in results
-            if r["policyId"] == "B0" and r["delayMs"] == 0 and r["netDollars"] is not None
-        },
-        "b1": {
-            r["episodeId"]: r["netDollars"]
-            for r in results
-            if r["policyId"] == "B1" and r["delayMs"] == 0 and r["netDollars"] is not None
-        },
-        "b2": {
-            r["episodeId"]: r["netDollars"]
-            for r in results
-            if r["policyId"] == "B2" and r["delayMs"] == 0 and r["netDollars"] is not None
-        },
+    # Actual exits are delay-invariant; B1/B2 baselines are delay-matched.
+    actual_baseline = {
+        r["episodeId"]: r["netDollars"]
+        for r in results
+        if r["policyId"] == "B0" and r["delayMs"] == 0 and r["netDollars"] is not None
     }
+
+    def baselines_for_delay(delay_ms: int) -> dict:
+        return {
+            "actual": actual_baseline,
+            "b1": {
+                r["episodeId"]: r["netDollars"]
+                for r in results
+                if r["policyId"] == "B1" and r["delayMs"] == delay_ms and r["netDollars"] is not None
+            },
+            "b2": {
+                r["episodeId"]: r["netDollars"]
+                for r in results
+                if r["policyId"] == "B2" and r["delayMs"] == delay_ms and r["netDollars"] is not None
+            },
+        }
 
     by_policy_delay = {}
     for pol in POLICIES:
         for d in DELAYS:
             key = f"{pol['id']}:{d}"
             subset = [r for r in results if r["policyId"] == pol["id"] and r["delayMs"] == d]
-            by_policy_delay[key] = aggregate(subset, key, baselines)
+            by_policy_delay[key] = aggregate(subset, key, baselines_for_delay(d))
 
     # Qty-sufficient subset (still report full ITT above)
+    baselines0 = baselines_for_delay(0)
     by_policy_delay_qty_ok = {}
     ok_ids = {e["episodeId"] for e in qty_ok}
     for pol in POLICIES:
@@ -1039,7 +1144,7 @@ def main():
             r for r in results
             if r["policyId"] == pol["id"] and r["delayMs"] == 0 and r["episodeId"] in ok_ids
         ]
-        by_policy_delay_qty_ok[key] = aggregate(subset, f"{key}:qty_ok", baselines)
+        by_policy_delay_qty_ok[key] = aggregate(subset, f"{key}:qty_ok", baselines0)
 
     by_date = {}
     for pol_id in ("B0", "B1", "PP1", "PP2", "PP4"):
@@ -1047,22 +1152,23 @@ def main():
         subset = [r for r in results if r["policyId"] == pol_id and r["delayMs"] == 0]
         dates = sorted({r["tradingDateEt"] for r in subset if r.get("tradingDateEt")})
         by_date[key] = {
-            dt: aggregate([r for r in subset if r["tradingDateEt"] == dt], f"{key}:{dt}", baselines)
+            dt: aggregate([r for r in subset if r["tradingDateEt"] == dt], f"{key}:{dt}", baselines0)
             for dt in dates
         }
 
     by_size = {}
     by_entry = {}
     by_remain = {}
+    by_market = {}
     for pol_id in ("B0", "B1", "PP2"):
         key = f"{pol_id}:0"
         subset = [r for r in results if r["policyId"] == pol_id and r["delayMs"] == 0]
         by_size[key] = {
-            rg: aggregate([r for r in subset if r.get("sizeRegime") == rg], f"{key}:{rg}", baselines)
+            rg: aggregate([r for r in subset if r.get("sizeRegime") == rg], f"{key}:{rg}", baselines0)
             for rg in sorted({r.get("sizeRegime") for r in subset if r.get("sizeRegime")})
         }
         by_entry[key] = {
-            rg: aggregate([r for r in subset if r.get("entryPriceRegime") == rg], f"{key}:{rg}", baselines)
+            rg: aggregate([r for r in subset if r.get("entryPriceRegime") == rg], f"{key}:{rg}", baselines0)
             for rg in sorted({r.get("entryPriceRegime") for r in subset if r.get("entryPriceRegime")})
         }
 
@@ -1079,24 +1185,46 @@ def main():
         for r in subset:
             buckets[remain_bucket(r.get("remainingMsAtEntry"))].append(r)
         by_remain[key] = {
-            bk: aggregate(rows, f"{key}:{bk}", baselines) for bk, rows in sorted(buckets.items())
+            bk: aggregate(rows, f"{key}:{bk}", baselines0) for bk, rows in sorted(buckets.items())
+        }
+        # Market-cluster: ticker prefix day bucket (not independent within ticker).
+        mkt_buckets = defaultdict(list)
+        for r in subset:
+            ticker = r.get("marketTicker") or "unknown"
+            mkt_buckets[ticker].append(r)
+        # Keep only clusters with ≥2 episodes for sensitivity; always store counts.
+        by_market[key] = {
+            tk: aggregate(rows, f"{key}:{tk}", baselines0)
+            for tk, rows in sorted(mkt_buckets.items())
+            if len(rows) >= 2
         }
 
     by_norm = {}
     for nq in NORMALIZED_QTY:
+        # Pair PP2 vs B1 at the same normalized qty (diagnostic, not observed trades).
+        b1_norm = {
+            r["episodeId"]: r["netDollars"]
+            for r in norm_results
+            if r["policyId"] == "B1" and r.get("normalizedQty") == nq and r["netDollars"] is not None
+        }
         for pol_id in ("B1", "PP2"):
             key = f"{pol_id}:norm{nq}"
             subset = [r for r in norm_results if r["policyId"] == pol_id and r.get("normalizedQty") == nq]
-            by_norm[key] = aggregate(subset, key, None)
+            by_norm[key] = aggregate(
+                subset,
+                key,
+                {"actual": actual_baseline, "b1": b1_norm, "b2": {}},
+            )
 
-    # Dominance: largest abs paired deltas for PP2:0
+    # Dominance: largest abs paired deltas for PP2:0 vs actual and vs B1
     top_deltas = []
     for r in results:
         if r["policyId"] != "PP2" or r["delayMs"] != 0:
             continue
         if r["netDollars"] is None:
             continue
-        a = baselines["actual"].get(r["episodeId"])
+        a = actual_baseline.get(r["episodeId"])
+        b1 = baselines0["b1"].get(r["episodeId"])
         if a is None:
             continue
         top_deltas.append({
@@ -1104,12 +1232,14 @@ def main():
             "marketTicker": r["marketTicker"],
             "tradingDateEt": r["tradingDateEt"],
             "entryQty": r["entryQty"],
-            "pairedDelta": r["netDollars"] - a,
+            "pairedDeltaVsActual": r["netDollars"] - a,
+            "pairedDeltaVsB1": (r["netDollars"] - b1) if b1 is not None else None,
             "policyNet": r["netDollars"],
             "actualNet": a,
+            "b1Net": b1,
             "outcome": r["outcome"],
         })
-    top_deltas.sort(key=lambda x: abs(x["pairedDelta"]), reverse=True)
+    top_deltas.sort(key=lambda x: abs(x["pairedDeltaVsActual"]), reverse=True)
 
     try:
         commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
@@ -1135,6 +1265,7 @@ def main():
         "bySizeRegime": by_size,
         "byEntryPriceRegime": by_entry,
         "byRemainingTime": by_remain,
+        "byMarketCluster": by_market,
         "normalizedQtyDiagnostics": by_norm,
         "manualPracticality": manual_practicality(),
         "inputManifest": {

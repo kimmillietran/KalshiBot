@@ -76,9 +76,27 @@ describe("fee allocation", () => {
       observedFeesDollars: 1.0,
       legQty: 3,
       entryQty: 5,
+      priorAllocatedFeesDollars: a.feesDollars,
+      isFinalLiquidation: true,
     });
-    expect(a.feesDollars + b.feesDollars).toBeCloseTo(1.0);
+    expect(a.feesDollars + b.feesDollars).toBe(1.0);
     expect(a.source).toBe("modeled_split_roundtrip");
+  });
+
+  it("final residual absorbs float rounding", () => {
+    const a = feeForCounterfactualLeg({
+      observedFeesDollars: 0.1,
+      legQty: 2,
+      entryQty: 5,
+    });
+    const b = feeForCounterfactualLeg({
+      observedFeesDollars: 0.1,
+      legQty: 3,
+      entryQty: 5,
+      priorAllocatedFeesDollars: a.feesDollars,
+      isFinalLiquidation: true,
+    });
+    expect(a.feesDollars + b.feesDollars).toBe(0.1);
   });
 });
 
@@ -295,5 +313,82 @@ describe("simulatePartialPolicyEpisode inventory", () => {
     expect(r.outcome).toBe("stop");
     expect(r.legs[0]!.executionCents).toBe(38);
     expect(r.legs[0]!.triggerMarkCents).toBe(-10);
+  });
+
+  it("does not reuse same displayed liquidity for two legs", () => {
+    // Mark already past +5 and +10; depth 40 < 25+25.
+    const quotes = [
+      q(t0 - 1000, 50, 51, 40, 40),
+      q(t0 + 1000, 62, 63, 40, 40),
+      q(t0 + 2000, 62, 63, 30, 30), // fresh book for remainder
+      q(t0 + 60_000, 62, 63, 30, 30),
+    ];
+    const r = simulatePartialPolicyEpisode({
+      episodeId: "e8",
+      direction: "long",
+      entryCents: 50,
+      quantity: 50,
+      openedAtMs: t0,
+      closedAtMs: t0 + 10_000,
+      closeMs: t0 + 60_000,
+      actualExitCents: 55,
+      observedFeesDollars: 0.5,
+      quotes,
+      policy: policy("PP1"),
+      delayMs: 0,
+    });
+    expect(r.firstPartialExecuted).toBe(true);
+    expect(r.sellQtyFirst).toBe(25);
+    expect(r.retainQty).toBe(25);
+    expect(r.legs).toHaveLength(2);
+    expect(r.legs[0]!.executionMs).toBe(t0 + 1000);
+    // Remainder cannot fill on the same 40-lot book after 25 consumed.
+    expect(r.legs[1]!.executionMs).toBe(t0 + 2000);
+    expect(r.remainingQtyEnd).toBe(0);
+    expect(r.feesTotal.feesDollars).toBe(0.5);
+  });
+
+  it("allows same-quote dual fill only when residual depth covers remainder", () => {
+    const quotes = [
+      q(t0 - 1000, 50, 51, 100, 100),
+      q(t0 + 1000, 62, 63, 100, 100),
+      q(t0 + 60_000, 62, 63, 100, 100),
+    ];
+    const r = simulatePartialPolicyEpisode({
+      episodeId: "e9",
+      direction: "long",
+      entryCents: 50,
+      quantity: 50,
+      openedAtMs: t0,
+      closedAtMs: t0 + 10_000,
+      closeMs: t0 + 60_000,
+      actualExitCents: 55,
+      observedFeesDollars: 0.4,
+      quotes,
+      policy: policy("PP1"),
+      delayMs: 0,
+    });
+    expect(r.legs[0]!.executionMs).toBe(t0 + 1000);
+    expect(r.legs[1]!.executionMs).toBe(t0 + 1000);
+    expect(r.feesTotal.feesDollars).toBe(0.4);
+    expect(r.remainingQtyEnd).toBe(0);
+  });
+
+  it("B0 short trigger mark is direction-aligned", () => {
+    const r = simulatePartialPolicyEpisode({
+      episodeId: "e10",
+      direction: "short",
+      entryCents: 40,
+      quantity: 2,
+      openedAtMs: t0,
+      closedAtMs: t0 + 1000,
+      closeMs: t0 + 60_000,
+      actualExitCents: 30,
+      observedFeesDollars: 0.1,
+      quotes: [q(t0, 29, 30)],
+      policy: policy("B0"),
+      delayMs: 0,
+    });
+    expect(r.legs[0]!.triggerMarkCents).toBe(10);
   });
 });

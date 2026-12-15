@@ -52,6 +52,10 @@ Do not imply profitability.
   `npm run research:actual-manual-trade-partial-profit-compare`
 - **Cohort:** path-char-v0 single_entry ∩ joined (n≈93); ITT includes qty&lt;2 full fallback
 - **Outs:** private `data/local-private-out/partial-profit-compare-v0/` only
+- **Disposition:** Partial profit-taking does **not** demonstrate sufficient incremental
+  benefit over simpler full-liquidation policies on this exploratory cohort. **Do not promote.**
+  Paired Δ vs B1 is non-positive across delays 0/250/1000/3000 ms; size-normalized diagnostics
+  agree. B1/B2 meanExitActions &lt; 1 solely from unresolved insufficient-depth episodes.
 - **Limits:** Exploratory Dec cohort; entry-price stop ≠ net breakeven; no threshold search;
   parallel to exit-policy-v0 (mirrors semantics; does not depend on that branch)
 

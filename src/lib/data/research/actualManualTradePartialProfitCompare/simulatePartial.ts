@@ -51,6 +51,37 @@ function grossLeg(
   return (signed / 100) * qty;
 }
 
+/** Consumed displayed size by underlying quote timestamp (no multi-leg reuse). */
+type DepthLedger = Map<number, number>;
+
+function availableDisplayedSize(
+  direction: Direction,
+  quotes: readonly PathQuote[],
+  asOfMs: number,
+  ledger: DepthLedger | undefined,
+): { quote: PathQuote | null; available: number; underlyingTs: number | null } {
+  const q = asOfQuote(quotes, asOfMs);
+  if (!q || q.failClosed) {
+    return { quote: q, available: 0, underlyingTs: q?.timestampMs ?? null };
+  }
+  const displayed = displayedExitSize(direction, q);
+  const consumed = ledger?.get(q.timestampMs) ?? 0;
+  return {
+    quote: q,
+    available: Math.max(0, displayed - consumed),
+    underlyingTs: q.timestampMs,
+  };
+}
+
+function recordDepthConsumption(
+  ledger: DepthLedger | undefined,
+  underlyingTs: number | null,
+  qty: number,
+): void {
+  if (!ledger || underlyingTs == null || !(qty > 0)) return;
+  ledger.set(underlyingTs, (ledger.get(underlyingTs) ?? 0) + qty);
+}
+
 function executeAfterDelay(input: {
   direction: Direction;
   quantity: number;
@@ -58,12 +89,14 @@ function executeAfterDelay(input: {
   delayMs: number;
   terminalMs: number;
   quotes: readonly PathQuote[];
+  depthLedger?: DepthLedger;
 }): {
   executionMs: number | null;
   executionCents: number | null;
   depthFeasible: boolean | null;
   outcomeExtra: OutcomeKind | null;
   note: string | null;
+  underlyingQuoteTs: number | null;
 } {
   const execMs = input.decisionMs + input.delayMs;
   if (execMs > input.terminalMs) {
@@ -73,9 +106,15 @@ function executeAfterDelay(input: {
       depthFeasible: null,
       outcomeExtra: "unresolved",
       note: "execution_after_terminal",
+      underlyingQuoteTs: null,
     };
   }
-  const q = asOfQuote(input.quotes, execMs);
+  const { quote: q, available, underlyingTs } = availableDisplayedSize(
+    input.direction,
+    input.quotes,
+    execMs,
+    input.depthLedger,
+  );
   if (!q || q.failClosed) {
     return {
       executionMs: execMs,
@@ -83,10 +122,10 @@ function executeAfterDelay(input: {
       depthFeasible: false,
       outcomeExtra: "insufficient_depth",
       note: "fail_closed_or_missing_book_at_execution",
+      underlyingQuoteTs: underlyingTs,
     };
   }
   const px = executableExitCents(input.direction, q);
-  const depth = displayedExitSize(input.direction, q);
   if (px === null) {
     return {
       executionMs: execMs,
@@ -94,15 +133,17 @@ function executeAfterDelay(input: {
       depthFeasible: false,
       outcomeExtra: "insufficient_depth",
       note: "no_executable_exit",
+      underlyingQuoteTs: underlyingTs,
     };
   }
-  if (depth + 1e-9 < input.quantity) {
+  if (available + 1e-9 < input.quantity) {
     return {
       executionMs: execMs,
       executionCents: px,
       depthFeasible: false,
       outcomeExtra: "insufficient_depth",
       note: "displayed_size_lt_qty_no_invented_fill",
+      underlyingQuoteTs: underlyingTs,
     };
   }
   return {
@@ -111,6 +152,7 @@ function executeAfterDelay(input: {
     depthFeasible: true,
     outcomeExtra: null,
     note: null,
+    underlyingQuoteTs: underlyingTs,
   };
 }
 
@@ -129,6 +171,7 @@ function scanTargetStop(input: {
   targetCents: number | null;
   stopCents: number | null;
   quotes: readonly PathQuote[];
+  depthLedger?: DepthLedger;
 }): { hit: Hit | null; ambiguous: boolean; structural: boolean; note: string | null } {
   const cap = contractFavorableCapCents(input.direction, input.entryCents);
   if (
@@ -156,7 +199,14 @@ function scanTargetStop(input: {
   for (const q of window) {
     const mark = signedMarkCents(input.direction, input.entryCents, q);
     if (mark === null) continue;
-    const depthOk = displayedExitSize(input.direction, q) + 1e-9 >= input.quantity;
+    // Use this window row's own size (equal-ts order). Seed rows share ledger
+    // with the underlying as-of quote used at execution.
+    const underlying = asOfQuote(input.quotes, q.timestampMs);
+    const ledgerKey = underlying?.timestampMs ?? q.timestampMs;
+    const available =
+      displayedExitSize(input.direction, q)
+      - (input.depthLedger?.get(ledgerKey) ?? 0);
+    const depthOk = available + 1e-9 >= input.quantity;
 
     if (input.targetCents !== null && targetHit === null) {
       if (mark >= input.targetCents && depthOk) {
@@ -197,6 +247,7 @@ function terminalLiquidate(input: {
   holdEndMs: number;
   delayMs: number;
   quotes: readonly PathQuote[];
+  depthLedger?: DepthLedger;
 }) {
   const exec = executeAfterDelay({
     direction: input.direction,
@@ -205,6 +256,7 @@ function terminalLiquidate(input: {
     delayMs: 0,
     terminalMs: input.holdEndMs,
     quotes: input.quotes,
+    depthLedger: input.depthLedger,
   });
   const termDecision = Math.max(input.openedAtMs, input.holdEndMs - input.delayMs);
   const termExec = executeAfterDelay({
@@ -214,6 +266,7 @@ function terminalLiquidate(input: {
     delayMs: input.delayMs,
     terminalMs: input.holdEndMs,
     quotes: input.quotes,
+    depthLedger: input.depthLedger,
   });
   return input.delayMs > 0 ? termExec : exec;
 }
@@ -427,6 +480,7 @@ function simulateFullTargetStop(input: SimulatePartialInput): PolicyEpisodeResul
       observedFeesDollars: input.observedFeesDollars,
       legQty: qty,
       entryQty: qty,
+      isFinalLiquidation: true,
     });
     if (exec.outcomeExtra != null || exec.executionCents === null) {
       const leg = makeLeg({
@@ -481,6 +535,7 @@ function simulateFullTargetStop(input: SimulatePartialInput): PolicyEpisodeResul
     observedFeesDollars: input.observedFeesDollars,
     legQty: qty,
     entryQty: qty,
+    isFinalLiquidation: true,
   });
   if (use.executionCents === null || use.outcomeExtra != null) {
     const leg = makeLeg({
@@ -535,7 +590,10 @@ export function simulatePartialPolicyEpisode(
       leg: "actual",
       triggerMs: input.closedAtMs,
       triggerKind: "actual",
-      triggerMarkCents: input.actualExitCents - input.entryCents,
+      triggerMarkCents:
+        input.direction === "long"
+          ? input.actualExitCents - input.entryCents
+          : input.entryCents - input.actualExitCents,
       executionMs: input.closedAtMs,
       executionCents: input.actualExitCents,
       qty,
@@ -620,6 +678,9 @@ export function simulatePartialPolicyEpisode(
     openedAtMs: input.openedAtMs,
   };
 
+  // Shared depth ledger so multi-leg fills cannot reuse the same displayed size.
+  const depthLedger: DepthLedger = new Map();
+
   // Stage 1: first partial target OR initial stop (stop uses FULL remaining = entry qty).
   const scan1 = scanTargetStop({
     direction: input.direction,
@@ -630,6 +691,7 @@ export function simulatePartialPolicyEpisode(
     targetCents: input.policy.firstTargetCents,
     stopCents: null, // stop scanned separately at full qty
     quotes: input.quotes,
+    depthLedger,
   });
   const scanStopFull = scanTargetStop({
     direction: input.direction,
@@ -640,6 +702,7 @@ export function simulatePartialPolicyEpisode(
     targetCents: null,
     stopCents: input.policy.initialStopCents,
     quotes: input.quotes,
+    depthLedger,
   });
 
   // Merge first-stage hits with correct qty semantics.
@@ -701,11 +764,13 @@ export function simulatePartialPolicyEpisode(
       delayMs: input.delayMs,
       terminalMs: holdEndMs,
       quotes: input.quotes,
+      depthLedger,
     });
     const fees = feeForCounterfactualLeg({
       observedFeesDollars: input.observedFeesDollars,
       legQty: qty,
       entryQty: qty,
+      isFinalLiquidation: true,
     });
     if (exec.executionCents === null || exec.outcomeExtra != null) {
       const leg = makeLeg({
@@ -728,6 +793,7 @@ export function simulatePartialPolicyEpisode(
         note: exec.note,
       });
     }
+    recordDepthConsumption(depthLedger, exec.underlyingQuoteTs, qty);
     const leg = makeLeg({
       leg: "full",
       qty,
@@ -758,11 +824,13 @@ export function simulatePartialPolicyEpisode(
       holdEndMs,
       delayMs: input.delayMs,
       quotes: input.quotes,
+      depthLedger,
     });
     const fees = feeForCounterfactualLeg({
       observedFeesDollars: input.observedFeesDollars,
       legQty: qty,
       entryQty: qty,
+      isFinalLiquidation: true,
     });
     if (use.executionCents === null || use.outcomeExtra != null) {
       const leg = makeLeg({
@@ -785,6 +853,7 @@ export function simulatePartialPolicyEpisode(
         note: use.note ?? "terminal_before_partial",
       });
     }
+    recordDepthConsumption(depthLedger, use.underlyingQuoteTs, qty);
     const leg = makeLeg({
       leg: "full",
       qty,
@@ -814,6 +883,7 @@ export function simulatePartialPolicyEpisode(
     delayMs: input.delayMs,
     terminalMs: holdEndMs,
     quotes: input.quotes,
+    depthLedger,
   });
   if (exec1.executionCents === null || exec1.outcomeExtra != null) {
     const leg = makeLeg({
@@ -837,6 +907,7 @@ export function simulatePartialPolicyEpisode(
     });
   }
 
+  recordDepthConsumption(depthLedger, exec1.underlyingQuoteTs, alloc.sellQty);
   const fees1 = feeForCounterfactualLeg({
     observedFeesDollars: input.observedFeesDollars,
     legQty: alloc.sellQty,
@@ -871,6 +942,7 @@ export function simulatePartialPolicyEpisode(
     targetCents: input.policy.remainderTargetCents,
     stopCents: stopAfter,
     quotes: input.quotes,
+    depthLedger,
   });
 
   if (scan2.ambiguous) {
@@ -894,6 +966,7 @@ export function simulatePartialPolicyEpisode(
       targetCents: null,
       stopCents: stopAfter,
       quotes: input.quotes,
+      depthLedger,
     });
     if (stopOnly.hit) {
       Object.assign(scan2, stopOnly);
@@ -908,11 +981,14 @@ export function simulatePartialPolicyEpisode(
       delayMs: input.delayMs,
       terminalMs: holdEndMs,
       quotes: input.quotes,
+      depthLedger,
     });
     const fees2 = feeForCounterfactualLeg({
       observedFeesDollars: input.observedFeesDollars,
       legQty: remaining,
       entryQty: qty,
+      priorAllocatedFeesDollars: fees1.feesDollars,
+      isFinalLiquidation: true,
     });
     if (exec2.executionCents === null || exec2.outcomeExtra != null) {
       const leg2 = makeLeg({
@@ -935,6 +1011,7 @@ export function simulatePartialPolicyEpisode(
         note: `partial_ok;remainder_${exec2.note ?? "unresolved"}`,
       });
     }
+    recordDepthConsumption(depthLedger, exec2.underlyingQuoteTs, remaining);
     const remOutcome: OutcomeKind =
       scan2.hit.kind === "target" ? "remainder_target" : "remainder_stop";
     const leg2 = makeLeg({
@@ -971,11 +1048,14 @@ export function simulatePartialPolicyEpisode(
     holdEndMs,
     delayMs: input.delayMs,
     quotes: input.quotes,
+    depthLedger,
   });
   const fees2 = feeForCounterfactualLeg({
     observedFeesDollars: input.observedFeesDollars,
     legQty: remaining,
     entryQty: qty,
+    priorAllocatedFeesDollars: fees1.feesDollars,
+    isFinalLiquidation: true,
   });
   if (use.executionCents === null || use.outcomeExtra != null) {
     const leg2 = makeLeg({
@@ -998,6 +1078,7 @@ export function simulatePartialPolicyEpisode(
       note: use.note ?? "remainder_terminal_unresolved",
     });
   }
+  recordDepthConsumption(depthLedger, use.underlyingQuoteTs, remaining);
   const leg2 = makeLeg({
     leg: "remainder",
     qty: remaining,
