@@ -170,7 +170,7 @@ indicators/exits on the Dec cohort. Do not imply profitability.
 
 | PR | Topic | Doc rule |
 | --- | --- | --- |
-| Distressed recovery v0 | Distressed contract recovery & bounded averaging-down | Pending — do not document as shipped until merged |
+| **#154** | Distressed contract recovery & bounded averaging-down v0 | Do not document as shipped until merged; Cloud verdict = insufficient data |
 
 Re-check with `gh pr view` / forge tools before asserting availability.
 
