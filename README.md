@@ -103,6 +103,7 @@ Parallel milestones must not share one absolute checkout. See **[docs/developmen
 | [docs/DOCUMENTATION_INVENTORY.md](docs/DOCUMENTATION_INVENTORY.md) | Doc dispositions (updated / archived / …) |
 | [docs/research/](docs/research/) | Specs, memos, frozen study notes (historical evidence) |
 | [docs/prs/](docs/prs/) | Per-PR historical writeups (archival) |
+| [scripts/README.md](scripts/README.md) | Offline script areas → `package.json` |
 
 ## Quality gates
 

@@ -98,6 +98,15 @@ Stale README commands removed: early “milestone-x only”, Binance-as-current-
 | Exploratory studies ⇒ promote/trade | Explicit do-not-promote / stopped lineages in STATUS |
 | Docs assume Cursor Cloud only | AGENTS.md / README agent-agnostic |
 
+## Follow-ups applied after inventory pass
+
+Inventory subagent findings (pre-rewrite tip) that were still open after the first
+docs commit:
+
+- `src/features/btc-feed/README.md` — clarified Coinbase default; Binance historical only
+- `docs/technical-debt.md` — outstanding “replay engine” reframed vs shipped research CLIs
+- `scripts/README.md` — thin index of script areas → `package.json`
+
 ## Remaining gaps (depend on pending work)
 
 1. Fold PR #148 isolation doc into `docs/development.md` after merge (replace “may land” language).
