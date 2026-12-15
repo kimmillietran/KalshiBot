@@ -80,6 +80,49 @@ export function displayedExitSize(
   return direction === "long" ? quote.yesBidSize : quote.yesAskSize;
 }
 
+
+/** Last quote at or before tMs (array must be time-sorted). */
+export function asOfQuote(
+  quotes: readonly PathQuote[],
+  tMs: number,
+): PathQuote | null {
+  let best: PathQuote | null = null;
+  for (const q of quotes) {
+    if (q.timestampMs <= tMs) best = q;
+    else break;
+  }
+  return best;
+}
+
+/**
+ * Quotes effective on (startMs, endMs], seeded with the prevailing as-of quote
+ * stamped at startMs so change-BBO carry-forward is respected at window open.
+ * When exclusiveStart is true, the seed is stamped at startMs+1 and in-window
+ * quotes must be > startMs (post-exit continuation after liquidation).
+ */
+export function quotesForWindow(input: {
+  quotes: readonly PathQuote[];
+  startMs: number;
+  endMs: number;
+  exclusiveStart?: boolean;
+}): PathQuote[] {
+  const exclusive = input.exclusiveStart === true;
+  const seedAt = exclusive ? input.startMs + 1 : input.startMs;
+  if (seedAt > input.endMs) return [];
+  const seed = asOfQuote(input.quotes, input.startMs);
+  const out: PathQuote[] = [];
+  if (seed) {
+    out.push({ ...seed, timestampMs: seedAt });
+  }
+  for (const q of input.quotes) {
+    if (q.timestampMs <= input.startMs || q.timestampMs > input.endMs) continue;
+    // Skip duplicate stamp if seed already represents this event.
+    if (seed && q.timestampMs === seed.timestampMs && q.timestampMs === seedAt) continue;
+    out.push(q);
+  }
+  return out;
+}
+
 export function contractFavorableCapCents(
   direction: Direction,
   referenceCents: number,
@@ -113,6 +156,8 @@ export function computeExcursions(input: {
   startMs: number;
   endMs: number;
   quotes: readonly PathQuote[];
+  /** When true, window is (startMs, endMs] after liquidation. */
+  exclusiveStart?: boolean;
 }): ExcursionStats {
   let mfeCents: number | null = null;
   let maeCents: number | null = null;
@@ -124,9 +169,14 @@ export function computeExcursions(input: {
   let maeDepthFeasible: boolean | null = null;
   let validQuoteCount = 0;
   let skippedInvalidQuoteCount = 0;
+  const windowQuotes = quotesForWindow({
+    quotes: input.quotes,
+    startMs: input.startMs,
+    endMs: input.endMs,
+    exclusiveStart: input.exclusiveStart,
+  });
 
-  for (const q of input.quotes) {
-    if (q.timestampMs < input.startMs || q.timestampMs > input.endMs) continue;
+  for (const q of windowQuotes) {
     const mark = signedMarkCents(input.direction, input.referenceCents, q);
     if (mark === null) {
       skippedInvalidQuoteCount += 1;
@@ -211,8 +261,12 @@ export function computeHoldExcursionsSegmented(input: {
     if (Math.abs(seg.signedQty) < 1e-12) continue;
     const referenceCents = Math.round(seg.avgCost * 100);
     const qty = Math.abs(seg.signedQty);
-    for (const q of input.quotes) {
-      if (q.timestampMs < seg.fromMs || q.timestampMs > seg.toMs) continue;
+    const segQuotes = quotesForWindow({
+      quotes: input.quotes,
+      startMs: seg.fromMs,
+      endMs: seg.toMs,
+    });
+    for (const q of segQuotes) {
       const mark = signedMarkCents(input.direction, referenceCents, q);
       if (mark === null) {
         skippedInvalidQuoteCount += 1;
@@ -336,9 +390,13 @@ export function firstPassage(input: {
 
   let maxFavorableObservedCents: number | null = null;
   let anyValid = false;
+  const windowQuotes = quotesForWindow({
+    quotes: input.quotes,
+    startMs: input.startMs,
+    endMs: input.endMs,
+  });
 
-  for (const q of input.quotes) {
-    if (q.timestampMs < input.startMs || q.timestampMs > input.endMs) continue;
+  for (const q of windowQuotes) {
     const mark = signedMarkCents(input.direction, input.entryCents, q);
     if (mark === null) continue;
     anyValid = true;
@@ -371,8 +429,7 @@ export function firstPassage(input: {
     };
   }
 
-  for (const q of input.quotes) {
-    if (q.timestampMs < input.startMs || q.timestampMs > input.endMs) continue;
+  for (const q of windowQuotes) {
     const mark = signedMarkCents(input.direction, input.entryCents, q);
     if (mark === null) continue;
     const hit = favorable

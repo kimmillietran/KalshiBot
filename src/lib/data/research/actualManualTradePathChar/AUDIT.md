@@ -14,7 +14,9 @@ Invalid quotes are **skipped** (fail-closed); marks are not interpolated. Depth 
 Structurally unreachable = contract-cap below threshold or no valid book. For +10¢, contract-cap unreachability was **0/93** — the ~9% was **not** inflated by structural +10 unreachability. Aggregators exclude structural cells; equal timestamps → `ambiguous_equal_timestamp`.
 
 ### 4. Post-exit excursion reference
-v0 reported post-exit **vs entry only**. Audit adds **vs liquidation** separately. Settlement / missing-through-close paths are censored in aggregates.
+v0 reported post-exit **vs entry only**. Audit adds **vs liquidation** separately and starts the post-exit window **strictly after** `closed_at_ms` (prevailing as-of book seeded at exit+1ms for change-BBO carry-forward). Settlement / missing-through-close paths are censored in aggregates.
+
+**Q3:** Truncated-upside evidence uses **vs liquidation** after exit. Vs-entry MFE>0 is descriptive only and is **not** evidence that exits truncated further upside.
 
 ### 5. Displayed quantity at excursions
 Depth feasibility attached to MFE and MAE extrema, not only first-passage.
@@ -26,9 +28,11 @@ Documented in regenerated `coverage.json` / `interpretation.json`. Pooled 93 sin
 Do **not** condition prospective exit-policy evaluation on the retrospectively observed subset that eventually reached a favorable threshold.
 
 
-## Audit1 empirical results (local private regen)
+## Audit empirical results (local private regen)
 
-- `medianHoldInvalidMs = 0` / `medianHoldInvalidFraction = 0` — invalid TOB events are almost entirely **outside the hold** (lifecycle open/settlement); median lifecycle-outside-hold invalid ≈ 35s.
-- `+10 before −5` on single-entry remains ≈ **8.6%** with `structuralFav=0` for +10 (contract-cap unreachable does not inflate the rate).
-- Post-exit dual baseline: vs entry ≈99% +MFE / ≈80% −MAE (uncensored); vs liquidation ≈97% +MFE / ≈100% −MAE.
-- Settlement/missing post-exit censored: 32 episodes.
+Numbers below are overwritten by each private regen (`interpretation.json` / `before-after.json`). Do not treat committed prose as the live cohort scorecard.
+
+- Hold invalid duration (not raw event counts) is the coverage diagnostic; lifecycle-outside-hold invalid often dominates.
+- `+10 before −5` uses structural-fav and nEligible denominators separately; contract-cap unreachability must be reported, not silently dropped.
+- Post-exit primary claim is **vs liquidation after exit**; vs-entry continuation shares are secondary and not truncated-upside proof.
+- Hold / first-passage walks seed the prevailing as-of quote at window open so change-BBO carry-forward is respected.

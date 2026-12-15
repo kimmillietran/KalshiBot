@@ -272,15 +272,51 @@ def contract_fav_cap(direction: str, reference_cents: int) -> int:
     return max(0, reference_cents)
 
 
-def walk_excursions(direction, reference_cents, qty, start_ms, end_ms, quotes):
+def asof(quotes, tms):
+    best = None
+    for q in quotes:
+        if q[0] <= tms:
+            best = q
+        else:
+            break
+    return best
+
+
+def quotes_for_window(quotes, start_ms, end_ms, exclusive_start=False):
+    """Quotes effective on (start_ms, end_ms], seeded with prevailing as-of.
+
+    exclusive_start stamps the seed at start_ms+1 and keeps only quotes with
+    timestamp > start_ms (post-exit continuation after liquidation).
+    """
+    seed_at = start_ms + 1 if exclusive_start else start_ms
+    if seed_at > end_ms:
+        return []
+    seed = asof(quotes, start_ms)
+    out = []
+    if seed is not None:
+        out.append((seed_at, seed[1], seed[2], seed[3], seed[4], seed[5]))
+    for q in quotes:
+        tms = q[0]
+        if tms <= start_ms or tms > end_ms:
+            continue
+        if seed is not None and tms == seed[0] and tms == seed_at:
+            continue
+        out.append(q)
+    return out
+
+
+def walk_excursions(
+    direction, reference_cents, qty, start_ms, end_ms, quotes, exclusive_start=False
+):
     mfe = mae = None
     t_mfe = t_mae = None
     mfe_d = mae_d = None
     mfe_depth = mae_depth = None
     valid = skipped = 0
-    for tms, bc, ac, bs, az, fail in quotes:
-        if tms < start_ms or tms > end_ms:
-            continue
+    window = quotes_for_window(
+        quotes, start_ms, end_ms, exclusive_start=exclusive_start
+    )
+    for tms, bc, ac, bs, az, fail in window:
         mark = signed_mark(direction, reference_cents, bc, ac, fail)
         if mark is None:
             skipped += 1
@@ -320,9 +356,10 @@ def walk_excursions_segmented(direction, segments, quotes, t0):
             continue
         entry_cents = int(round(seg["avg_cost"] * 100))
         qty = abs(seg["signed_qty"])
-        for tms, bc, ac, bs, az, fail in quotes:
-            if tms < seg["from_ms"] or tms > seg["to_ms"]:
-                continue
+        window = quotes_for_window(
+            quotes, seg["from_ms"], seg["to_ms"], exclusive_start=False
+        )
+        for tms, bc, ac, bs, az, fail in window:
             mark = signed_mark(direction, entry_cents, bc, ac, fail)
             if mark is None:
                 skipped += 1
@@ -398,9 +435,8 @@ def first_passage(direction, entry_cents, qty, start_ms, end_ms, threshold, quot
     cap = contract_fav_cap(direction, entry_cents)
     max_fav = None
     any_valid = False
-    for tms, bc, ac, bs, az, fail in quotes:
-        if tms < start_ms or tms > end_ms:
-            continue
+    window = quotes_for_window(quotes, start_ms, end_ms, exclusive_start=False)
+    for tms, bc, ac, bs, az, fail in window:
         mark = signed_mark(direction, entry_cents, bc, ac, fail)
         if mark is None:
             continue
@@ -429,9 +465,7 @@ def first_passage(direction, entry_cents, qty, start_ms, end_ms, threshold, quot
             "note": "no_valid_quotes_in_window",
         }
 
-    for tms, bc, ac, bs, az, fail in quotes:
-        if tms < start_ms or tms > end_ms:
-            continue
+    for tms, bc, ac, bs, az, fail in window:
         mark = signed_mark(direction, entry_cents, bc, ac, fail)
         if mark is None:
             continue
@@ -458,16 +492,6 @@ def first_passage(direction, entry_cents, qty, start_ms, end_ms, threshold, quot
         "depthFeasibleAtPassage": None,
         "note": "not_reached",
     }
-
-
-def asof(quotes, tms):
-    best = None
-    for q in quotes:
-        if q[0] <= tms:
-            best = q
-        else:
-            break
-    return best
 
 
 def entry_spread_cents(direction: str, entry_cents: int, quote) -> dict | None:
@@ -598,11 +622,26 @@ def characterize_episode(ep: dict, quotes: list[tuple]) -> dict:
         )
 
     post_vs_entry = walk_excursions(
-        direction, entry_cents, entry_qty, ep["closed_at_ms"], t_end, quotes
+        direction,
+        entry_cents,
+        entry_qty,
+        ep["closed_at_ms"],
+        t_end,
+        quotes,
+        exclusive_start=True,
     )
     post_vs_exit = (
-        walk_excursions(direction, exit_cents, entry_qty, ep["closed_at_ms"], t_end, quotes)
-        if exit_cents is not None else None
+        walk_excursions(
+            direction,
+            exit_cents,
+            entry_qty,
+            ep["closed_at_ms"],
+            t_end,
+            quotes,
+            exclusive_start=True,
+        )
+        if exit_cents is not None
+        else None
     )
     if post_exit_censored:
         notes.append("post_exit_censored")
@@ -967,7 +1006,14 @@ def interpret(rows, behavior, matrix) -> dict:
             },
             "censored_n": sum(1 for r in base if r.get("postExitCensored")),
             "answer": (
-                "Post-exit reported vs entry and vs liquidation; settlement / missing-through-close censored."
+                "Primary truncated-upside signal is post-exit continuation AFTER liquidation, "
+                "marked versus the exit/liquidation price (not versus entry). "
+                f"Vs-liquidation MFE>0 share="
+                f"{(f'{post_mfe_pos_liq:.0%}' if post_mfe_pos_liq is not None else 'n/a')} "
+                f"of {len(post_liq)} uncensored. "
+                "Vs-entry MFE>0 is descriptive continuation above entry only — it is NOT evidence "
+                "that exits truncated further upside (exit snapshot / marks above entry but below "
+                "exit can satisfy it)."
             ),
         },
         "q4_large_losses_size_vs_move": {

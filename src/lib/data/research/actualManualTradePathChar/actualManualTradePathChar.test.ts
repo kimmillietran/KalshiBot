@@ -188,4 +188,64 @@ describe("actualManualTradePathChar", () => {
     expect(vsEntry.mfeCents).toBe(20);
     expect(vsExit.mfeCents).toBe(10);
   });
+
+  it("seeds prevailing as-of quote at hold/first-passage window start", () => {
+    const quotes = [q(50, 58, 60), q(150, 55, 57)];
+    const stats = computeExcursions({
+      direction: "long",
+      referenceCents: 50,
+      quantity: 1,
+      startMs: 100,
+      endMs: 200,
+      quotes,
+    });
+    expect(stats.mfeCents).toBe(8);
+    const hit = firstPassage({
+      direction: "long",
+      entryCents: 50,
+      quantity: 1,
+      startMs: 100,
+      endMs: 200,
+      thresholdCents: 5,
+      quotes,
+    });
+    expect(hit.reached).toBe(true);
+    expect(hit.firstPassageMs).toBe(0);
+  });
+
+  it("exclusiveStart post-exit omits exit-instant quote and marks vs liquidation", () => {
+    // Exit at t=100 with bid +8¢ vs entry; path then falls and never exceeds exit mark.
+    const quotes = [q(100, 58, 60), q(160, 52, 54)];
+    const vsEntryInclusive = computeExcursions({
+      direction: "long",
+      referenceCents: 50,
+      quantity: 1,
+      startMs: 100,
+      endMs: 200,
+      quotes,
+    });
+    const vsEntryExclusive = computeExcursions({
+      direction: "long",
+      referenceCents: 50,
+      quantity: 1,
+      startMs: 100,
+      endMs: 200,
+      quotes,
+      exclusiveStart: true,
+    });
+    const vsLiqExclusive = computeExcursions({
+      direction: "long",
+      referenceCents: 58,
+      quantity: 1,
+      startMs: 100,
+      endMs: 200,
+      quotes,
+      exclusiveStart: true,
+    });
+    expect(vsEntryInclusive.mfeCents).toBe(8);
+    // Seeded exclusive still carries exit book vs entry, but vs-liquidation shows no further upside.
+    expect(vsEntryExclusive.mfeCents).toBe(8);
+    expect(vsLiqExclusive.mfeCents).toBe(0);
+    expect(vsLiqExclusive.maeCents).toBe(-6);
+  });
 });

@@ -11,6 +11,8 @@ export {
   signedMarkCents,
   executableExitCents,
   displayedExitSize,
+  asOfQuote,
+  quotesForWindow,
   contractFavorableCapCents,
   computeExcursions,
   computeExcursionsFromEntry,
