@@ -11,17 +11,23 @@ export {
   signedMarkCents,
   executableExitCents,
   displayedExitSize,
+  contractFavorableCapCents,
   computeExcursions,
+  computeExcursionsFromEntry,
   computeHoldExcursionsSegmented,
+  measureInvalidBookDurations,
   firstPassage,
   firstPassageSuite,
   favorableBeforeAdverseMatrix,
   captureRatio,
+  EXIT_POLICY_SELECTION_NOTE,
   type Direction,
   type PathQuote,
   type ExcursionStats,
   type FirstPassageResult,
   type InventoryPoint,
+  type InvalidBookDurationStats,
+  type MatrixCell,
 } from "./pathMetrics";
 
 export type {

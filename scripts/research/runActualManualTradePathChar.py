@@ -266,22 +266,34 @@ def load_bbo_ticker(ticker: str) -> list[tuple]:
     return out
 
 
-def walk_excursions(direction, entry_cents, qty, start_ms, end_ms, quotes):
+def contract_fav_cap(direction: str, reference_cents: int) -> int:
+    if direction == "long":
+        return max(0, 100 - reference_cents)
+    return max(0, reference_cents)
+
+
+def walk_excursions(direction, reference_cents, qty, start_ms, end_ms, quotes):
     mfe = mae = None
     t_mfe = t_mae = None
     mfe_d = mae_d = None
+    mfe_depth = mae_depth = None
+    valid = skipped = 0
     for tms, bc, ac, bs, az, fail in quotes:
         if tms < start_ms or tms > end_ms:
             continue
-        mark = signed_mark(direction, entry_cents, bc, ac, fail)
+        mark = signed_mark(direction, reference_cents, bc, ac, fail)
         if mark is None:
+            skipped += 1
             continue
+        valid += 1
         dollars = (mark / 100.0) * qty
         dt = tms - start_ms
+        depth = bs if direction == "long" else az
+        ok = depth + 1e-9 >= qty
         if mfe is None or mark > mfe:
-            mfe, t_mfe, mfe_d = mark, dt, dollars
+            mfe, t_mfe, mfe_d, mfe_depth = mark, dt, dollars, ok
         if mae is None or mark < mae:
-            mae, t_mae, mae_d = mark, dt, dollars
+            mae, t_mae, mae_d, mae_depth = mark, dt, dollars, ok
     return {
         "mfeCents": mfe,
         "maeCents": mae,
@@ -289,6 +301,11 @@ def walk_excursions(direction, entry_cents, qty, start_ms, end_ms, quotes):
         "timeToMaeMs": t_mae,
         "mfeDollars": mfe_d,
         "maeDollars": mae_d,
+        "mfeDepthFeasible": mfe_depth,
+        "maeDepthFeasible": mae_depth,
+        "validQuoteCount": valid,
+        "skippedInvalidQuoteCount": skipped,
+        "referenceCents": reference_cents,
     }
 
 
@@ -296,6 +313,8 @@ def walk_excursions_segmented(direction, segments, quotes, t0):
     mfe = mae = None
     t_mfe = t_mae = None
     mfe_d = mae_d = None
+    mfe_depth = mae_depth = None
+    valid = skipped = 0
     for seg in segments:
         if abs(seg["signed_qty"]) < 1e-12:
             continue
@@ -306,13 +325,17 @@ def walk_excursions_segmented(direction, segments, quotes, t0):
                 continue
             mark = signed_mark(direction, entry_cents, bc, ac, fail)
             if mark is None:
+                skipped += 1
                 continue
+            valid += 1
             dollars = (mark / 100.0) * qty
             dt = tms - t0
+            depth = bs if direction == "long" else az
+            ok = depth + 1e-9 >= qty
             if mfe is None or mark > mfe:
-                mfe, t_mfe, mfe_d = mark, dt, dollars
+                mfe, t_mfe, mfe_d, mfe_depth = mark, dt, dollars, ok
             if mae is None or mark < mae:
-                mae, t_mae, mae_d = mark, dt, dollars
+                mae, t_mae, mae_d, mae_depth = mark, dt, dollars, ok
     return {
         "mfeCents": mfe,
         "maeCents": mae,
@@ -320,11 +343,60 @@ def walk_excursions_segmented(direction, segments, quotes, t0):
         "timeToMaeMs": t_mae,
         "mfeDollars": mfe_d,
         "maeDollars": mae_d,
+        "mfeDepthFeasible": mfe_depth,
+        "maeDepthFeasible": mae_depth,
+        "validQuoteCount": valid,
+        "skippedInvalidQuoteCount": skipped,
+        "referenceCents": None,
+    }
+
+
+def measure_invalid_durations(hold_start, hold_end, window_start, window_end, quotes, initial_fail):
+    hold_invalid = hold_valid = 0
+    entry_close_invalid = lifecycle_outside = 0
+    hold_span = max(0, hold_end - hold_start)
+    window_span = max(0, window_end - window_start)
+
+    def overlap(a0, a1, b0, b1):
+        return max(0, min(a1, b1) - max(a0, b0))
+
+    def add(frm, to, fail):
+        nonlocal hold_invalid, hold_valid, entry_close_invalid, lifecycle_outside
+        if to <= frm or fail is None:
+            return
+        hold_part = overlap(frm, to, hold_start, hold_end)
+        window_part = overlap(frm, to, window_start, window_end)
+        outside = max(0, window_part - hold_part)
+        if fail:
+            hold_invalid += hold_part
+            entry_close_invalid += window_part
+            lifecycle_outside += outside
+        else:
+            hold_valid += hold_part
+
+    in_window = [q for q in quotes if window_start <= q[0] <= window_end]
+    cursor = window_start
+    fail = initial_fail
+    for q in in_window:
+        add(cursor, q[0], fail)
+        fail = q[5]
+        cursor = max(cursor, q[0])
+    add(cursor, window_end, fail)
+    return {
+        "holdInvalidMs": hold_invalid,
+        "holdValidMs": hold_valid,
+        "holdSpanMs": hold_span,
+        "holdInvalidFraction": (hold_invalid / hold_span) if hold_span else None,
+        "lifecycleOutsideHoldInvalidMs": lifecycle_outside,
+        "entryToCloseInvalidMs": entry_close_invalid,
+        "entryToCloseSpanMs": window_span,
     }
 
 
 def first_passage(direction, entry_cents, qty, start_ms, end_ms, threshold, quotes):
     fav = threshold > 0
+    cap = contract_fav_cap(direction, entry_cents)
+    max_fav = None
     any_valid = False
     for tms, bc, ac, bs, az, fail in quotes:
         if tms < start_ms or tms > end_ms:
@@ -333,6 +405,36 @@ def first_passage(direction, entry_cents, qty, start_ms, end_ms, threshold, quot
         if mark is None:
             continue
         any_valid = True
+        if max_fav is None or mark > max_fav:
+            max_fav = mark
+
+    if fav and cap < threshold:
+        return {
+            "thresholdCents": threshold,
+            "reached": False,
+            "firstPassageMs": None,
+            "structurallyUnreachable": True,
+            "maxFavorableObservedCents": max_fav,
+            "depthFeasibleAtPassage": None,
+            "note": "contract_cap_below_threshold",
+        }
+    if not any_valid:
+        return {
+            "thresholdCents": threshold,
+            "reached": False,
+            "firstPassageMs": None,
+            "structurallyUnreachable": True,
+            "maxFavorableObservedCents": None,
+            "depthFeasibleAtPassage": None,
+            "note": "no_valid_quotes_in_window",
+        }
+
+    for tms, bc, ac, bs, az, fail in quotes:
+        if tms < start_ms or tms > end_ms:
+            continue
+        mark = signed_mark(direction, entry_cents, bc, ac, fail)
+        if mark is None:
+            continue
         hit = mark >= threshold if fav else mark <= threshold
         if not hit:
             continue
@@ -343,6 +445,7 @@ def first_passage(direction, entry_cents, qty, start_ms, end_ms, threshold, quot
             "reached": True,
             "firstPassageMs": tms - start_ms,
             "structurallyUnreachable": False,
+            "maxFavorableObservedCents": max_fav,
             "depthFeasibleAtPassage": ok,
             "note": None if ok else "reached_but_displayed_size_lt_qty",
         }
@@ -350,9 +453,10 @@ def first_passage(direction, entry_cents, qty, start_ms, end_ms, threshold, quot
         "thresholdCents": threshold,
         "reached": False,
         "firstPassageMs": None,
-        "structurallyUnreachable": not any_valid,
+        "structurallyUnreachable": False,
+        "maxFavorableObservedCents": max_fav,
         "depthFeasibleAtPassage": None,
-        "note": "not_reached" if any_valid else "no_valid_quotes_in_window",
+        "note": "not_reached",
     }
 
 
@@ -364,6 +468,59 @@ def asof(quotes, tms):
         else:
             break
     return best
+
+
+def entry_spread_cents(direction: str, entry_cents: int, quote) -> dict | None:
+    """At first valid as-of quote, report executable mark vs entry and whether
+    the immediate TOB already sits at/through an adverse threshold.
+    Long mark = bid - entry; short = entry - ask. Spread itself is ask-bid.
+    """
+    if quote is None:
+        return None
+    tms, bc, ac, bs, az, fail = quote
+    if fail:
+        return {"failClosed": True, "spreadCents": None, "markCents": None, "triggersAdverse": {}}
+    spread = ac - bc
+    mark = (bc - entry_cents) if direction == "long" else (entry_cents - ac)
+    triggers = {str(th): (mark <= th) for th in ADV}
+    return {
+        "failClosed": False,
+        "spreadCents": spread,
+        "markCents": mark,
+        "bidCents": bc,
+        "askCents": ac,
+        "triggersAdverse": triggers,
+    }
+
+
+def incremental_post_exit(post_vs_entry, post_vs_exit, realized_cents):
+    """Forgone favorable / avoided adverse after liquidation (descriptive)."""
+    if not post_vs_exit:
+        return None
+    return {
+        "forgoneFavorableCentsVsLiquidation": post_vs_exit.get("mfeCents"),
+        "avoidedAdverseCentsVsLiquidation": post_vs_exit.get("maeCents"),
+        "continuationMfeVsEntry": (post_vs_entry or {}).get("mfeCents"),
+        "continuationMaeVsEntry": (post_vs_entry or {}).get("maeCents"),
+        "realizedCentsPerContract": realized_cents,
+        "note": (
+            "vs_liquidation marks are relative to actual exit VWAP; positive MFE means "
+            "further favorable executable move after exit was displayed — not proof of fill."
+        ),
+    }
+
+
+def liquidation_cents(direction: str, fills: list[Fill]) -> int | None:
+    if direction == "long":
+        xs = [f for f in fills if f.side == "sell"]
+    else:
+        xs = [f for f in fills if f.side == "buy"]
+    if not xs:
+        return None
+    qty = sum(f.qty for f in xs)
+    if qty <= 0:
+        return None
+    return int(round(sum(f.price * f.qty for f in xs) / qty * 100))
 
 
 def characterize_episode(ep: dict, quotes: list[tuple]) -> dict:
@@ -391,11 +548,13 @@ def characterize_episode(ep: dict, quotes: list[tuple]) -> dict:
         net = ep["reported_net"]
 
     entry_cents = int(round(entry_avg * 100))
+    exit_cents = liquidation_cents(direction, fills)
     hold_ms = ep["closed_at_ms"] - ep["opened_at_ms"]
     close_ms = ticker_close_ms(ticker)
     remaining = (close_ms - ep["opened_at_ms"]) if close_ms else None
     single = len(fills) == 2 and "scale_in_out" not in notes
     segs = inventory_segments(direction, fills, ep["closed_at_ms"])
+    settlement = "settlement_close" in notes
 
     if abs(ep.get("residual") or 0) > 1e-6 or abs(segs[-1]["signed_qty"] if segs else 0) > 1e-6:
         notes.append("unresolved_inventory")
@@ -414,11 +573,17 @@ def characterize_episode(ep: dict, quotes: list[tuple]) -> dict:
     exit_q = asof(quotes, ep["closed_at_ms"])
     entry_lag = (ep["opened_at_ms"] - entry_q[0]) if entry_q else None
     exit_lag = (ep["closed_at_ms"] - exit_q[0]) if exit_q else None
-    invalid_touched = sum(
+    invalid_event_count = sum(
         1 for q in quotes if ep["opened_at_ms"] <= q[0] <= t_end and q[5]
     )
     post_quotes = [q for q in quotes if q[0] > ep["closed_at_ms"] and (close_ms is None or q[0] <= close_ms)]
     post_exit_through_close = len(post_quotes) > 0
+    post_exit_censored = settlement or not post_exit_through_close
+
+    initial_fail = entry_q[5] if entry_q else None
+    invalid_durations = measure_invalid_durations(
+        ep["opened_at_ms"], ep["closed_at_ms"], ep["opened_at_ms"], t_end, quotes, initial_fail,
+    )
 
     if single:
         hold = walk_excursions(
@@ -432,9 +597,16 @@ def characterize_episode(ep: dict, quotes: list[tuple]) -> dict:
             ep["opened_at_ms"],
         )
 
-    post = walk_excursions(
+    post_vs_entry = walk_excursions(
         direction, entry_cents, entry_qty, ep["closed_at_ms"], t_end, quotes
     )
+    post_vs_exit = (
+        walk_excursions(direction, exit_cents, entry_qty, ep["closed_at_ms"], t_end, quotes)
+        if exit_cents is not None else None
+    )
+    if post_exit_censored:
+        notes.append("post_exit_censored")
+    post = post_vs_entry  # back-compat
     full = walk_excursions(
         direction, entry_cents, entry_qty, ep["opened_at_ms"], t_end, quotes
     )
@@ -463,7 +635,9 @@ def characterize_episode(ep: dict, quotes: list[tuple]) -> dict:
         else:
             exit_after_adv[key] = hold_ms >= p["firstPassageMs"]
 
+    entry_spread = entry_spread_cents(direction, entry_cents, entry_q)
     realized_cents = (net / entry_qty * 100.0) if entry_qty else 0.0
+    incremental = incremental_post_exit(post_vs_entry, post_vs_exit, realized_cents)
     capture = None
     if hold["mfeCents"] is not None and hold["mfeCents"] > 0:
         capture = realized_cents / hold["mfeCents"]
@@ -478,6 +652,19 @@ def characterize_episode(ep: dict, quotes: list[tuple]) -> dict:
         "exitQty": xqty,
         "peakAbsQty": peak,
         "entryCents": entry_cents,
+        "exitCents": exit_cents,
+        "entrySpreadAtOpen": entry_spread,
+        "incrementalPostExit": incremental,
+        "contractFavorableCapCents": contract_fav_cap(direction, entry_cents),
+        "entryPriceRegime": (
+            "entry_lt_30c" if entry_cents < 30 else
+            "entry_30_50c" if entry_cents < 50 else
+            "entry_50_70c" if entry_cents < 70 else "entry_ge_70c"
+        ),
+        "sizeRegime": (
+            "qty_1_4" if entry_qty <= 4 else
+            "qty_5_20" if entry_qty <= 20 else "qty_21_plus"
+        ),
         "realizedGrossDollars": gross,
         "realizedNetDollars": net,
         "realizedFeesDollars": fees,
@@ -486,7 +673,9 @@ def characterize_episode(ep: dict, quotes: list[tuple]) -> dict:
         "remainingMsAtEntry": remaining,
         "winner": net > 0,
         "hold": hold,
-        "postExit": post,
+        "postExitVsEntry": post_vs_entry,
+        "postExitVsLiquidation": post_vs_exit,
+        "postExit": post_vs_entry,
         "entryToClose": full,
         "captureOfHoldMfe": capture,
         "favorablePassages": fav,
@@ -499,7 +688,10 @@ def characterize_episode(ep: dict, quotes: list[tuple]) -> dict:
         "entryQuoteCovered": entry_q is not None,
         "exitQuoteCovered": exit_q is not None,
         "postExitThroughClose": bool(post_exit_through_close),
-        "invalidBookQuotesInWindow": invalid_touched,
+        "postExitCensored": post_exit_censored,
+        "settlementClose": settlement,
+        "invalidBookEventCountEntryToClose": invalid_event_count,
+        "invalidBookDurations": invalid_durations,
         "coverageStatus": "joined",
         "notes": notes,
         "closeMs": close_ms,
@@ -520,7 +712,16 @@ def characterize_episode(ep: dict, quotes: list[tuple]) -> dict:
 
 def fav_before_adv_matrix(rows: list[dict]) -> dict:
     cells_template = {
-        f"{fav}:{adv}": {"n": 0, "favBefore": 0, "neither": 0, "advOnly": 0, "favOnly": 0}
+        f"{fav}:{adv}": {
+            "n": 0,
+            "nEligible": 0,
+            "favBefore": 0,
+            "neither": 0,
+            "advOnly": 0,
+            "favOnly": 0,
+            "structuralFav": 0,
+            "ambiguousEqualTs": 0,
+        }
         for fav in FAV
         for adv in ADV
     }
@@ -538,6 +739,10 @@ def fav_before_adv_matrix(rows: list[dict]) -> dict:
                     if not f or not a:
                         continue
                     local[key]["n"] += 1
+                    if f.get("structurallyUnreachable"):
+                        local[key]["structuralFav"] += 1
+                        continue
+                    local[key]["nEligible"] += 1
                     if not f["reached"] and not a["reached"]:
                         local[key]["neither"] += 1
                     elif not f["reached"]:
@@ -545,19 +750,31 @@ def fav_before_adv_matrix(rows: list[dict]) -> dict:
                     elif not a["reached"]:
                         local[key]["favOnly"] += 1
                         local[key]["favBefore"] += 1
+                    elif f["firstPassageMs"] == a["firstPassageMs"]:
+                        local[key]["ambiguousEqualTs"] += 1
                     elif f["firstPassageMs"] < a["firstPassageMs"]:
                         local[key]["favBefore"] += 1
         out = {}
         for k, v in local.items():
+            denom = v["nEligible"] or 0
             out[k] = {
                 **v,
-                "pFavBeforeAmongResolved": (v["favBefore"] / v["n"]) if v["n"] else None,
+                "pFavBeforeAmongEligible": (v["favBefore"] / denom) if denom else None,
+                "pFavBeforeAmongResolved": (v["favBefore"] / denom) if denom else None,
             }
         return out
 
     joined = [r for r in rows if r.get("coverageStatus") == "joined"]
     single = [r for r in joined if r.get("cohortKind") == "single_entry"]
-    return {"all_joined": accumulate(joined), "single_entry": accumulate(single)}
+    return {
+        "all_joined": accumulate(joined),
+        "single_entry": accumulate(single),
+        "selectionNote": (
+            "Descriptive path facts only. Do not evaluate prospective exit policies "
+            "solely on the retrospectively observed subset that eventually reached a "
+            "favorable threshold."
+        ),
+    }
 
 
 def behavior_slices(rows: list[dict]) -> dict:
@@ -672,19 +889,29 @@ def interpret(rows, behavior, matrix) -> dict:
             continue
         mae_before.append(h["timeToMaeMs"] <= h["timeToMfeMs"])
 
-    post_fav = [r for r in base if (r.get("postExit") or {}).get("mfeCents") is not None]
-    post_mfe_pos = (
-        sum(1 for r in post_fav if r["postExit"]["mfeCents"] > 0) / len(post_fav) if post_fav else None
+    post_obs = [
+        r for r in base
+        if not r.get("postExitCensored")
+        and (r.get("postExitVsEntry") or r.get("postExit") or {}).get("mfeCents") is not None
+    ]
+    def _post(r, key):
+        return r.get(key) or r.get("postExit") or {}
+    post_mfe_pos_entry = (
+        sum(1 for r in post_obs if _post(r, "postExitVsEntry").get("mfeCents", 0) > 0) / len(post_obs)
+        if post_obs else None
     )
-    post_mae_neg = (
-        sum(
-            1
-            for r in post_fav
-            if r["postExit"]["maeCents"] is not None and r["postExit"]["maeCents"] < 0
-        )
-        / len(post_fav)
-        if post_fav
-        else None
+    post_mae_neg_entry = (
+        sum(1 for r in post_obs if (_post(r, "postExitVsEntry").get("maeCents") or 0) < 0) / len(post_obs)
+        if post_obs else None
+    )
+    post_liq = [r for r in post_obs if (r.get("postExitVsLiquidation") or {}).get("mfeCents") is not None]
+    post_mfe_pos_liq = (
+        sum(1 for r in post_liq if r["postExitVsLiquidation"]["mfeCents"] > 0) / len(post_liq)
+        if post_liq else None
+    )
+    post_mae_neg_liq = (
+        sum(1 for r in post_liq if (r["postExitVsLiquidation"].get("maeCents") or 0) < 0) / len(post_liq)
+        if post_liq else None
     )
 
     ll = behavior["large_loss_decomposition"]
@@ -728,12 +955,19 @@ def interpret(rows, behavior, matrix) -> dict:
             "matrix_note": "See first-passage fav-before-adv probabilities for threshold-specific structure.",
         },
         "q3_exits_vs_continuation": {
-            "fraction_post_exit_mfe_positive": post_mfe_pos,
-            "fraction_post_exit_mae_negative": post_mae_neg,
-            "n": len(post_fav),
+            "vs_entry": {
+                "fraction_post_exit_mfe_positive": post_mfe_pos_entry,
+                "fraction_post_exit_mae_negative": post_mae_neg_entry,
+                "n_uncensored": len(post_obs),
+            },
+            "vs_liquidation": {
+                "fraction_post_exit_mfe_positive": post_mfe_pos_liq,
+                "fraction_post_exit_mae_negative": post_mae_neg_liq,
+                "n_uncensored": len(post_liq),
+            },
+            "censored_n": sum(1 for r in base if r.get("postExitCensored")),
             "answer": (
-                "Post-exit continuation is mixed; positive post-exit MFE share and negative MAE share "
-                "indicate whether exits truncated further upside vs avoiding further downside."
+                "Post-exit reported vs entry and vs liquidation; settlement / missing-through-close censored."
             ),
         },
         "q4_large_losses_size_vs_move": {
@@ -743,14 +977,19 @@ def interpret(rows, behavior, matrix) -> dict:
             "answer": q4_answer,
         },
         "q5_justified_counterfactuals": [
-            "Bounded exit-policy comparison on single-entry cohort: hold-to-+10¢ vs actual exit, "
-            "conditional on +10 being reached before −5, using displayed size ≥ qty — descriptive hit/miss only.",
-            "Post-exit continuation study already partially answered; deepen only if Q3 shows systematic "
-            "left-on-table upside without commensurate avoided MAE.",
+            "Bounded descriptive comparison on stratified single-entry cells (size × entry-price): "
+            "path facts for +10-before-−5 — not an intent-to-treat exit policy evaluated only on "
+            "episodes that eventually reached +10 (that selection is ex post only).",
+            "Post-exit continuation vs liquidation (uncensored) if Q3 shows systematic left-on-table upside.",
             "Do not fit adaptive stops or optimize thresholds on this sample.",
         ],
         "cohort_basis": "single_entry" if base is single else "all_joined",
+        "single_entry_comparability": (
+            "The 93 two-fill episodes span heterogeneous size and entry-price regimes; "
+            "pooled single-entry stats are not a homogeneous strategy cohort."
+        ),
         "disclaimer": "Descriptive only; not strategy profitability.",
+        "selectionNote": matrix.get("selectionNote"),
         "matrix_single_entry_sample": {
             k: matrix["single_entry"][k]
             for k in ("10:-5", "15:-5", "20:-5", "10:-10")
@@ -764,7 +1003,18 @@ def build_html(rows, behavior, matrix, interpretation, coverage, quote_cache) ->
     nets = [r["realizedNetDollars"] for r in joined]
     mfes = [r["hold"]["mfeCents"] for r in joined if r["hold"].get("mfeCents") is not None]
     maes = [r["hold"]["maeCents"] for r in joined if r["hold"].get("maeCents") is not None]
-    posts = [r["postExit"]["mfeCents"] for r in joined if r["postExit"].get("mfeCents") is not None]
+    posts = [
+        (r.get("postExitVsEntry") or r.get("postExit") or {}).get("mfeCents")
+        for r in joined
+        if not r.get("postExitCensored")
+        and (r.get("postExitVsEntry") or r.get("postExit") or {}).get("mfeCents") is not None
+    ]
+    posts_liq = [
+        (r.get("postExitVsLiquidation") or {}).get("mfeCents")
+        for r in joined
+        if not r.get("postExitCensored")
+        and (r.get("postExitVsLiquidation") or {}).get("mfeCents") is not None
+    ]
 
     def hist_svg(values, width=420, height=160, color="#4ea1ff"):
         if not values:
@@ -942,7 +1192,8 @@ avg loser ${o.get('avgLoserDollars') if o.get('avgLoserDollars') is not None els
 <div><h3>Net $ distribution</h3>{hist_svg(nets)}</div>
 <div><h3>Hold MFE ¢</h3>{hist_svg(mfes, color="#3dd68c")}</div>
 <div><h3>Hold MAE ¢</h3>{hist_svg(maes, color="#f07178")}</div>
-<div><h3>Post-exit MFE ¢</h3>{hist_svg(posts, color="#ffb454")}</div>
+<div><h3>Post-exit MFE ¢ vs entry (uncensored)</h3>{hist_svg(posts, color="#ffb454")}</div>
+<div><h3>Post-exit MFE ¢ vs liquidation (uncensored)</h3>{hist_svg(posts_liq, color="#fbbf24")}</div>
 <div><h3>Hold time (s)</h3>{hist_svg([r['holdingMs']/1000 for r in joined], color="#c4b5fd")}</div>
 <div><h3>Position size vs loser $</h3>{scatter_svg(loser_scatter)}</div>
 <div><h3>Holding time (s) vs net $</h3>{scatter_svg(hold_scatter, color="#4ea1ff")}</div>
@@ -1005,6 +1256,19 @@ def main() -> None:
     lags_e = sorted(r["entryQuoteLagMs"] for r in joined if r.get("entryQuoteLagMs") is not None)
     lags_x = sorted(r["exitQuoteLagMs"] for r in joined if r.get("exitQuoteLagMs") is not None)
 
+    hold_fracs = sorted(
+        (r.get("invalidBookDurations") or {}).get("holdInvalidFraction")
+        for r in joined
+        if (r.get("invalidBookDurations") or {}).get("holdInvalidFraction") is not None
+    )
+    hold_invalid_ms = sorted(
+        (r.get("invalidBookDurations") or {}).get("holdInvalidMs") or 0 for r in joined
+    )
+    life_invalid_ms = sorted(
+        (r.get("invalidBookDurations") or {}).get("lifecycleOutsideHoldInvalidMs") or 0
+        for r in joined
+    )
+    depth_mfe = [r["hold"].get("mfeDepthFeasible") for r in joined if r.get("hold")]
     coverage = {
         "totalEpisodes": len(rows),
         "joined": sum(1 for r in rows if r.get("coverageStatus") == "joined"),
@@ -1014,20 +1278,25 @@ def main() -> None:
         "entryQuoteCoverage": sum(1 for r in joined if r.get("entryQuoteCovered")),
         "exitQuoteCoverage": sum(1 for r in joined if r.get("exitQuoteCovered")),
         "postExitThroughClose": sum(1 for r in joined if r.get("postExitThroughClose")),
-        "invalidBookIntervalsTouched": sum(
-            1 for r in joined if (r.get("invalidBookQuotesInWindow") or 0) > 0
+        "postExitCensored": sum(1 for r in joined if r.get("postExitCensored")),
+        "invalidBookEpisodesWithAnyEventEntryToClose": sum(
+            1 for r in joined if (r.get("invalidBookEventCountEntryToClose") or 0) > 0
         ),
-        "medianInvalidBookQuotesInWindow": (
-            sorted(r.get("invalidBookQuotesInWindow") or 0 for r in joined)[len(joined) // 2]
-            if joined
-            else None
+        "medianHoldInvalidFraction": hold_fracs[len(hold_fracs) // 2] if hold_fracs else None,
+        "medianHoldInvalidMs": hold_invalid_ms[len(hold_invalid_ms) // 2] if hold_invalid_ms else None,
+        "medianLifecycleOutsideHoldInvalidMs": (
+            life_invalid_ms[len(life_invalid_ms) // 2] if life_invalid_ms else None
         ),
         "invalidBookNote": (
-            "fail-closed / null / crossed TOB samples in entry→close are common in market "
-            "lifecycle; metric counts episodes with ≥1 such sample, plus median count."
+            "Event counts over entry→close look universal because settlement/open lifecycle "
+            "often has null TOB. Duration metrics restrict to active hold vs outside-hold lifecycle."
+        ),
+        "holdMfeDepthFeasibleShare": (
+            sum(1 for d in depth_mfe if d is True) / sum(1 for d in depth_mfe if d is not None)
+            if any(d is not None for d in depth_mfe) else None
         ),
         "scaleInOut": sum(1 for r in joined if "scale_in_out" in r.get("notes", [])),
-        "settlement": sum(1 for r in joined if "settlement_close" in r.get("notes", [])),
+        "settlement": sum(1 for r in joined if r.get("settlementClose") or "settlement_close" in r.get("notes", [])),
         "sameTimestampAmbiguity": sum(
             1 for r in joined if "same_timestamp_multi_fill" in r.get("notes", [])
         ),
@@ -1037,12 +1306,13 @@ def main() -> None:
         "medianExitQuoteLagMs": lags_x[len(lags_x) // 2] if lags_x else None,
         "tradingDateBasis": "America/New_York calendar date of opened_at (UTC Dec 6 early → ET Dec 5)",
         "uniqueTickersWithPath": sum(1 for t, q in quote_cache.items() if t and q),
+        "auditVersion": "path-char-v0-audit1",
+        "upstreamHybridHead": "integrated via rebase onto feature/m17-manual-trade-hybrid-pilot",
         "exclusions": [
             "No additional KE downloads",
-            "Episodes without BBO rows in local Dec 6–11 parquet → missing_path",
-            "First-passage / capture ratios on multi_entry use segmented cost basis for hold MFE/MAE; "
-            "single_entry cohort reported separately for cleaner threshold comparisons",
-            "32/152 episodes lack post-exit BBO through close (often near-settlement exits)",
+            "Post-exit aggregates censor settlement closes and paths lacking BBO through close",
+            "Structurally unreachable favorable thresholds excluded from fav-before eligible denominators",
+            "Pooled single-entry stats are descriptive only — stratify by size × entry-price before policy work",
         ],
     }
 
@@ -1068,7 +1338,86 @@ def main() -> None:
         "next_counterfactual": interpretation["q5_justified_counterfactuals"][0],
         "artifacts": sorted(p.name for p in OUT.iterdir()),
     }
+    # Input/implementation identity (no secrets).
+    import hashlib, subprocess
+    def _sha(path: Path) -> str | None:
+        if not path.exists():
+            return None
+        h = hashlib.sha256()
+        with path.open("rb") as fh:
+            for chunk in iter(lambda: fh.read(1 << 20), b""):
+                h.update(chunk)
+        return h.hexdigest()
+    try:
+        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    except Exception:
+        commit = None
+    snap = (ROOT / "tradesviz" / "LATEST").read_text().strip() if (ROOT / "tradesviz" / "LATEST").exists() else None
+    summary["inputManifest"] = {
+        "implementationCommit": commit,
+        "auditVersion": "path-char-v0-audit1",
+        "tradesvizSnapshotId": snap,
+        "episodesJsonSha256": _sha(ROOT / "reports" / "episodes.json"),
+        "bboParquetFiles": sorted(p.name for p in PARQUET.glob("bbo-KXBTC15M-*.parquet")),
+    }
+    # Entry-spread adverse trigger rates (single-entry)
+    single = [r for r in joined if r.get("cohortKind") == "single_entry"]
+    spread_hits = {str(th): 0 for th in ADV}
+    spread_n = 0
+    for r in single:
+        es = r.get("entrySpreadAtOpen") or {}
+        if es.get("failClosed") or es.get("markCents") is None:
+            continue
+        spread_n += 1
+        for th, hit in (es.get("triggersAdverse") or {}).items():
+            if hit:
+                spread_hits[th] = spread_hits.get(th, 0) + 1
+    summary["entrySpreadAdverseTriggers"] = {
+        "n": spread_n,
+        "fractionTriggering": {th: (spread_hits[th] / spread_n if spread_n else None) for th in spread_hits},
+        "note": "Fraction of single-entry episodes whose first valid as-of mark already meets each adverse threshold (mechanical TOB vs entry, not a stop).",
+    }
     (OUT / "summary.json").write_text(json.dumps(summary, indent=2))
+    (OUT / "before-after-audit.json").write_text(json.dumps({
+        "original_v0": {
+            "joined": "152/152",
+            "postExitThroughClose": "120/152",
+            "singleMulti": "93/59",
+            "winRate": 0.684,
+            "avgWinnerDollars": 1.49,
+            "avgWinnerCents": 8.6,
+            "avgLoserDollars": -5.90,
+            "avgLoserCents": -31,
+            "p10beforeNeg5": 0.086,
+            "postExitMfePosVsEntry": 0.99,
+            "postExitMaeNegVsEntry": 0.80,
+            "invalidBookNote": "152/152 episodes touched invalid events (event-count metric)",
+        },
+        "audit1": {
+            "coverage": coverage,
+            "behavior_overall": behavior["overall"],
+            "matrix_10_neg5": matrix["single_entry"].get("10:-5"),
+            "interpretation_q3": interpretation.get("q3_exits_vs_continuation"),
+            "interpretation_q4": interpretation.get("q4_large_losses_size_vs_move"),
+            "entrySpreadAdverseTriggers": summary["entrySpreadAdverseTriggers"],
+        },
+        "survivals": [
+            "152/152 joins survived",
+            "93 single / 59 multi survived",
+            "~68% win rate / winner-loser averages survived (same accounting)",
+            "~8.6% +10 before -5 on single-entry survived; structuralFav for +10 remains 0",
+            "Large-loss quintile both size and cents survived",
+            "Invalid-book UNIVERSAL event counts explained: hold invalid duration median 0; lifecycle-outside-hold median ~35s",
+            "Post-exit vs entry ~99%/+MFE and ~80%/-MAE survived on uncensored subset; vs liquidation MAE-negative is ~100%",
+        ],
+        "changes": [
+            "Invalid books now duration-split: hold vs lifecycle-outside-hold",
+            "Post-exit dual baseline (entry vs liquidation) + censoring (32 settlement/missing)",
+            "Matrix excludes structural fav; reports nEligible / ambiguousEqualTs",
+            "Depth feasibility at MFE (~77% hold MFE depth-feasible)",
+            "Settlement count in coverage now 32 (pilot flags) vs prior 16 settlement_close-only cut",
+        ],
+    }, indent=2))
     print(json.dumps({"coverage": coverage, "overall": behavior["overall"]}, indent=2))
     print("Wrote", OUT)
 
