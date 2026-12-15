@@ -1,128 +1,100 @@
 #!/usr/bin/env bash
+# Pre-commit worktree guard (existing). Extended to share worktree-common.sh and
+# refuse commits when another live agent owns this checkout.
 set -euo pipefail
 
-branch="$(git branch --show-current)"
-top="$(git rev-parse --show-toplevel)"
-pwd_now="$(pwd)"
-assignment_file="$top/.worktree-branch"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/worktree-common.sh
+source "$SCRIPT_DIR/lib/worktree-common.sh"
 
-fail() {
-  echo ""
-  echo "❌ $1"
-  echo ""
-  exit 1
-}
-
-warn() {
-  echo "⚠️  $1"
-}
-
-branch_allowed() {
-  local role="$1"
-  local name="$2"
-
-  case "$role" in
-    builder1|builder2|builder3|builder4)
-      [[ "$name" == feature/* ]]
-      ;;
-    review)
-      [[ "$name" == review/* || "$name" == fix/* ]]
-      ;;
-    *)
-      return 1
-      ;;
-  esac
-}
+branch="$(wt_current_branch)"
+top="$(wt_toplevel)"
+top_p="$(cd "$top" && pwd -P)"
+pwd_now="$(pwd -P)"
+assignment_file="$(wt_assignment_file)"
 
 # Never allow commits directly to main
 if [[ "$branch" == "main" ]]; then
-  fail "Direct commits to 'main' are blocked. Create a feature branch in a builder worktree."
+  wt_fail "Direct commits to 'main' are blocked. Create a feature branch in a builder worktree."
 fi
 
 # Block integration branches that mix milestones
 if [[ "$branch" == merge/* ]]; then
-  fail "Commits on merge/* branches are blocked. Use a feature/* branch in one builder worktree."
+  wt_fail "Commits on merge/* branches are blocked. Use a feature/* branch in one builder worktree."
 fi
 
-worktree_role=""
-case "$pwd_now" in
-  *kalshi-builder1*)
-    worktree_role="builder1"
+worktree_role="$(wt_role_for_path "$pwd_now")"
+case "$worktree_role" in
+  primary)
+    wt_fail "Feature commits from the primary worktree are blocked. Use a builder worktree (kalshi-builder1–4 or kalshi-builderN-<slug>)."
     ;;
-  *kalshi-builder2*)
-    worktree_role="builder2"
-    ;;
-  *kalshi-builder3*)
-    worktree_role="builder3"
-    ;;
-  *kalshi-builder4*)
-    worktree_role="builder4"
-    ;;
-  *kalshi-review*)
-    worktree_role="review"
-    ;;
-  *KalshiBot*)
-    fail "Feature commits from the primary worktree are blocked. Use a builder worktree (kalshi-builder1–4)."
-    ;;
-  *)
-    fail "Commit blocked outside a builder/reviewer worktree.
+  unknown)
+    wt_fail "Commit blocked outside a builder/reviewer worktree.
 Current directory:
    $pwd_now
 
-Use kalshi-builder1, kalshi-builder2, kalshi-builder3, kalshi-builder4, or kalshi-review."
+Use kalshi-builder1..4 (or kalshi-builderN-<slug>), or kalshi-review."
     ;;
 esac
 
-case "$worktree_role" in
-  builder1|builder2|builder3|builder4)
-    if ! branch_allowed "$worktree_role" "$branch"; then
-      fail "Builder worktrees must use feature/* branches (current: $branch)."
-    fi
-    ;;
-  review)
-    if ! branch_allowed "$worktree_role" "$branch"; then
-      fail "Review worktree must use review/* or fix/* branches (current: $branch)."
-    fi
-    ;;
-esac
+if ! wt_branch_allowed_for_role "$worktree_role" "$branch"; then
+  if [[ "$worktree_role" == "review" ]]; then
+    wt_fail "Review worktree must use review/* or fix/* branches (current: $branch)."
+  fi
+  wt_fail "Builder worktrees must use feature/* branches (current: $branch)."
+fi
 
 if [[ ! -f "$assignment_file" ]]; then
-  fail "Missing .worktree-branch in this worktree.
+  wt_fail "Missing .worktree-branch in this worktree.
 
 Assign the current milestone branch before committing:
    npm run worktree:assign -- $branch"
 fi
 
-assigned_branch="$(tr -d '[:space:]' < "$assignment_file")"
+assigned_branch="$(wt_read_assigned_branch)"
 if [[ -z "$assigned_branch" ]]; then
-  fail ".worktree-branch is empty. Run:
+  wt_fail ".worktree-branch is empty. Run:
    npm run worktree:assign -- feature/your-milestone"
 fi
 
 if [[ "$branch" != "$assigned_branch" ]]; then
-  fail "Branch/worktree mismatch.
+  wt_fail "Branch/worktree mismatch.
    Worktree assignment: $assigned_branch
    Current branch:      $branch
 
-Fix with:
+Fix with (only in THIS exclusive worktree):
    git checkout $assigned_branch
-   npm run worktree:assign -- $assigned_branch
-
-Or, if starting a new milestone:
-   git checkout -B feature/new-milestone origin/main
-   npm run worktree:assign -- feature/new-milestone"
+   npm run worktree:assign -- $assigned_branch"
 fi
 
-# Ensure this branch is checked out in the current worktree (not another path)
-while IFS= read -r line; do
-  wt_path="$(echo "$line" | awk '{print $1}')"
-  wt_branch="$(echo "$line" | sed -n 's/.*\[\([^]]*\)\].*/\1/p')"
-  if [[ -n "$wt_branch" && "$wt_branch" == "$branch" && "$wt_path" != "$top" ]]; then
-    fail "Branch '$branch' is checked out in another worktree:
-   $wt_path
+# pwd must be inside toplevel
+case "$pwd_now" in
+  "$top_p"|"$top_p"/*) ;;
+  *)
+    wt_fail "pwd outside repository toplevel (pwd=$pwd_now top=$top_p)."
+    ;;
+esac
+
+elsewhere="$(wt_branch_checked_out_elsewhere "$branch" "$top_p" || true)"
+if [[ -n "$elsewhere" ]]; then
+  wt_fail "Branch '$branch' is checked out in another worktree:
+   $elsewhere
 
 Use that worktree or choose a different branch."
+fi
+
+# Live foreign ownership blocks commits.
+owner_line="$(wt_read_owner)"
+if [[ -n "$owner_line" ]] && wt_owner_is_live "$owner_line"; then
+  owner_id="$(echo "$owner_line" | awk -F'|' '{print $1}')"
+  self_id="${KALSHI_AGENT_ID:-}"
+  if [[ -z "$self_id" || "$self_id" != "$owner_id" ]]; then
+    wt_fail "Checkout owned by another live agent — commit blocked.
+  owner: $owner_line
+  export KALSHI_AGENT_ID=<your-id> after npm run worktree:own -- acquire"
   fi
-done < <(git worktree list)
+fi
+
+wt_warn_shared_stash
 
 echo "✅ Worktree check passed ($worktree_role @ $branch)"

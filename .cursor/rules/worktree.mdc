@@ -1,12 +1,15 @@
 ---
-description: Git worktree isolation — one worktree, one branch, one owner; no shared-checkout thrash
+description: Git worktree isolation — one absolute checkout, one branch, one agent; fail-closed preflight
 alwaysApply: true
 ---
 
-# Worktree isolation
+# Worktree isolation (concurrent agents)
 
-Parallel milestones conflict when agents share one absolute checkout. Worktrees isolate
-**checkouts**, not overlapping responsibilities. Canonical prose: `docs/development.md`.
+Parallel milestones conflict when agents share **mutable working directories** or
+switch branches inside another agent’s checkout. Linked Git worktrees isolate
+checkouts; they do **not** stop an agent from `cd`’ing into the wrong path.
+
+Canonical prose: `docs/development.md` and `docs/worktree-isolation.md`.
 
 ## Worktree map (typical local layout)
 
@@ -19,30 +22,62 @@ Parallel milestones conflict when agents share one absolute checkout. Worktrees 
 Prefer **dedicated** `kalshi-builderN-<slug>` paths for concurrent PRs. Never reuse one
 builder directory for two live agents.
 
-## Session start (required)
+## Session start (required — fail-closed)
+
+```bash
+export KALSHI_AGENT_ID=<unique-agent-id>   # BEFORE bootstrap
+# Prefer bootstrap for a new concurrent milestone (creates dedicated path):
+npm run worktree:bootstrap -- \
+  --slug <pr-or-milestone-slug> \
+  --branch feature/<branch> \
+  --start-point origin/<base> \
+  --builder 1
+
+cd /ABS/PATH/printed/by/bootstrap   # must match Cursor agent root
+# Ownership already acquired — do not re-acquire under a different id.
+npm run worktree:preflight -- --expect-root "$PWD" --expect-branch feature/<branch> --require-owner
+npm run worktree:private-layout   # research agents; outs → data/local-private-out/
+```
+
+Resume an existing checkout:
 
 ```bash
 cd /absolute/path/to/this/worktree
-git rev-parse --show-toplevel
-git branch --show-current
-git status --short
-npm run worktree:assign -- <branch>
-# worktree:preflight is not on main until PR #148 merges. Run it only when
-# package.json defines that script:
-# npm run worktree:preflight -- --expect-root "$PWD" --expect-branch <branch> --require-owner
+export KALSHI_AGENT_ID=<owner-id>
+npm run worktree:own -- heartbeat
+npm run worktree:assign -- <branch>   # if .worktree-branch missing
+npm run worktree:preflight -- --expect-root "$PWD" --expect-branch <branch> --require-owner
 ```
 
-Abort if the path, branch, or ownership does not match the task.
+If preflight fails: **stop**. Do not auto-checkout your branch in a shared tree.
+`--force-stale` refuses live owners; reclaim abandoned locks only after TTL expiry or
+`KALSHI_OWNER_STALE_SECONDS=0` when confirmed abandoned.
+
+## Existing guards (still required)
+
+- `npm run worktree:assign -- <branch>` → `.worktree-branch`
+- `scripts/git/pre-commit-worktree-guard.sh` → blocks bad commits (install via `npm run worktree:install-hooks`)
 
 ## Forbidden
 
 - Commits from the primary `main` worktree
-- `git checkout` / `git switch` of another live PR inside a foreign worktree
-- `git stash` / `stash pop` across concurrent agents (shared `git-common-dir`)
+- Two agents using `kalshi-builder1` (or any single path) at once
+- `git checkout` / `git switch` / `git rebase` in another agent’s worktree
+- Bugfixes in builder slots — use `kalshi-review`
+- `git checkout main` inside a builder worktree
 - `git merge` / cherry-pick development on `merge/*` branches
+- `git stash` / `stash pop` across concurrent agents (stash is **shared** via git-common-dir)
 - Auto-recovering from preflight failure by stealing another agent’s directory
+- Overwriting shared `data/local-private/**/LATEST` from concurrent writers
 
 ## Private data
 
-Shared read-only `data/local-private` via symlink is fine. Isolate mutable outputs per run.
-Never commit private journals, account ids, or licensed Parquet.
+Shared `data/local-private` via symlink is RO **by convention** (not filesystem RO).
+Mutable outputs only under `data/local-private-out/` for **this** worktree
+(`npm run worktree:private-layout`). Never commit private journals, account ids, or licensed Parquet.
+
+## Commit scope
+
+- One task per branch / one agent per absolute checkout
+- Stage only files for that task
+- Do not merge — open a PR instead

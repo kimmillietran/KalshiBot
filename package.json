@@ -172,7 +172,13 @@
     "datasets:build": "tsx scripts/datasets/buildDatasetManifest.ts",
     "discover:markets": "tsx scripts/discovery/runMarketDiscovery.ts",
     "research:cryptostruct-reservoir": "tsx scripts/research/runCryptostructReservoir.ts",
-    "worktree:assign": "bash scripts/git/assign-worktree-branch.sh"
+    "worktree:assign": "bash scripts/git/assign-worktree-branch.sh",
+    "worktree:preflight": "bash scripts/git/agent-preflight.sh",
+    "worktree:own": "bash scripts/git/agent-own.sh",
+    "worktree:bootstrap": "bash scripts/git/agent-bootstrap.sh",
+    "worktree:private-layout": "bash scripts/git/private-data-layout.sh",
+    "worktree:install-hooks": "bash scripts/git/install-hooks.sh",
+    "worktree:smoke": "bash scripts/git/worktree-isolation.smoke.test.sh"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.101.1",

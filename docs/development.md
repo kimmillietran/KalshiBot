@@ -64,26 +64,19 @@ Parallel milestones conflict when agents share one absolute path and switch bran
 
 ### Dedicated checkout pattern
 
-```bash
-# From the primary clone:
-git fetch origin
-git worktree add -B feature/<slug> ../kalshi-builder1-<slug> origin/main
-cd ../kalshi-builder1-<slug>
-echo 'feature/<slug>' > .worktree-branch
-```
-
-Open PR #148 adds fail-closed `worktree:bootstrap` / `worktree:preflight` / `worktree:own`
-npm scripts. If your checkout already contains them, prefer:
+Prefer the fail-closed helpers (see [worktree-isolation.md](./worktree-isolation.md)):
 
 ```bash
+export KALSHI_AGENT_ID=<unique>   # BEFORE bootstrap
 npm run worktree:bootstrap -- --slug <slug> --branch feature/<slug> --start-point origin/main
 cd ~/Desktop/kalshi-builder1-<slug>   # path printed by bootstrap
-export KALSHI_AGENT_ID=<unique>
-npm run worktree:own -- acquire
+# Ownership already acquired for $KALSHI_AGENT_ID — do not re-acquire under a different id.
 npm run worktree:preflight -- --expect-root "$PWD" --expect-branch feature/<slug> --require-owner
 ```
 
-If those scripts are **not** on your branch yet, still follow the baseline rules manually.
+Do **not** use `git worktree add -B` to attach an existing branch — that resets the tip.
+Manual fallback only when scripts are unavailable: `git worktree add -b feature/<slug> …`
+for new branches, or `git worktree add <path> <existing-branch>` to attach without resetting.
 
 Editor-specific rule mirrors: `.cursor/rules/worktree.mdc` (optional tooling — the rules
 above apply regardless of editor).

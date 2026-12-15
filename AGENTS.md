@@ -17,6 +17,7 @@ and (privately) actual manual fills. Results are exploratory unless a doc explic
 3. [docs/data-sources.md](docs/data-sources.md) — what each data plane is (and is not)
 4. [docs/research/STATUS.md](docs/research/STATUS.md) — what is active / stopped / exploratory
 5. [docs/development.md](docs/development.md) — setup, worktrees, private data, gates
+6. [docs/worktree-isolation.md](docs/worktree-isolation.md) — fail-closed concurrent-agent controls
 
 For Next.js APIs in *this* repo, also check `node_modules/next/dist/docs/` — this App Router
 generation may differ from older training data.
@@ -42,9 +43,20 @@ Linked worktrees isolate checkouts, **not** overlapping responsibilities.
 - Do **not** `git checkout` another live PR’s branch inside a shared builder directory.
 - Do **not** `git stash` / `stash pop` across concurrent agents (stash is shared via
   `git-common-dir`).
-- Prefer bootstrapping a dedicated path (e.g. `kalshi-builder1-<slug>`) for concurrent work.
-  See [docs/development.md](docs/development.md#worktree-isolation). Fail-closed preflight
-  scripts may land via PR #148; if absent on your checkout, still follow the operational rules above.
+- Prefer bootstrapping a dedicated path for concurrent work:
+
+```bash
+export KALSHI_AGENT_ID=<unique>   # set BEFORE bootstrap so ownership matches preflight
+npm run worktree:bootstrap -- --slug <unique> --branch feature/<branch> --start-point origin/<base>
+cd <dedicated-path>               # must equal Cursor agent root
+# Ownership already acquired for $KALSHI_AGENT_ID — do not re-acquire under a different id.
+npm run worktree:preflight -- --expect-root "$PWD" --expect-branch feature/<branch> --require-owner
+```
+
+See [docs/worktree-isolation.md](docs/worktree-isolation.md) and `.cursor/rules/worktree.mdc`.
+Shared `data/local-private` is read-only **by convention**; write mutable outs to
+`data/local-private-out/`. Install hooks with `npm run worktree:install-hooks` on multi-worktree
+machines.
 
 ## How to avoid redundant work
 
