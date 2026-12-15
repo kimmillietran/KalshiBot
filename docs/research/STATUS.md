@@ -44,6 +44,17 @@ Do not imply profitability.
   extract presence ≠ join; quiet books allowed when temporally covered
 - **Further work:** Explicit milestones only (e.g. larger cohorts / path metrics PRs)
 
+### Actual manual-trade partial profit-taking comparison v0 — **Pending PR** (exploratory / do-not-promote)
+
+- **Question:** Would frozen partial-profit rules (PP1–PP4) improve outcomes of actual
+  BTC15M entries vs actual exits and full-liquidation baselines, after fees/depth/delay?
+- **Impl:** `src/lib/data/research/actualManualTradePartialProfitCompare/`,
+  `npm run research:actual-manual-trade-partial-profit-compare`
+- **Cohort:** path-char-v0 single_entry ∩ joined (n≈93); ITT includes qty&lt;2 full fallback
+- **Outs:** private `data/local-private-out/partial-profit-compare-v0/` only
+- **Limits:** Exploratory Dec cohort; entry-price stop ≠ net breakeven; no threshold search;
+  parallel to exit-policy-v0 (mirrors semantics; does not depend on that branch)
+
 ### Intrabar timescale path characterization v0 — **Available on main** (do-not-promote)
 
 - **Question:** On Friday G≤5 SPENT paths, do provisional EMA-sep / W_liq warnings precede A5?

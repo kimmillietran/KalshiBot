@@ -19,6 +19,8 @@ Grouped research examples (non-exhaustive):
 
 ```bash
 npm run research:manual-trade-hybrid-pilot
+npm run research:actual-manual-trade-path-char
+npm run research:actual-manual-trade-partial-profit-compare
 npm run research:intrabar-timescale-path-char
 npm run research:external-btc-delayed-repricing-pilot
 npm run research:pipeline
