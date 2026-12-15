@@ -5,32 +5,32 @@
 Linked Git worktrees **do** isolate working trees and indexes. The collision was
 **not** a failure of `git worktree` object sharing. It was operational:
 
-1. **Shared absolute checkout reused by two agents**  
+1. **Shared absolute checkout reused by two agents**
    Policy docs hardcoded `cd …/kalshi-builder1` for every builder milestone.
    PR #146 and PR #147 both drove that same directory, switching
    `feature/m17-manual-trade-hybrid-pilot` ↔ `feature/m17-actual-manual-trade-path-char-v0`.
    Each `git checkout` correctly rewrote the single working tree — which the other
    agent experienced as “branch switched underneath me.”
 
-2. **Guards were commit-only**  
+2. **Guards were commit-only**
    Existing tools:
    - `scripts/git/assign-worktree-branch.sh` → writes `.worktree-branch`
-   - `scripts/git/pre-commit-worktree-guard.sh` → blocks mismatched commits  
+   - `scripts/git/pre-commit-worktree-guard.sh` → blocks mismatched commits
    Neither ran before edits, rebases, or pushes. Agents could thrash the branch
    freely until commit time.
 
-3. **Shared stash namespace**  
+3. **Shared stash namespace**
    All linked worktrees share `git-common-dir` (`KalshiBot/.git`). `git stash`
    lists are identical across builder1 / builder2 / … — concurrent stash/pop is
    cross-agent memory corruption.
 
-4. **UI “worktree mode” ≠ exclusive ownership**  
+4. **UI “worktree mode” ≠ exclusive ownership**
    Cursor `move_agent_to_root` can point the chat at path A while shells still
    `cd` to hardcoded path B. Without fail-closed preflight against
    `--expect-root`, agents edit the wrong tree.
 
-5. **What Git already prevents (and what it does not)**  
-   - Prevents: two worktrees checking out the **same** branch simultaneously.  
+5. **What Git already prevents (and what it does not)**
+   - Prevents: two worktrees checking out the **same** branch simultaneously.
    - Does **not** prevent: one worktree switching between two branches while two
      agents both believe they own that directory.
 
@@ -78,7 +78,7 @@ npm run worktree:preflight -- --expect-root "$PWD" --expect-branch feature/m17-a
 
 ## Private data
 
-- **Shared read-only inputs:** symlink `data/local-private` → existing multi-GB tree  
-- **Mutable outputs:** `data/local-private-out/<study>/<run-id>/` per worktree  
-- **Scratch:** `data/tmp-worktree/`  
+- **Shared read-only inputs:** symlink `data/local-private` → existing multi-GB tree
+- **Mutable outputs:** `data/local-private-out/<study>/<run-id>/` per worktree
+- **Scratch:** `data/tmp-worktree/`
 Never duplicate licensed Parquet unless a concrete blocker requires it.
