@@ -54,18 +54,45 @@ Linked Git worktrees **do** isolate working trees and indexes. The collision was
 ## Mandatory concurrent-agent bootstrap
 
 ```bash
+# Prefer setting the agent id BEFORE bootstrap so ownership matches later preflight.
+export KALSHI_AGENT_ID=prNN-$(whoami)
+
 # From any healthy checkout of the repo:
 npm run worktree:bootstrap -- \
-  --slug pr147-path-char \
-  --branch feature/m17-actual-manual-trade-path-char-v0 \
-  --start-point origin/feature/m17-manual-trade-hybrid-pilot \
+  --slug prNN-short-name \
+  --branch feature/your-milestone \
+  --start-point origin/main \
   --builder 1
 
-cd ~/Desktop/kalshi-builder1-pr147-path-char   # path printed by bootstrap
-export KALSHI_AGENT_ID=pr147-$(whoami)
-npm run worktree:own -- acquire
-npm run worktree:preflight -- --expect-root "$PWD" --expect-branch feature/m17-actual-manual-trade-path-char-v0 --require-owner
+cd ~/Desktop/kalshi-builder1-prNN-short-name   # path printed by bootstrap
+# Ownership is already acquired for $KALSHI_AGENT_ID — do not re-acquire under a different id.
+export KALSHI_AGENT_ID=prNN-$(whoami)         # same id as above (or the id bootstrap printed)
+npm run worktree:preflight -- --expect-root "$PWD" --expect-branch feature/your-milestone --require-owner
 # Then move the Cursor agent root to that absolute path before edits.
+```
+
+### Resume an existing assigned worktree
+
+```bash
+cd /absolute/path/to/kalshi-builderN-<slug>
+export KALSHI_AGENT_ID=<same-id-as-owner>
+npm run worktree:own -- heartbeat          # or acquire if you are the owner
+npm run worktree:own -- status
+npm run worktree:preflight -- --expect-root "$PWD" --expect-branch <branch> --require-owner
+```
+
+### Ownership release / stale reclaim
+
+```bash
+# Owner release:
+export KALSHI_AGENT_ID=<owner-id>
+npm run worktree:own -- release
+
+# Stale reclaim only when heartbeat is expired (refuses live owners):
+npm run worktree:own -- release --force-stale
+
+# Confirmed abandonment before TTL (operator only):
+KALSHI_OWNER_STALE_SECONDS=0 npm run worktree:own -- release --force-stale
 ```
 
 ## Forbidden
@@ -75,10 +102,23 @@ npm run worktree:preflight -- --expect-root "$PWD" --expect-branch feature/m17-a
 - `git stash` / `stash pop` across concurrent agents (shared stash)
 - Auto-recovering by checking out “my” branch in a shared directory after preflight failure
 - Writing concurrent reports into a shared `LATEST` pointer
+- `git worktree add -B` to “fix” a branch into a new path (discards tip)
 
 ## Private data
 
-- **Shared read-only inputs:** symlink `data/local-private` → existing multi-GB tree
-- **Mutable outputs:** `data/local-private-out/<study>/<run-id>/` per worktree
+- **Shared inputs (RO by convention):** symlink `data/local-private` / `local-private-shared` → existing multi-GB tree. Not filesystem read-only; agents must not publish LATEST/reports there concurrently.
+- **Mutable outputs:** `data/local-private-out/<study>/<run-id>/` per worktree (`npm run worktree:private-layout`)
 - **Scratch:** `data/tmp-worktree/`
 Never duplicate licensed Parquet unless a concrete blocker requires it.
+
+## What is mechanically enforced vs agent compliance
+
+| Mechanically enforced | Agent compliance only |
+| --- | --- |
+| Pre-commit: assignment / role / dual-checkout / live foreign owner | Running preflight before edits |
+| Bootstrap: refuse branch already checked out elsewhere | Not `cd`ing into another agent’s path |
+| Ownership lock + TTL heartbeat; `--force-stale` refuses live | Not switching branches in a shared builder dir |
+| Preflight `--expect-root` / `--require-owner` when invoked | Not writing shared `LATEST` via compatibility symlink |
+| Git itself: one branch → one worktree | Not using shared `git stash` across agents |
+
+Hooks do **not** prevent arbitrary edits or `git switch` outside of `git commit`.

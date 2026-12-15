@@ -105,6 +105,14 @@ case "$cmd" in
     fi
     existing_id="$(echo "$existing" | awk -F'|' '{print $1}')"
     if [[ "$force" == "--force-stale" ]]; then
+      if wt_owner_is_live "$existing"; then
+        release_lock
+        wt_fail "Refusing --force-stale: owner is still live (heartbeat within TTL).
+  owner: $existing
+  Have that agent release, wait for TTL expiry (KALSHI_OWNER_STALE_SECONDS, default 12h),
+  or only after confirming abandonment lower TTL for one reclaim:
+    KALSHI_OWNER_STALE_SECONDS=0 npm run worktree:own -- release --force-stale"
+      fi
       rm -f "$owner_file"
       release_lock
       echo "✅ Ownership force-cleared (stale)"

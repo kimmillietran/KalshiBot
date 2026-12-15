@@ -51,8 +51,9 @@ if [[ -n "$SHARED" ]]; then
   cat > data/local-private-LAYOUT.md <<EOF
 # Private data layout
 
-- Shared inputs (read-only intent): \`$SHARED\`
+- Shared inputs (**read-only by convention**, not filesystem RO): \`$SHARED\`
   - Linked as \`data/local-private-shared\` and compatibility \`data/local-private\`
+  - Existing runners that still write under \`data/local-private/\` can mutate the shared tree — prefer \`local-private-out/\` for new work.
 - Mutable outputs for **this worktree only**: \`data/local-private-out/\`
 - Scratch: \`data/tmp-worktree/\`
 
@@ -60,6 +61,7 @@ Rules:
 - Do not overwrite shared \`LATEST\` pointers from concurrent agents.
 - Publish reports with atomic \`mv\` into \`local-private-out/<study>/<run-id>/\`.
 - Keep credentials and licensed data gitignored.
+- No mechanical lock makes the shared tree immutable; agent compliance + separate outs are the control.
 EOF
   echo "✅ Private layout ready"
   echo "   shared: $SHARED"

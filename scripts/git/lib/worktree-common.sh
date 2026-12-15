@@ -148,18 +148,43 @@ wt_owner_is_live() {
   return 0
 }
 
+# Parse `git worktree list --porcelain` (safe with spaces in paths).
+# Prints: path<TAB>branch (branch empty when detached).
+wt_worktree_entries() {
+  local dir="${1:-.}"
+  git -C "$dir" worktree list --porcelain | awk '
+    BEGIN { path=""; branch="" }
+    /^worktree / { if (path != "") print path "\t" branch; path=substr($0, 10); branch="" }
+    /^branch refs\/heads\// { branch=substr($0, 20) }
+    /^detached/ { branch="" }
+    END { if (path != "") print path "\t" branch }
+  '
+}
+
 wt_branch_checked_out_elsewhere() {
   local branch="$1"
   local top="$2"
-  local line wt_path wt_branch
-  while IFS= read -r line; do
-    wt_path="$(echo "$line" | awk '{print $1}')"
-    wt_branch="$(echo "$line" | sed -n 's/.*\[\([^]]*\)\].*/\1/p')"
-    if [[ -n "$wt_branch" && "$wt_branch" == "$branch" && "$wt_path" != "$top" ]]; then
+  local dir="${3:-.}"
+  local wt_path wt_branch top_p
+  # `$top` may be a planned bootstrap path that does not exist yet.
+  if [[ -d "$top" ]]; then
+    top_p="$(cd "$top" && pwd -P)"
+  else
+    top_p="$top"
+  fi
+  while IFS=$'\t' read -r wt_path wt_branch; do
+    [[ -n "$wt_path" ]] || continue
+    local wt_p
+    if [[ -d "$wt_path" ]]; then
+      wt_p="$(cd "$wt_path" && pwd -P)"
+    else
+      wt_p="$wt_path"
+    fi
+    if [[ -n "$wt_branch" && "$wt_branch" == "$branch" && "$wt_p" != "$top_p" ]]; then
       echo "$wt_path"
       return 0
     fi
-  done < <(git worktree list)
+  done < <(wt_worktree_entries "$dir")
   return 1
 }
 

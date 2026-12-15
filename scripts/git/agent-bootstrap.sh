@@ -77,56 +77,47 @@ if [[ -d "$path" ]]; then
 Remove it only after confirming no other agent owns it."
   fi
 else
-  # Refuse to steal a branch already checked out elsewhere.
-  elsewhere="$(git -C "$PRIMARY" worktree list | awk -v b="[$BRANCH]" '$0 ~ b {print $1; exit}')"
-  if [[ -n "$elsewhere" && "$elsewhere" != "$path" ]]; then
+  # Refuse to steal a branch already checked out elsewhere (exact branch match).
+  elsewhere="$(wt_branch_checked_out_elsewhere "$BRANCH" "$path" "$PRIMARY" || true)"
+  if [[ -n "$elsewhere" ]]; then
     wt_fail "Branch $BRANCH is already checked out at:
   $elsewhere
 Move that agent or choose a different branch. Refusing to steal the checkout."
   fi
-  git -C "$PRIMARY" worktree add -B "$BRANCH" "$path" "$START_POINT"
+
+  # Never use `worktree add -B` — that resets an existing branch tip.
+  if git -C "$PRIMARY" show-ref --verify --quiet "refs/heads/$BRANCH"; then
+    tip="$(git -C "$PRIMARY" rev-parse "$BRANCH")"
+    start_oid="$(git -C "$PRIMARY" rev-parse "$START_POINT^{commit}" 2>/dev/null || true)"
+    if [[ -n "$start_oid" && "$tip" != "$start_oid" ]]; then
+      wt_warn "Local branch $BRANCH exists at $tip (start-point resolves to ${start_oid}).
+  Attaching the existing tip without resetting. Pass a new --branch to create from --start-point."
+    fi
+    git -C "$PRIMARY" worktree add "$path" "$BRANCH"
+  else
+    git -C "$PRIMARY" worktree add -b "$BRANCH" "$path" "$START_POINT"
+  fi
 fi
 
 cd "$path"
 printf '%s\n' "$BRANCH" > .worktree-branch
-KALSHI_AGENT_ID="${KALSHI_AGENT_ID:-bootstrap-$$}" bash "$SCRIPT_DIR/agent-own.sh" acquire
 
-# Private data: shared RO inputs + worktree-specific mutable outs (no multi-GB copy).
-mkdir -p data
-shared_private=""
-for cand in \
-  "$DESKTOP/kalshi-builder1/data/local-private" \
-  "$PRIMARY/data/local-private"
-do
-  if [[ -d "$cand" ]]; then
-    shared_private="$(cd "$cand" && pwd -P)"
-    break
-  fi
-done
-if [[ -n "$shared_private" ]]; then
-  if [[ ! -e data/local-private-shared ]]; then
-    ln -sfn "$shared_private" data/local-private-shared
-  fi
-  mkdir -p data/local-private-out
-  mkdir -p data/tmp-worktree
-  if [[ ! -e data/local-private ]]; then
-    # Prefer shared symlink for read path compatibility with existing scripts.
-    ln -sfn "$shared_private" data/local-private
-  fi
-  cat > data/local-private-LAYOUT.md <<EOF
-# Private data layout (this worktree)
-
-- \`local-private-shared\` → read-only shared inputs (symlink): \`$shared_private\`
-- \`local-private\` → compatibility symlink to shared inputs (do not write LATEST/reports here from concurrent agents)
-- \`local-private-out/\` → **this worktree's mutable outputs** (reports, path-char, extracts)
-- \`tmp-worktree/\` → scratch only for this checkout
-
-Never overwrite another worktree's \`LATEST\` pointers. Publish with atomic renames into \`local-private-out/\`.
-EOF
+# Ownership: keep a stable id the caller can reuse. Do not acquire as a throwaway
+# bootstrap-$$ and then tell the caller to acquire under a different id.
+if [[ -z "${KALSHI_AGENT_ID:-}" ]]; then
+  KALSHI_AGENT_ID="bootstrap-${SLUG}-$$"
+  export KALSHI_AGENT_ID
+  wt_warn "KALSHI_AGENT_ID unset; acquired as $KALSHI_AGENT_ID (export this id for later preflight)."
 fi
+export KALSHI_AGENT_ID
+bash "$SCRIPT_DIR/agent-own.sh" acquire
+
+# Private data: shared RO-by-convention inputs + worktree-specific mutable outs.
+bash "$SCRIPT_DIR/private-data-layout.sh" || true
 
 echo "✅ Bootstrap complete"
 echo "   cd $path"
-echo "   export KALSHI_AGENT_ID=${KALSHI_AGENT_ID:-}"
+echo "   export KALSHI_AGENT_ID=$KALSHI_AGENT_ID"
 echo "   npm run worktree:preflight -- --expect-root $path --expect-branch $BRANCH --require-owner"
 echo "   # Cursor: move agent root to $path before edits"
+echo "   # Ownership already acquired for $KALSHI_AGENT_ID — do not re-acquire under a different id."

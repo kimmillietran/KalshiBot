@@ -43,6 +43,17 @@ if [[ -n "$elsewhere" ]]; then
 Use that worktree (or bootstrap a different branch). Do not reassign across agents."
 fi
 
+# Refuse assign while another live agent owns this checkout.
+owner_line="$(wt_read_owner)"
+if [[ -n "$owner_line" ]] && wt_owner_is_live "$owner_line"; then
+  owner_id="$(echo "$owner_line" | awk -F'|' '{print $1}')"
+  self_id="${KALSHI_AGENT_ID:-}"
+  if [[ -z "$self_id" || "$self_id" != "$owner_id" ]]; then
+    wt_fail "Checkout owned by live agent '$owner_id'.
+  export KALSHI_AGENT_ID=$owner_id to continue as that owner, or use another worktree."
+  fi
+fi
+
 current="$(wt_current_branch)"
 if [[ -n "$current" && "$current" != "$branch" ]]; then
   wt_fail "Current checkout is '$current' but assign requested '$branch'.

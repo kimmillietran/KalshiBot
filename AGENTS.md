@@ -23,11 +23,11 @@ Existing guards (kept): `worktree:assign`, `pre-commit-worktree-guard.sh`.
 Added fail-closed controls: `worktree:bootstrap`, `worktree:own`, `worktree:preflight`, `worktree:private-layout`.
 
 ```bash
+export KALSHI_AGENT_ID=<unique>   # set BEFORE bootstrap so ownership matches preflight
 npm run worktree:bootstrap -- --slug <unique> --branch feature/<branch> --start-point origin/<base>
-cd <dedicated-path>          # must equal Cursor agent root
-export KALSHI_AGENT_ID=<unique>
-npm run worktree:own -- acquire
+cd <dedicated-path>               # must equal Cursor agent root
+# Ownership already acquired for $KALSHI_AGENT_ID — do not re-acquire under a different id.
 npm run worktree:preflight -- --expect-root "$PWD" --expect-branch feature/<branch> --require-owner
 ```
 
-**Never** `git stash` across concurrent agents (stash is shared via `git-common-dir`). **Never** auto-checkout “my branch” after a preflight failure in a foreign tree. Write research outputs to `data/local-private-out/`, not a shared `LATEST` pointer.
+**Never** `git stash` across concurrent agents (stash is shared via `git-common-dir`). **Never** auto-checkout “my branch” after a preflight failure in a foreign tree. Write research outputs to `data/local-private-out/`, not a shared `LATEST` pointer. Shared `data/local-private` is RO **by convention** only.

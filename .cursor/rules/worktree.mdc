@@ -25,6 +25,7 @@ Full root-cause notes: `docs/worktree-isolation.md`.
 ## Session start (required — fail-closed)
 
 ```bash
+export KALSHI_AGENT_ID=<unique-agent-id>   # BEFORE bootstrap
 # Prefer bootstrap for a new concurrent milestone (creates dedicated path):
 npm run worktree:bootstrap -- \
   --slug <pr-or-milestone-slug> \
@@ -33,13 +34,13 @@ npm run worktree:bootstrap -- \
   --builder 1
 
 cd /ABS/PATH/printed/by/bootstrap   # must match Cursor agent root
-export KALSHI_AGENT_ID=<unique-agent-id>
-npm run worktree:own -- acquire
+# Ownership already acquired — do not re-acquire under a different id.
 npm run worktree:preflight -- --expect-root "$PWD" --expect-branch feature/<branch> --require-owner
-npm run worktree:private-layout   # research agents with local-private data
+npm run worktree:private-layout   # research agents; outs → data/local-private-out/
 ```
 
 If preflight fails: **stop**. Do not auto-checkout your branch in a shared tree.
+`--force-stale` refuses live owners; reclaim abandoned locks only after TTL expiry or `KALSHI_OWNER_STALE_SECONDS=0` when confirmed abandoned.
 
 ## Existing guards (still required)
 
