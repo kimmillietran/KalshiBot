@@ -84,6 +84,12 @@ check "porcelain-entries" bash -c "
   source '$SCRIPT_DIR/lib/worktree-common.sh'
   wt_worktree_entries '$ROOT' | grep -q \$'\t'
 "
+check "porcelain-branch-offset" bash -c "
+  source '$SCRIPT_DIR/lib/worktree-common.sh'
+  cur=\$(git -C '$ROOT' branch --show-current)
+  hit=\$(wt_worktree_entries '$ROOT' | awk -F \$'\t' -v b=\"\$cur\" '\$2==b {print \$2; exit}')
+  [[ \"\$hit\" == \"\$cur\" ]]
+"
 
 # --- Disposable bootstrap regressions (linked to this repo's common dir) ---
 PRIMARY="$(cd "$ROOT" && cd "$(git rev-parse --git-common-dir)/.." && pwd -P)"

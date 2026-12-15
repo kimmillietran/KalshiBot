@@ -155,7 +155,8 @@ wt_worktree_entries() {
   git -C "$dir" worktree list --porcelain | awk '
     BEGIN { path=""; branch="" }
     /^worktree / { if (path != "") print path "\t" branch; path=substr($0, 10); branch="" }
-    /^branch refs\/heads\// { branch=substr($0, 20) }
+    # "branch refs/heads/" is 18 chars; name starts at awk index 19 (1-based).
+    /^branch refs\/heads\// { branch=substr($0, 19) }
     /^detached/ { branch="" }
     END { if (path != "") print path "\t" branch }
   '
