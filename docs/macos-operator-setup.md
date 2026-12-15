@@ -1,8 +1,12 @@
 # macOS operator setup (M12.1I)
 
-Cross-platform KalshiBot operator workflows. TypeScript under `scripts/operator/`
-is the single source of truth. Bash launchers are thin; Windows PowerShell
-launchers remain as thin compatibility wrappers.
+Cross-platform KalshiBot **operator / capture credential** workflows. TypeScript under
+`scripts/operator/` is the single source of truth for those launchers. Bash launchers
+are thin; Windows PowerShell launchers remain as thin compatibility wrappers.
+
+For general development, worktrees, and research CLIs, start with
+[`development.md`](development.md) and the root [`README.md`](../README.md). This file
+is specialized for authenticated operator machines — not the default agent onboarding path.
 
 ## 1. Install Node.js and npm
 
