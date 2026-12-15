@@ -1,54 +1,56 @@
 #!/usr/bin/env bash
+# Assign the current linked worktree to exactly one feature/review branch.
+# Writes .worktree-branch (gitignored). Extended to share helpers with preflight.
 set -euo pipefail
 
-top="$(git rev-parse --show-toplevel)"
-branch="${1:-$(git branch --show-current)}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/worktree-common.sh
+source "$SCRIPT_DIR/lib/worktree-common.sh"
+
+top="$(wt_toplevel)"
+top_p="$(cd "$top" && pwd -P)"
+branch="${1:-$(wt_current_branch)}"
 
 if [[ -z "$branch" ]]; then
-  echo "❌ No branch specified and none checked out."
-  echo "Usage: npm run worktree:assign -- <branch>"
-  echo "  Builder:  feature/m6.XXy-milestone-slug"
-  echo "  Review:   review/pr-id  or  fix/short-description"
-  exit 1
+  wt_fail "No branch specified and none checked out.
+Usage: npm run worktree:assign -- <branch>
+  Builder:  feature/m6.XXy-milestone-slug
+  Review:   review/pr-id  or  fix/short-description"
 fi
 
-branch_allowed() {
-  local worktree_path="$1"
-  local name="$2"
+if ! wt_path_allowed_for_assign "$top_p"; then
+  wt_fail "Assign branches only from kalshi-builder1..4 (or kalshi-builderN-<slug>), or kalshi-review.
+  toplevel: $top_p"
+fi
 
-  case "$worktree_path" in
-    *kalshi-builder1*|*kalshi-builder2*|*kalshi-builder3*|*kalshi-builder4*)
-      [[ "$name" == feature/* ]]
-      ;;
-    *kalshi-review*)
-      [[ "$name" == review/* || "$name" == fix/* ]]
-      ;;
-    *)
-      return 1
-      ;;
-  esac
-}
+role="$(wt_role_for_path "$top_p")"
+if [[ "$role" == "primary" || "$role" == "unknown" ]]; then
+  wt_fail "Cannot assign in role='$role' at $top_p"
+fi
 
-case "$top" in
-  *kalshi-builder1*|*kalshi-builder2*|*kalshi-builder3*|*kalshi-builder4*|*kalshi-review*)
-    if ! branch_allowed "$top" "$branch"; then
-      case "$top" in
-        *kalshi-review*)
-          echo "❌ Review worktree requires review/* or fix/* (got: $branch)"
-          ;;
-        *)
-          echo "❌ Builder worktrees require feature/* (got: $branch)"
-          ;;
-      esac
-      exit 1
-    fi
-    ;;
-  *)
-    echo "❌ Assign branches only from kalshi-builder1, kalshi-builder2, kalshi-builder3, kalshi-builder4, or kalshi-review."
-    exit 1
-    ;;
-esac
+if ! wt_branch_allowed_for_role "$role" "$branch"; then
+  if [[ "$role" == "review" ]]; then
+    wt_fail "Review worktree requires review/* or fix/* (got: $branch)"
+  fi
+  wt_fail "Builder worktrees require feature/* (got: $branch)"
+fi
 
-printf '%s\n' "$branch" > "$top/.worktree-branch"
+# Refuse assigning a branch that is live in a different worktree.
+elsewhere="$(wt_branch_checked_out_elsewhere "$branch" "$top_p" || true)"
+if [[ -n "$elsewhere" ]]; then
+  wt_fail "Branch '$branch' is already checked out in another worktree:
+  $elsewhere
+Use that worktree (or bootstrap a different branch). Do not reassign across agents."
+fi
+
+current="$(wt_current_branch)"
+if [[ -n "$current" && "$current" != "$branch" ]]; then
+  wt_fail "Current checkout is '$current' but assign requested '$branch'.
+Check out the branch in THIS worktree first (only if you exclusively own it), then re-run assign.
+Refusing to git checkout automatically — that is how concurrent agents clobber each other."
+fi
+
+printf '%s\n' "$branch" > "$(wt_assignment_file)"
 echo "✅ Assigned worktree to branch: $branch"
-echo "   $(git rev-parse --show-toplevel)"
+echo "   $top_p"
+echo "   Next: npm run worktree:own -- acquire && npm run worktree:preflight"

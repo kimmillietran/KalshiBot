@@ -1,99 +1,70 @@
 ---
-description: Git worktree isolation — one worktree, one branch, one milestone; no merge branches
+description: Git worktree isolation — one absolute checkout, one branch, one agent; fail-closed preflight
 alwaysApply: true
 ---
 
-# Worktree isolation
+# Worktree isolation (concurrent agents)
 
-Parallel milestones conflict when agents share paths or integration branches. Worktrees isolate **checkouts**, not **overlapping files**. Follow this policy on every task.
+Parallel milestones conflict when agents share **mutable working directories** or
+switch branches inside another agent’s checkout. Linked Git worktrees isolate
+checkouts; they do **not** stop an agent from `cd`’ing into the wrong path.
+
+Full root-cause notes: `docs/worktree-isolation.md`.
 
 ## Worktree map
 
-| Worktree | Path | Purpose | Allowed branches |
+| Worktree | Path pattern | Purpose | Allowed branches |
 | --- | --- | --- | --- |
 | Primary | `KalshiBot` | Dev server / read-only | `main` only — **no commits** |
-| Builder 1 | `kalshi-builder1` | Feature milestones | `feature/*` |
-| Builder 2 | `kalshi-builder2` | Feature milestones | `feature/*` |
-| Builder 3 | `kalshi-builder3` | Feature milestones | `feature/*` |
-| Builder 4 | `kalshi-builder4` | Feature milestones | `feature/*` |
+| Builder N | `kalshi-builder1` … `kalshi-builder4` | Long-lived builder slots | `feature/*` |
+| Builder dedicated | `kalshi-builderN-<slug>` | **One live PR / agent** | `feature/*` |
 | Review | `kalshi-review` | PR review + bugfixes | `review/*`, `fix/*` |
 
-## Session start (required)
+**Never** put two concurrent implementation agents in the same absolute directory.
 
-Before any edit or git command:
-
-```bash
-cd C:/Users/Kimmillie/kalshi-builder1   # or builder2/3/4; kalshi-review for review/bugfix work
-git rev-parse --show-toplevel
-git branch --show-current
-git status --short
-npm run worktree:assign -- <branch>
-```
-
-Abort if the prompt's worktree name does not match `show-toplevel`, or if the branch does not match the task.
-
-## Branch assignment
-
-Each worktree keeps a local `.worktree-branch` file (gitignored). Pre-commit **blocks** commits when the current branch differs from that file.
+## Session start (required — fail-closed)
 
 ```bash
-# Builder milestone
-npm run worktree:assign -- feature/m6.24c-strategy-leaderboard
+# Prefer bootstrap for a new concurrent milestone (creates dedicated path):
+npm run worktree:bootstrap -- \
+  --slug <pr-or-milestone-slug> \
+  --branch feature/<branch> \
+  --start-point origin/<base> \
+  --builder 1
 
-# Review / bugfix (use kalshi-review)
-npm run worktree:assign -- fix/raw-ticker-ui-leak
+cd /ABS/PATH/printed/by/bootstrap   # must match Cursor agent root
+export KALSHI_AGENT_ID=<unique-agent-id>
+npm run worktree:own -- acquire
+npm run worktree:preflight -- --expect-root "$PWD" --expect-branch feature/<branch> --require-owner
+npm run worktree:private-layout   # research agents with local-private data
 ```
 
-Re-run when switching branches in the same worktree.
+If preflight fails: **stop**. Do not auto-checkout your branch in a shared tree.
 
-## Review and bugfix workflow
+## Existing guards (still required)
 
-Bugfixes and PR review fixes belong in **`kalshi-review`**, not builder worktrees.
-
-```bash
-cd C:/Users/Kimmillie/kalshi-review
-git fetch origin
-git checkout -B fix/short-description origin/main
-npm run worktree:assign -- fix/short-description
-```
-
-For fixes on an open PR branch:
-
-```bash
-git checkout -B review/m6.24c-pr-fixes origin/feature/m6.24c-strategy-leaderboard
-npm run worktree:assign -- review/m6.24c-pr-fixes
-```
+- `npm run worktree:assign -- <branch>` → `.worktree-branch`
+- `scripts/git/pre-commit-worktree-guard.sh` → blocks bad commits (install via `npm run worktree:install-hooks`)
 
 ## Forbidden
 
-- Commits from `KalshiBot` (primary worktree)
-- Bugfixes in `kalshi-builder1` / `kalshi-builder2` / `kalshi-builder3` / `kalshi-builder4` — use `kalshi-review`
-- `git checkout main` inside a builder worktree (`main` is checked out in the primary worktree)
-- `git merge`, `git cherry-pick`, or development on `merge/*` branches
-- Reusing another builder's branch
-- `git reset --hard` unless recovering from a confirmed mistake
+- Commits from `KalshiBot` (primary)
+- Two agents using `kalshi-builder1` (or any single path) at once
+- `git checkout` / `git switch` / `git rebase` in another agent’s worktree
+- Bugfixes in builder slots — use `kalshi-review`
+- `git checkout main` inside a builder worktree
+- `git merge` / `cherry-pick` on `merge/*` development branches
+- `git stash` / `stash pop` across concurrent agents (stash is **shared** via git-common-dir)
+- Overwriting shared `data/local-private/**/LATEST` from concurrent writers
 
-## Starting a milestone (builders)
+## Private data
 
-```bash
-cd C:/Users/Kimmillie/kalshi-builder1   # or builder2, builder3, builder4
-git fetch origin
-git checkout -B feature/m6.XXy-slug origin/main
-npm run worktree:assign -- feature/m6.XXy-slug
-```
-
-If the milestone depends on an unmerged branch, branch from that **named feature branch**, not a `merge/*` branch.
-
-## Overlapping milestones
-
-When parallel milestones touch the same modules:
-
-1. Merge foundation milestones to `main` before starting dependents.
-2. Rebase downstream feature branches onto updated `main`.
-3. Keep file ownership in the prompt (only paths for the current milestone).
+- Shared RO inputs via symlink (no multi-GB copies by default)
+- Mutable outputs only under `data/local-private-out/` for **this** worktree
+- See `npm run worktree:private-layout`
 
 ## Commit scope
 
-- One task per branch
+- One task per branch / one agent per absolute checkout
 - Stage only files for that task
 - Do not merge — open a PR instead

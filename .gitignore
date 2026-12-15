@@ -93,3 +93,13 @@ data/research-results/external-kalshi-data-audit/causal-path-characterization-v0
 
 data/external-samples/cryptostruct/coinbase-btc-usd/
 data/external-samples/cryptostruct/benchmark/
+
+.worktree-owner
+.worktree-agent.lock/
+data/local-private-out/
+data/tmp-worktree/
+
+data/local-private-LAYOUT.md
+data/local-private
+data/local-private-shared
+docs/worktree-ownership-map.local.md
