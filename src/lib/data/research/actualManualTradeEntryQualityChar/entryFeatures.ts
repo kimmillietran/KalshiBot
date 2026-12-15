@@ -1,5 +1,6 @@
 import {
   asOfQuote,
+  quotesForWindow,
   signedMarkCents,
   type PathQuote,
 } from "@/lib/data/research/actualManualTradePathChar/pathMetrics";
@@ -140,9 +141,13 @@ export function forwardExcursionsFromEntry(input: {
     let mae: number | null = null;
     let endMark: number | null = null;
     let valid = 0;
-    for (const q of input.quotes) {
-      if (q.timestampMs < input.entryMs) continue;
-      if (q.timestampMs > endMs) break;
+    // Seed prevailing as-of quote at entry (change-BBO carry), matching path-char windowing.
+    const window = quotesForWindow({
+      quotes: input.quotes,
+      startMs: input.entryMs,
+      endMs,
+    });
+    for (const q of window) {
       const mark = signedMarkCents(input.direction, input.entryCents, q);
       if (mark == null) continue;
       valid += 1;
@@ -150,9 +155,8 @@ export function forwardExcursionsFromEntry(input: {
       if (mae == null || mark < mae) mae = mark;
       endMark = mark;
     }
-    // As-of at horizon end if last event earlier
     const asOf = asOfQuote(input.quotes, endMs);
-    if (asOf && asOf.timestampMs >= input.entryMs) {
+    if (asOf) {
       const mark = signedMarkCents(input.direction, input.entryCents, asOf);
       if (mark != null) {
         endMark = mark;

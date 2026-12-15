@@ -155,6 +155,48 @@ describe("actualManualTradeEntryQualityChar", () => {
     expect(c.sideTrendAlignment).toBe(1);
   });
 
+  it("forward excursions seed prevailing quote at entry on quiet books", () => {
+    const quotes: PathQuote[] = [
+      {
+        timestampMs: 4_000,
+        yesBidCents: 60,
+        yesAskCents: 61,
+        yesBidSize: 5,
+        yesAskSize: 5,
+        failClosed: false,
+      },
+      {
+        timestampMs: 20_000,
+        yesBidCents: 51,
+        yesAskCents: 52,
+        yesBidSize: 5,
+        yesAskSize: 5,
+        failClosed: false,
+      },
+    ];
+    const fwd15 = forwardExcursionsFromEntry({
+      direction: "long",
+      entryCents: 50,
+      entryMs: 5_000,
+      holdEndMs: 120_000,
+      quotes,
+      horizonsMs: [15_000],
+    });
+    expect(fwd15["15000ms"]!.mfeCents).toBe(10);
+    expect(fwd15["15000ms"]!.maeCents).toBe(10);
+
+    const fwd30 = forwardExcursionsFromEntry({
+      direction: "long",
+      entryCents: 50,
+      entryMs: 5_000,
+      holdEndMs: 120_000,
+      quotes,
+      horizonsMs: [30_000],
+    });
+    expect(fwd30["30000ms"]!.mfeCents).toBe(10);
+    expect(fwd30["30000ms"]!.maeCents).toBe(1);
+  });
+
   it("forward excursions do not look past hold end", () => {
     const quotes: PathQuote[] = [
       {

@@ -1,6 +1,6 @@
 # Actual Manual Trade Entry Quality Characterization v0
 
-**Study id:** `actual-manual-trade-entry-quality-char-v0`  
+**Study id:** `actual-manual-trade-entry-quality-char-v0`
 **Status:** exploratory / do-not-promote (December cohort already examined)
 
 ## Question

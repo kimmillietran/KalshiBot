@@ -446,6 +446,19 @@ def side_align(direction: str, ema9, ema21) -> int | None:
     return -1 if bullish else 1
 
 
+def quotes_for_window(quotes: list[tuple], start_ms: int, end_ms: int) -> list[tuple]:
+    """Prevailing as-of at start_ms plus in-window changes (same semantics as path-char)."""
+    seed = as_of_quote(quotes, start_ms)
+    out: list[tuple] = []
+    if seed:
+        out.append((start_ms, seed[1], seed[2], seed[3], seed[4], seed[5]))
+    for q in quotes:
+        if q[0] <= start_ms or q[0] > end_ms:
+            continue
+        out.append(q)
+    return out
+
+
 def forward_excursions(direction: str, entry_cents: int, entry_ms: int, hold_end: int, quotes: list[tuple]):
     out = {}
     for h in HORIZONS:
@@ -453,11 +466,7 @@ def forward_excursions(direction: str, entry_cents: int, entry_ms: int, hold_end
         censored = entry_ms + h > hold_end
         mfe = mae = end_mark = None
         valid = 0
-        for q in quotes:
-            if q[0] < entry_ms:
-                continue
-            if q[0] > end_ms:
-                break
+        for q in quotes_for_window(quotes, entry_ms, end_ms):
             mark = signed_mark(direction, entry_cents, q)
             if mark is None:
                 continue
@@ -466,7 +475,7 @@ def forward_excursions(direction: str, entry_cents: int, entry_ms: int, hold_end
             mae = mark if mae is None or mark < mae else mae
             end_mark = mark
         asof = as_of_quote(quotes, end_ms)
-        if asof and asof[0] >= entry_ms:
+        if asof:
             mark = signed_mark(direction, entry_cents, asof)
             if mark is not None:
                 end_mark = mark
