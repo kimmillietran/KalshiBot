@@ -3,8 +3,8 @@
 Last reconciled against `main` including merges of **PR #144** (intrabar timescale path-char),
 **PR #146** (manual-trade hybrid pilot), **PR #147** (actual path-char), **PR #148**
 (worktree isolation), **PR #150** (exit-policy compare), **PR #151** (partial profit),
-and **PR #152** (entry-quality char). Open PRs are noted separately and are **not** shipped
-capabilities until merged.
+**PR #152** (entry-quality char), and **PR #153** (manual-trade validation readiness).
+Open PRs are noted separately and are **not** shipped capabilities until merged.
 
 This file is the living index. Frozen memos under `docs/research/*.md` and historical
 `docs/prs/*` remain evidence — do not rewrite their empirics; add superseded notices instead.
@@ -82,7 +82,7 @@ indicators/exits on the Dec cohort. Do not imply profitability.
 - **Disposition:** Insufficient incremental benefit vs simpler exits on this cohort.
   **Do not promote.** Phase closed for further PP variants.
 
-### Manual-trade validation readiness v0 — **Pending PR** (closeout / spec only)
+### Manual-trade validation readiness v0 — **Available on main** (closeout / spec only)
 
 - **Question:** Close Dec exploratory work; preregister holdout + session-review workflow
   without new empirics or downloads.
@@ -92,6 +92,21 @@ indicators/exits on the Dec cohort. Do not imply profitability.
   `manual-trade-holdout-download-inventory-v0.md`,
   `manual-trade-prospective-session-review-v0.md`
 - **Limits:** No holdout evaluation yet; no purchases; local TradesViz has no outside-Dec dates
+
+### Distressed contract recovery & bounded averaging-down v0 — **Pending PR** (exploratory / do-not-promote)
+
+- **Question:** Do deeply discounted YES/NO asks exhibit executable bid recoveries that
+  justify small incremental acquisition cost? Does +1/+2 averaging-down on actual open
+  positions at held-side bid ≤2¢ improve incremental EV vs matched no-add?
+- **Impl:** `src/lib/data/research/distressedContractRecovery/`,
+  `npm run research:distressed-contract-recovery`
+- **Frozen docs (Project store):** `distressed-contract-recovery-frozen-spec-v0.md`,
+  `distressed-contract-recovery-data-audit-v0.md`
+- **Outs:** private `data/local-private-out/distressed-contract-recovery-v0/` only
+- **Cloud verdict (no private mount):** **Insufficient data or execution fidelity**
+- **Limits:** SPENT Dec 6–11 only; holdout UTC 12–14 forbidden; sub-cent preserved in
+  study-local quotes (shared `Math.round` cents adapter not used); no threshold search;
+  M17 settlement-state stays paused; lowering average entry alone is not success
 
 ### Intrabar timescale path characterization v0 — **Available on main** (do-not-promote)
 
@@ -155,10 +170,9 @@ indicators/exits on the Dec cohort. Do not imply profitability.
 
 | PR | Topic | Doc rule |
 | --- | --- | --- |
-| **#147** | Actual Manual Trade Path Characterization v0 | Do not document as shipped until merged |
-| **#148** | Concurrent agent worktree isolation (fail-closed preflight) | Operational docs may describe intent; scripts may be absent on `main` |
+| Distressed recovery v0 | Distressed contract recovery & bounded averaging-down | Pending — do not document as shipped until merged |
 
-Re-check with `gh pr view` before asserting availability.
+Re-check with `gh pr view` / forge tools before asserting availability.
 
 ## Authorized vs merely proposed
 
