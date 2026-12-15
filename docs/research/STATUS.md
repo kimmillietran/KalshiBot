@@ -1,8 +1,9 @@
 # Research status (canonical)
 
-Last reconciled against `main` including merges of **PR #144** (intrabar timescale path-char)
-and **PR #146** (manual-trade hybrid pilot). Open PRs are noted separately and are **not**
-shipped capabilities until merged.
+Last reconciled against `main` including merges of **PR #144** (intrabar timescale path-char),
+**PR #146** (manual-trade hybrid pilot), **PR #147** (actual path-char), and **PR #148**
+(worktree isolation). Open PRs are noted separately and are **not** shipped capabilities
+until merged.
 
 This file is the living index. Frozen memos under `docs/research/*.md` and historical
 `docs/prs/*` remain evidence — do not rewrite their empirics; add superseded notices instead.
@@ -43,6 +44,21 @@ Do not imply profitability.
 - **Limits:** Private local data; cross-clock alignment approximate; no live trading;
   extract presence ≠ join; quiet books allowed when temporally covered
 - **Further work:** Explicit milestones only (e.g. larger cohorts / path metrics PRs)
+
+### Actual manual-trade path characterization v0 — **Available on main** (exploratory)
+
+- **Question:** What did change-BBO do around actual Dec 6–11 fills (MFE/MAE, first passage, post-exit)?
+- **Impl:** `src/lib/data/research/actualManualTradePathChar/`,
+  `npm run research:actual-manual-trade-path-char`
+- **Limits:** Descriptive only; private artifacts; not live trading
+
+### Actual manual-trade exit-policy comparison v0 — **Pending PR** (exploratory)
+
+- **Question:** Would frozen exit policies (targets/stops/overlays) have changed outcomes vs actual exits?
+- **Impl:** `src/lib/data/research/actualManualTradeExitPolicyCompare/`,
+  `npm run research:actual-manual-trade-exit-policy-compare`
+- **Outputs:** `data/local-private-out/exit-policy-compare-v0/` (gitignored)
+- **Limits:** Intent-to-treat single-entry; no threshold search; not an established edge
 
 ### Intrabar timescale path characterization v0 — **Available on main** (do-not-promote)
 
