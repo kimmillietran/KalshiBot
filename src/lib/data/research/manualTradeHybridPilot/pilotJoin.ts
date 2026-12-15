@@ -2,6 +2,12 @@ import type { AdaptedBboEvent } from "./kalshiEyeBboAdapter";
 import { asOfQuote, KALSHI_EYE_CLOCK_NOTE } from "./kalshiEyeBboAdapter";
 import type { ExecutionEvent, PositionEpisode } from "./types";
 
+export type FillPathAlignNote =
+  | "no_path"
+  | "before_first_quote"
+  | "asof_ok"
+  | "asof_fail_closed";
+
 export type FillPathAlign = {
   executionId: string;
   executedAtMs: number;
@@ -13,10 +19,13 @@ export type FillPathAlign = {
   displayedAsk: number | null;
   displayedBidSize: number | null;
   displayedAskSize: number | null;
+  bidSizeKnown: boolean | null;
+  askSizeKnown: boolean | null;
   priceVsBidCents: number | null;
   priceVsAskCents: number | null;
   bookFailClosed: boolean | null;
-  note: string;
+  venueLagMs: number | null;
+  note: FillPathAlignNote;
 };
 
 export type EpisodePathJoin = {
@@ -35,6 +44,24 @@ export type EpisodePathJoin = {
   fills: FillPathAlign[];
   clockNote: typeof KALSHI_EYE_CLOCK_NOTE.limitation;
   disclaimer: string;
+};
+
+/** Join outcome for pilot validation — extract presence alone is never enough. */
+export type EpisodePathJoinStatus =
+  | "joined"
+  | "extract_missing"
+  | "fills_unaligned"
+  | "inadequate_coverage"
+  | "blocked-on-ke-research-or-extract";
+
+export type EpisodePathJoinEvaluation = {
+  pathStatus: EpisodePathJoinStatus;
+  temporallyAlignedFillCount: number;
+  unalignedFillCount: number;
+  asofOkFillCount: number;
+  failClosedFillCount: number;
+  pathCoversFirstFill: boolean;
+  reason: string;
 };
 
 const DISCLAIMER =
@@ -89,9 +116,12 @@ function alignFill(
       displayedAsk: null,
       displayedBidSize: null,
       displayedAskSize: null,
+      bidSizeKnown: null,
+      askSizeKnown: null,
       priceVsBidCents: null,
       priceVsAskCents: null,
       bookFailClosed: null,
+      venueLagMs: null,
       note: "no_path",
     };
   }
@@ -108,14 +138,21 @@ function alignFill(
       displayedAsk: null,
       displayedBidSize: null,
       displayedAskSize: null,
+      bidSizeKnown: null,
+      askSizeKnown: null,
       priceVsBidCents: null,
       priceVsAskCents: null,
       bookFailClosed: null,
+      venueLagMs: null,
       note: "before_first_quote",
     };
   }
   const bid = hit.quote.yesBidCents / 100;
   const ask = hit.quote.yesAskCents / 100;
+  const venueLagMs =
+    hit.quote.exchangeTimestampMs !== null
+      ? hit.quote.adapterTimestampMs - hit.quote.exchangeTimestampMs
+      : null;
   return {
     executionId: e.executionId,
     executedAtMs: e.executedAtMs,
@@ -125,11 +162,108 @@ function alignFill(
     asOfRecvMs: hit.quote.timestampMs,
     displayedBid: bid,
     displayedAsk: ask,
-    displayedBidSize: hit.quote.yesBidSize,
-    displayedAskSize: hit.quote.yesAskSize,
+    displayedBidSize: hit.bidSizeKnown ? hit.quote.yesBidSize : null,
+    displayedAskSize: hit.askSizeKnown ? hit.quote.yesAskSize : null,
+    bidSizeKnown: hit.bidSizeKnown,
+    askSizeKnown: hit.askSizeKnown,
     priceVsBidCents: Math.round(e.nativePrice * 100) - hit.quote.yesBidCents,
     priceVsAskCents: Math.round(e.nativePrice * 100) - hit.quote.yesAskCents,
     bookFailClosed: hit.quote.failClosed,
+    venueLagMs,
     note: hit.quote.failClosed ? "asof_fail_closed" : "asof_ok",
+  };
+}
+
+/**
+ * Join success requires genuine fill→path temporal alignment and coverage.
+ * Extract presence alone never yields `joined`.
+ */
+export function evaluateEpisodePathJoin(input: {
+  join: EpisodePathJoin;
+  keParquetPresent: boolean;
+  pathFirstRecvMs: number | null;
+}): EpisodePathJoinEvaluation {
+  if (!input.keParquetPresent) {
+    return {
+      pathStatus: "blocked-on-ke-research-or-extract",
+      temporallyAlignedFillCount: 0,
+      unalignedFillCount: input.join.fills.length,
+      asofOkFillCount: 0,
+      failClosedFillCount: 0,
+      pathCoversFirstFill: false,
+      reason: "Kalshi Eye parquet/extract not ready",
+    };
+  }
+  if (!input.join.pathAvailable || input.join.pathEventCount <= 0) {
+    return {
+      pathStatus: "extract_missing",
+      temporallyAlignedFillCount: 0,
+      unalignedFillCount: input.join.fills.length,
+      asofOkFillCount: 0,
+      failClosedFillCount: 0,
+      pathCoversFirstFill: false,
+      reason: "BBO extract missing or empty for ticker",
+    };
+  }
+
+  const asofOkFillCount = input.join.fills.filter((f) => f.note === "asof_ok").length;
+  const failClosedFillCount = input.join.fills.filter((f) => f.note === "asof_fail_closed").length;
+  const temporallyAlignedFillCount = asofOkFillCount + failClosedFillCount;
+  const unalignedFillCount = input.join.fills.length - temporallyAlignedFillCount;
+
+  const firstFillMs =
+    input.join.fills.length > 0
+      ? Math.min(...input.join.fills.map((f) => f.executedAtMs))
+      : null;
+  const pathCoversFirstFill =
+    firstFillMs !== null
+    && input.pathFirstRecvMs !== null
+    && input.pathFirstRecvMs <= firstFillMs;
+
+  if (unalignedFillCount > 0) {
+    return {
+      pathStatus: "fills_unaligned",
+      temporallyAlignedFillCount,
+      unalignedFillCount,
+      asofOkFillCount,
+      failClosedFillCount,
+      pathCoversFirstFill,
+      reason: `${unalignedFillCount} fill(s) lack as-of path alignment (before_first_quote/no_path)`,
+    };
+  }
+
+  if (!pathCoversFirstFill || input.join.pathEventCount < input.join.fills.length) {
+    return {
+      pathStatus: "inadequate_coverage",
+      temporallyAlignedFillCount,
+      unalignedFillCount,
+      asofOkFillCount,
+      failClosedFillCount,
+      pathCoversFirstFill,
+      reason:
+        "path does not cover the episode fill span (first quote after first fill, or too few events)",
+    };
+  }
+
+  if (asofOkFillCount < 1) {
+    return {
+      pathStatus: "inadequate_coverage",
+      temporallyAlignedFillCount,
+      unalignedFillCount,
+      asofOkFillCount,
+      failClosedFillCount,
+      pathCoversFirstFill,
+      reason: "all aligned fills are fail-closed books; no usable asof_ok quote",
+    };
+  }
+
+  return {
+    pathStatus: "joined",
+    temporallyAlignedFillCount,
+    unalignedFillCount,
+    asofOkFillCount,
+    failClosedFillCount,
+    pathCoversFirstFill,
+    reason: "all fills temporally aligned with usable asof_ok coverage",
   };
 }

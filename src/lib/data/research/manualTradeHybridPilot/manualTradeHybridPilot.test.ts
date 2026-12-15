@@ -1,16 +1,24 @@
 import { describe, expect, it } from "vitest";
 import {
+  accumulateExecutionPages,
   asOfQuote,
   bboRowToExecutableQuote,
   buildPositionEpisode,
   classifyFeeSource,
+  decidePublishLatest,
+  episodeOpenedInsidePilotWindow,
   episodesFromTradesVizSnapshot,
+  evaluateEpisodePathJoin,
   fillCashflow,
+  isBinaryEventSettlementPrice,
   joinEpisodeToBboPath,
+  loadLocalTradesVizConfig,
+  MANUAL_TRADE_HYBRID_PILOT_WINDOW,
   mapBtc15mSymbol,
   selectPilotEpisodes,
   sortBboEventsStable,
   toExecutionEvent,
+  TradesVizSnapshotError,
   type TradesVizExecutionRecord,
   type TradesVizTradeRecord,
 } from "./index";
@@ -390,5 +398,386 @@ describe("select + join", () => {
     expect(joined.continuationAfterExit).toBe(true);
     expect(joined.fills[0]!.note).toBe("asof_ok");
     expect(joined.disclaimer).toMatch(/not proof/i);
+    const evaluation = evaluateEpisodePathJoin({
+      join: joined,
+      keParquetPresent: true,
+      pathFirstRecvMs: path[0]!.quote.timestampMs,
+    });
+    expect(evaluation.pathStatus).toBe("joined");
+    expect(evaluation.asofOkFillCount).toBeGreaterThanOrEqual(1);
+  });
+
+  it("does not pass join validation on extract presence alone", () => {
+    const trade: TradesVizTradeRecord = {
+      trade_id: "LATE",
+      symbol: "BTC15M Dec 10, 2026 20:30 30",
+      side: "long",
+      opened_at: "2026-12-11T01:20:55Z",
+      closed_at: "2026-12-11T01:21:10Z",
+      base_net_pnl: "0.04",
+    };
+    const ep = buildPositionEpisode(trade, [
+      toExecutionEvent(
+        exec({
+          execution_id: "late-a",
+          trade_id: "LATE",
+          executed_at: "2026-12-11T01:20:55Z",
+          side: "buy",
+          quantity: "1",
+          native_price: "0.72",
+        }),
+        { snapshotId: "snap" },
+      ),
+      toExecutionEvent(
+        exec({
+          execution_id: "late-b",
+          trade_id: "LATE",
+          executed_at: "2026-12-11T01:21:10Z",
+          side: "sell",
+          quantity: "1",
+          native_price: "0.76",
+        }),
+        { snapshotId: "snap" },
+      ),
+    ]);
+    // Path exists but all quotes are after both fills → before_first_quote.
+    const latePath = sortBboEventsStable([
+      bboRowToExecutableQuote(
+        {
+          ts_recv: "2026-12-11T01:22:00Z",
+          ts_venue: "2026-12-11T01:22:00Z",
+          ticker: "KXBTC15M-26DEC102030-30",
+          yes_bid: 0.75,
+          yes_ask: 0.76,
+          yes_bid_size: 8,
+          yes_ask_size: 8,
+        },
+        { sourceOrdinal: 0 },
+      ),
+    ]);
+    const join = joinEpisodeToBboPath(ep, latePath);
+    expect(join.pathAvailable).toBe(true);
+    expect(join.fills.every((f) => f.note === "before_first_quote")).toBe(true);
+    const evaluation = evaluateEpisodePathJoin({
+      join,
+      keParquetPresent: true,
+      pathFirstRecvMs: latePath[0]!.quote.timestampMs,
+    });
+    expect(evaluation.pathStatus).toBe("fills_unaligned");
+  });
+
+  it("rejects all-fail-closed alignment as inadequate coverage", () => {
+    const trade: TradesVizTradeRecord = {
+      trade_id: "FC",
+      symbol: "BTC15M Dec 10, 2026 20:30 30",
+      side: "long",
+      opened_at: "2026-12-11T01:20:55Z",
+      closed_at: "2026-12-11T01:21:10Z",
+      base_net_pnl: "0",
+    };
+    const ep = buildPositionEpisode(trade, [
+      toExecutionEvent(
+        exec({
+          execution_id: "fc-a",
+          trade_id: "FC",
+          executed_at: "2026-12-11T01:20:55Z",
+          side: "buy",
+          quantity: "1",
+          native_price: "0.5",
+        }),
+        { snapshotId: "snap" },
+      ),
+    ]);
+    const crossed = sortBboEventsStable([
+      bboRowToExecutableQuote(
+        {
+          ts_recv: "2026-12-11T01:20:50Z",
+          ts_venue: "2026-12-11T01:20:50Z",
+          ticker: "KXBTC15M-26DEC102030-30",
+          yes_bid: 0.8,
+          yes_ask: 0.7,
+          yes_bid_size: 1,
+          yes_ask_size: 1,
+        },
+        { sourceOrdinal: 0 },
+      ),
+    ]);
+    const join = joinEpisodeToBboPath(ep, crossed);
+    expect(join.fills[0]!.note).toBe("asof_fail_closed");
+    const evaluation = evaluateEpisodePathJoin({
+      join,
+      keParquetPresent: true,
+      pathFirstRecvMs: crossed[0]!.quote.timestampMs,
+    });
+    expect(evaluation.pathStatus).toBe("inadequate_coverage");
+  });
+
+  it("enforces the declared UTC pilot window on selection", () => {
+    expect(
+      episodeOpenedInsidePilotWindow(
+        Date.parse("2026-12-06T00:00:00.000Z"),
+      ),
+    ).toBe(true);
+    expect(
+      episodeOpenedInsidePilotWindow(
+        Date.parse("2026-12-12T00:00:00.000Z"),
+      ),
+    ).toBe(false);
+    expect(MANUAL_TRADE_HYBRID_PILOT_WINDOW.startInclusiveUtc).toBe(
+      "2026-12-06T00:00:00.000Z",
+    );
+
+    const outside: TradesVizTradeRecord = {
+      trade_id: "OUT",
+      symbol: "BTC15M Dec 05, 2026 20:30 30",
+      side: "long",
+      opened_at: "2026-12-05T12:00:00Z",
+      closed_at: "2026-12-05T12:10:00Z",
+      base_net_pnl: "0.1",
+    };
+    const inside: TradesVizTradeRecord = {
+      trade_id: "IN",
+      symbol: "BTC15M Dec 10, 2026 20:30 30",
+      side: "long",
+      opened_at: "2026-12-11T01:00:00Z",
+      closed_at: "2026-12-11T01:05:00Z",
+      base_net_pnl: "0.1",
+    };
+    const map = new Map<string, TradesVizExecutionRecord[]>([
+      [
+        "OUT",
+        [
+          exec({
+            execution_id: "o1",
+            trade_id: "OUT",
+            symbol: outside.symbol,
+            executed_at: "2026-12-05T12:00:00Z",
+            side: "buy",
+            quantity: "1",
+            native_price: "0.5",
+          }),
+          exec({
+            execution_id: "o2",
+            trade_id: "OUT",
+            symbol: outside.symbol,
+            executed_at: "2026-12-05T12:10:00Z",
+            side: "sell",
+            quantity: "1",
+            native_price: "0.6",
+          }),
+        ],
+      ],
+      [
+        "IN",
+        [
+          exec({
+            execution_id: "i1",
+            trade_id: "IN",
+            executed_at: "2026-12-11T01:00:00Z",
+            side: "buy",
+            quantity: "1",
+            native_price: "0.5",
+          }),
+          exec({
+            execution_id: "i2",
+            trade_id: "IN",
+            executed_at: "2026-12-11T01:05:00Z",
+            side: "sell",
+            quantity: "1",
+            native_price: "0.6",
+          }),
+        ],
+      ],
+    ]);
+    const eps = episodesFromTradesVizSnapshot({
+      snapshotId: "snap",
+      trades: [outside, inside],
+      executionsByTradeId: map,
+    });
+    const { selected } = selectPilotEpisodes(eps, 20);
+    expect(selected.map((e) => e.episodeId)).toEqual(["IN"]);
+  });
+});
+
+describe("settlement + missing sizes", () => {
+  it("treats native price 0 and 1 as settlement-like", () => {
+    expect(isBinaryEventSettlementPrice(0)).toBe(true);
+    expect(isBinaryEventSettlementPrice(1)).toBe(true);
+    expect(isBinaryEventSettlementPrice(0.5)).toBe(false);
+    const win = toExecutionEvent(
+      exec({
+        execution_id: "win",
+        trade_id: "W",
+        executed_at: "2026-12-11T01:30:00Z",
+        side: "sell",
+        quantity: "1",
+        native_price: "1",
+      }),
+      { snapshotId: "snap" },
+    );
+    expect(win.isSettlementLike).toBe(true);
+  });
+
+  it("flags missing BBO sizes instead of treating 0 as known empty", () => {
+    const missing = bboRowToExecutableQuote(
+      {
+        ts_recv: "2026-12-11T01:20:55.000Z",
+        ts_venue: "2026-12-11T01:20:55.000Z",
+        ticker: "KXBTC15M-26DEC102030-30",
+        yes_bid: 0.5,
+        yes_ask: 0.51,
+        yes_bid_size: null,
+        yes_ask_size: null,
+      },
+      { sourceOrdinal: 0 },
+    );
+    expect(missing.bidSizeKnown).toBe(false);
+    expect(missing.askSizeKnown).toBe(false);
+    expect(missing.quote.yesBidSize).toBe(0);
+    const trade: TradesVizTradeRecord = {
+      trade_id: "SZ",
+      symbol: "BTC15M Dec 10, 2026 20:30 30",
+      side: "long",
+      opened_at: "2026-12-11T01:20:55Z",
+      closed_at: "2026-12-11T01:21:00Z",
+      base_net_pnl: "0",
+    };
+    const ep = buildPositionEpisode(trade, [
+      toExecutionEvent(
+        exec({
+          execution_id: "sz1",
+          trade_id: "SZ",
+          executed_at: "2026-12-11T01:20:56Z",
+          side: "buy",
+          quantity: "1",
+          native_price: "0.5",
+        }),
+        { snapshotId: "snap" },
+      ),
+    ]);
+    const join = joinEpisodeToBboPath(ep, [missing]);
+    expect(join.fills[0]!.bidSizeKnown).toBe(false);
+    expect(join.fills[0]!.displayedBidSize).toBeNull();
+  });
+
+  it("asOfQuote does not early-break on unsorted input", () => {
+    const early = bboRowToExecutableQuote(
+      {
+        ts_recv: "2026-12-11T01:20:50Z",
+        ts_venue: "2026-12-11T01:20:50Z",
+        ticker: "T",
+        yes_bid: 0.4,
+        yes_ask: 0.41,
+        yes_bid_size: 1,
+        yes_ask_size: 1,
+      },
+      { sourceOrdinal: 0 },
+    );
+    const late = bboRowToExecutableQuote(
+      {
+        ts_recv: "2026-12-11T01:20:55Z",
+        ts_venue: "2026-12-11T01:20:55Z",
+        ticker: "T",
+        yes_bid: 0.5,
+        yes_ask: 0.51,
+        yes_bid_size: 1,
+        yes_ask_size: 1,
+      },
+      { sourceOrdinal: 1 },
+    );
+    const hit = asOfQuote([late, early], Date.parse("2026-12-11T01:20:54Z"));
+    expect(hit?.sourceOrdinal).toBe(0);
+    expect(hit?.quote.yesBidCents).toBe(40);
+  });
+});
+
+describe("TradesViz snapshot fail-closed gate", () => {
+  it("does not publish LATEST after trade-page or execution failures", () => {
+    expect(
+      decidePublishLatest({
+        tradePageFailures: 1,
+        executionFailures: 0,
+        btc15mTradeCount: 1,
+        executionIndex: [{ trade_id: "t1", n_executions: 2 }],
+      }),
+    ).toEqual({ ok: false, reason: "trade page HTTP/pagination failure" });
+
+    expect(
+      decidePublishLatest({
+        tradePageFailures: 0,
+        executionFailures: 1,
+        btc15mTradeCount: 1,
+        executionIndex: [{ trade_id: "t1", n_executions: 0 }],
+      }),
+    ).toEqual({
+      ok: false,
+      reason: "execution fetch failure or truncated pagination",
+    });
+
+    expect(
+      decidePublishLatest({
+        tradePageFailures: 0,
+        executionFailures: 0,
+        btc15mTradeCount: 1,
+        executionIndex: [{ trade_id: "t1", n_executions: 0 }],
+      }).ok,
+    ).toBe(false);
+
+    expect(
+      decidePublishLatest({
+        tradePageFailures: 0,
+        executionFailures: 0,
+        btc15mTradeCount: 1,
+        executionIndex: [{ trade_id: "t1", n_executions: 3 }],
+      }),
+    ).toEqual({ ok: true });
+  });
+
+  it("fail-closes truncated execution pagination and non-200 pages", () => {
+    expect(() =>
+      accumulateExecutionPages([
+        {
+          httpStatus: 200,
+          body: {
+            data: [{ id: 1 }],
+            pagination: { has_more: true, next_cursor: "c2" },
+          },
+        },
+      ]),
+    ).toThrow(TradesVizSnapshotError);
+
+    expect(() =>
+      accumulateExecutionPages([
+        {
+          httpStatus: 500,
+          body: { data: [] },
+        },
+      ]),
+    ).toThrow(/HTTP 200/);
+
+    const rows = accumulateExecutionPages([
+      {
+        httpStatus: 200,
+        body: {
+          data: [{ id: 1 }],
+          pagination: { has_more: true, next_cursor: "c2" },
+        },
+      },
+      {
+        httpStatus: 200,
+        body: {
+          data: [{ id: 2 }],
+          pagination: { has_more: false, next_cursor: null },
+        },
+      },
+    ]);
+    expect(rows).toHaveLength(2);
+  });
+
+  it("requires accountId from local config", () => {
+    expect(() => loadLocalTradesVizConfig({})).toThrow(/accountId/);
+    expect(loadLocalTradesVizConfig({ accountId: "acct-local" }).accountId).toBe(
+      "acct-local",
+    );
   });
 });

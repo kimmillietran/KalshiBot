@@ -1,4 +1,7 @@
-import type { PositionEpisode } from "./types";
+import {
+  MANUAL_TRADE_HYBRID_PILOT_WINDOW,
+  type PositionEpisode,
+} from "./types";
 
 export type EpisodeSelectionBucket =
   | "simple_two_fill"
@@ -6,16 +9,39 @@ export type EpisodeSelectionBucket =
   | "reentry"
   | "settlement";
 
+export function episodeOpenedInsidePilotWindow(
+  openedAtMs: number,
+  window: {
+    startInclusiveUtc: string;
+    endExclusiveUtc: string;
+  } = MANUAL_TRADE_HYBRID_PILOT_WINDOW,
+): boolean {
+  const startMs = Date.parse(window.startInclusiveUtc);
+  const endMs = Date.parse(window.endExclusiveUtc);
+  if (!Number.isFinite(startMs) || !Number.isFinite(endMs)) {
+    throw new Error("Invalid pilot window bounds");
+  }
+  return openedAtMs >= startMs && openedAtMs < endMs;
+}
+
 /**
  * Deterministic selection of ≤ maxN episodes covering required buckets.
+ * Enforces MANUAL_TRADE_HYBRID_PILOT_WINDOW on openedAtMs (UTC).
  * Stable order: bucket priority, then openedAtMs, then episodeId.
  * multi_execution covers partial exits / scale-ins/outs (>2 fills).
  */
 export function selectPilotEpisodes(
   episodes: readonly PositionEpisode[],
   maxN = 20,
+  window: {
+    startInclusiveUtc: string;
+    endExclusiveUtc: string;
+  } = MANUAL_TRADE_HYBRID_PILOT_WINDOW,
 ): { selected: PositionEpisode[]; buckets: Record<string, EpisodeSelectionBucket> } {
-  const classified = episodes.map((ep) => ({
+  const inWindow = episodes.filter((ep) =>
+    episodeOpenedInsidePilotWindow(ep.openedAtMs, window),
+  );
+  const classified = inWindow.map((ep) => ({
     ep,
     bucket: classifyBucket(ep),
   }));

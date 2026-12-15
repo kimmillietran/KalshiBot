@@ -23,6 +23,9 @@ export type AdaptedBboEvent = {
   sourceOrdinal: number;
   quote: ExecutableQuote;
   invalidBook: boolean;
+  /** False when the source row omitted bid/ask size (ExecutableQuote stores 0 as placeholder). */
+  bidSizeKnown: boolean;
+  askSizeKnown: boolean;
 };
 
 export const KALSHI_EYE_CLOCK_NOTE: QuoteClockNote = {
@@ -31,7 +34,7 @@ export const KALSHI_EYE_CLOCK_NOTE: QuoteClockNote = {
   decisionDefault: "ts_recv",
   limitation:
     "TradesViz executed_at is a journal clock; Kalshi Eye provides ts_recv and ts_venue. "
-    + "Joins use executed_at against ts_recv by default and report venue lag separately. "
+    + "Joins use executed_at against ts_recv by default and emit venueLagMs = ts_recv − ts_venue when both exist. "
     + "Cross-source alignment is approximate — not proof of exchange-time causality.",
 };
 
@@ -67,8 +70,18 @@ export function bboRowToExecutableQuote(
   const venueMs = toMs(row.ts_venue);
   const bid = row.yes_bid;
   const ask = row.yes_ask;
-  const bidSize = row.yes_bid_size ?? 0;
-  const askSize = row.yes_ask_size ?? 0;
+  const bidSizeKnown =
+    row.yes_bid_size !== null
+    && row.yes_bid_size !== undefined
+    && Number.isFinite(row.yes_bid_size);
+  const askSizeKnown =
+    row.yes_ask_size !== null
+    && row.yes_ask_size !== undefined
+    && Number.isFinite(row.yes_ask_size);
+  // Shared ExecutableQuote sizes are numbers; missing sizes use 0 as a placeholder
+  // and are flagged via bidSizeKnown/askSizeKnown so callers do not treat unknown as empty.
+  const bidSize = bidSizeKnown ? (row.yes_bid_size as number) : 0;
+  const askSize = askSizeKnown ? (row.yes_ask_size as number) : 0;
   const missing = bid === null || ask === null || !Number.isFinite(bid) || !Number.isFinite(ask);
   const crossed = !missing && (bid as number) > (ask as number);
   const invalidBook = missing || crossed;
@@ -97,6 +110,8 @@ export function bboRowToExecutableQuote(
     sourceOrdinal: opts.sourceOrdinal,
     quote,
     invalidBook,
+    bidSizeKnown,
+    askSizeKnown,
   };
 }
 
@@ -113,6 +128,8 @@ export function sortBboEventsStable(events: readonly AdaptedBboEvent[]): Adapted
 /**
  * As-of lookup for consumers that need a single book state.
  * keep-last among equal timestamps; does not mutate the event stream.
+ * Scans the full list (does not assume pre-sorted input) so unsorted callers
+ * cannot silently pick the wrong book; prefer sortBboEventsStable first for O(n).
  */
 export function asOfQuote(
   events: readonly AdaptedBboEvent[],
@@ -120,8 +137,17 @@ export function asOfQuote(
 ): AdaptedBboEvent | null {
   let best: AdaptedBboEvent | null = null;
   for (const e of events) {
-    if (e.quote.timestampMs <= timestampMs) best = e;
-    else break;
+    if (e.quote.timestampMs > timestampMs) continue;
+    if (
+      best === null
+      || e.quote.timestampMs > best.quote.timestampMs
+      || (
+        e.quote.timestampMs === best.quote.timestampMs
+        && e.sourceOrdinal > best.sourceOrdinal
+      )
+    ) {
+      best = e;
+    }
   }
   return best;
 }

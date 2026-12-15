@@ -19,6 +19,7 @@ import path from "node:path";
 import {
   bboRowToExecutableQuote,
   episodesFromTradesVizSnapshot,
+  evaluateEpisodePathJoin,
   joinEpisodeToBboPath,
   MANUAL_TRADE_HYBRID_PILOT_STUDY_ID,
   MANUAL_TRADE_HYBRID_PILOT_WINDOW,
@@ -259,18 +260,33 @@ function main(): void {
   const joins = selected.map((ep) => {
     const pathEvents = ep.marketTicker ? loadBboJsonl(ep.marketTicker) : [];
     const join = joinEpisodeToBboPath(ep, pathEvents);
+    // Avoid Math.min(...hugeArray) — BBO paths can be large enough to blow the stack.
+    let pathFirstRecvMs: number | null = null;
+    for (const event of pathEvents) {
+      const ts = event.quote.timestampMs;
+      if (pathFirstRecvMs === null || ts < pathFirstRecvMs) pathFirstRecvMs = ts;
+    }
+    const evaluation = evaluateEpisodePathJoin({
+      join,
+      keParquetPresent: keReady,
+      pathFirstRecvMs,
+    });
     return {
       ...join,
       selectionBucket: buckets[ep.episodeId],
-      pathStatus: !keReady
-        ? "blocked-on-ke-research-or-extract"
-        : pathEvents.length === 0
-        ? "extract_missing"
-        : "joined",
+      pathStatus: evaluation.pathStatus,
+      join_evaluation: evaluation,
     };
   });
 
   const joinedCount = joins.filter((j) => j.pathStatus === "joined").length;
+  const statusCounts = joins.reduce(
+    (acc, j) => {
+      acc[j.pathStatus] = (acc[j.pathStatus] ?? 0) + 1;
+      return acc;
+    },
+    {} as Record<string, number>,
+  );
   const report = {
     study_id: MANUAL_TRADE_HYBRID_PILOT_STUDY_ID,
     window: MANUAL_TRADE_HYBRID_PILOT_WINDOW,
@@ -282,18 +298,22 @@ function main(): void {
       n: selected.length,
       buckets,
       episode_ids: selected.map((e) => e.episodeId),
+      window_enforced: true,
     },
     ke_parquet_present: keReady,
     join_initial_validation: {
       n: joins.length,
       joined: joinedCount,
       blocked: joins.filter((j) => j.pathStatus !== "joined").length,
+      status_counts: statusCounts,
+      // Extract presence alone never yields pass — every selected episode must
+      // have genuine fill→quote temporal alignment and adequate path coverage.
       status:
         joinedCount === joins.length && joins.length > 0
           ? "pass"
-          : keReady
-          ? "partial_extracts"
-          : "blocked-on-ke-research",
+          : !keReady
+          ? "blocked-on-ke-research"
+          : "join_alignment_incomplete",
     },
     joins,
     inputs_hash: createHash("sha256")

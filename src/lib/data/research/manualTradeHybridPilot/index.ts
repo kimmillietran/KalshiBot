@@ -18,6 +18,7 @@ export {
   episodesFromTradesVizSnapshot,
   fillCashflow,
   classifyFeeSource,
+  isBinaryEventSettlementPrice,
   type TradesVizExecutionRecord,
   type TradesVizTradeRecord,
 } from "./executionNormalize";
@@ -33,11 +34,30 @@ export {
 
 export {
   selectPilotEpisodes,
+  episodeOpenedInsidePilotWindow,
   type EpisodeSelectionBucket,
 } from "./selectEpisodes";
 
 export {
   joinEpisodeToBboPath,
+  evaluateEpisodePathJoin,
   type EpisodePathJoin,
+  type EpisodePathJoinEvaluation,
+  type EpisodePathJoinStatus,
   type FillPathAlign,
+  type FillPathAlignNote,
 } from "./pilotJoin";
+
+export {
+  assertHttpOk,
+  readPageData,
+  readPagination,
+  accumulateExecutionPages,
+  decidePublishLatest,
+  loadLocalTradesVizConfig,
+  TradesVizSnapshotError,
+  type LocalTradesVizConfig,
+  type SnapshotPublishDecision,
+  type TradesVizHttpPage,
+  type ExecutionFetchPage,
+} from "./tradesVizSnapshotGate";

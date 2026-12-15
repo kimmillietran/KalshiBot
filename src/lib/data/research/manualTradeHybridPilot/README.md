@@ -8,16 +8,28 @@ for joining TradesViz journal fills to historical change-by-change books.
 - **Fills:** TradesViz REST snapshots (not MCP) → gitignored `data/local-private/`
 - **Books:** Kalshi Eye Parquet on disk; MCP only for discovery / signed URLs
 - **IDs:** `trade_id` / `execution_id` are journal IDs scoped to account + snapshot
+- **Account config:** journal account id lives in gitignored
+  `data/local-private/manual-trade-hybrid-pilot/tradesviz/local-config.json`
+  (or `TRADESVIZ_ACCOUNT_ID`) — never hardcoded in source
 - **Fees:** `observed` | `estimated_taker` | `unknown_zero` (never infer maker from zero)
-- **Quotes:** change-by-change BBO only; 1s snaps are supplementary depth
+- **Settlement:** binary event prices exactly `0` or `1` are settlement-like
+- **Quotes:** change-by-change BBO only; missing sizes flagged (`bidSizeKnown` /
+  `askSizeKnown`); 1s snaps are supplementary depth
+- **Snapshot gate:** fail closed on HTTP ≠ 200, truncated pagination, or missing
+  executions; publish `LATEST` only after `decidePublishLatest` succeeds
+- **Join gate:** `joined` requires genuine fill→quote temporal alignment + path
+  coverage (≥1 `asof_ok`); extract presence alone never passes validation
+- **Window:** episode selection enforces UTC
+  `[2026-12-06T00:00:00.000Z, 2026-12-12T00:00:00.000Z)`
 
 ## Commands
 
 ```bash
-# Optional refresh of TradesViz windowed snapshot (requires TRADESVIZ_API_KEY)
+# Optional refresh of TradesViz windowed snapshot (requires TRADESVIZ_API_KEY
+# + local-config.json / TRADESVIZ_ACCOUNT_ID). Does not publish LATEST on failure.
 npm run research:manual-trade-hybrid-tv-snapshot
 
-# Normalize, CSV reconcile, select ≤20 episodes, join if extracts exist
+# Normalize, CSV reconcile, select ≤20 in-window episodes, join if extracts exist
 npm run research:manual-trade-hybrid-pilot
 
 # Extract BBO JSONL for selected tickers from local Parquet (requires pyarrow)

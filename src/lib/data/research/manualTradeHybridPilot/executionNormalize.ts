@@ -71,6 +71,16 @@ export function classifyFeeSource(fees: number, isSettlementLike: boolean): FeeS
   return "unknown_zero";
 }
 
+/**
+ * Declared pilot rule for Kalshi-style binary event contracts:
+ * settlement prices are exactly 0 or 1 (USD YES). Mid-session fills at those
+ * exact prices are rare; this pilot treats them as settlement-like so winning
+ * closes at 1 are not dropped from the settlement bucket.
+ */
+export function isBinaryEventSettlementPrice(nativePrice: number): boolean {
+  return Math.abs(nativePrice) < EPS || Math.abs(nativePrice - 1) < EPS;
+}
+
 export function toExecutionEvent(
   raw: TradesVizExecutionRecord,
   opts: { snapshotId: string | null },
@@ -80,7 +90,7 @@ export function toExecutionEvent(
   const nativePrice = num(raw.native_price);
   const fees = num(raw.base_fees);
   const commission = num(raw.base_commission);
-  const isSettlementLike = Math.abs(nativePrice) < EPS;
+  const isSettlementLike = isBinaryEventSettlementPrice(nativePrice);
   const mapped = mapBtc15mSymbol(raw.symbol);
   const signedQty = side === "buy" ? quantity : -quantity;
   return {
