@@ -166,7 +166,7 @@ describe("actualManualTradeEntryQualityChar", () => {
         failClosed: false,
       },
       {
-        timestampMs: 20_000,
+        timestampMs: 25_000,
         yesBidCents: 51,
         yesAskCents: 52,
         yesBidSize: 5,
