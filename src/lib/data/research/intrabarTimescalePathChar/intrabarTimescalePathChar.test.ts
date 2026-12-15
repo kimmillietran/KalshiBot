@@ -297,11 +297,9 @@ describe("summarizeDiscreteWarn strict precede", () => {
       discreteWarns: input.warns,
       contractAtLandmark: {
         bidCents: 45,
-        distBelowLandmarkCents: 0,
         bidChange1sCents: null,
         bidChange3sCents: null,
         tteMs: 400_000,
-        bidDistStratum: "dist_0_2",
         tteStratum: "tte_360_600",
       },
       firstEmaSepWarnMs: null,

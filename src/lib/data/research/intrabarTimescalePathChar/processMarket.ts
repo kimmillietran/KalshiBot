@@ -18,7 +18,6 @@ import { detectLiquidityWarnings } from "./liquidity";
 import { completedEmaStateAt, provisionalSepLive } from "./provisionalEma";
 import {
   INTRABAR_ADVERSE_GIVEBACK_CENTS,
-  INTRABAR_BID_DIST_STRATA,
   INTRABAR_BTC_WARMUP_BARS,
   INTRABAR_CONTINUING_WINNER_ASK_REF_CENTS,
   INTRABAR_EMA_SEP_DROP,
@@ -39,14 +38,6 @@ import type {
   PathPrint,
   TradeSide,
 } from "./types";
-
-function bidDistStratum(dist: number): string {
-  for (const s of INTRABAR_BID_DIST_STRATA) {
-    if (dist < s.minInclusive) continue;
-    if (s.maxExclusive == null || dist < s.maxExclusive) return s.id;
-  }
-  return "dist_other";
-}
 
 function tteStratum(tteMs: number): string {
   for (const s of INTRABAR_TTE_STRATA) {
@@ -189,7 +180,6 @@ function contractSnapshot(input: {
   prints: readonly PathPrint[];
 }): ContractStateSnapshot {
   const bid = input.landmark.landmarkBidCents;
-  const dist = 0;
   const bid1 = bidAtOrBefore(
     input.prints,
     input.landmark.landmarkTimestampMs - 1000,
@@ -200,11 +190,9 @@ function contractSnapshot(input: {
   );
   return {
     bidCents: bid,
-    distBelowLandmarkCents: dist,
     bidChange1sCents: bid1 == null ? null : bid - bid1,
     bidChange3sCents: bid3 == null ? null : bid - bid3,
     tteMs: input.landmark.tteAtLandmarkMs,
-    bidDistStratum: bidDistStratum(dist),
     tteStratum: tteStratum(input.landmark.tteAtLandmarkMs),
   };
 }

@@ -83,13 +83,11 @@ export const INTRABAR_BTC_BOUNDARY_MS = [
   5_000, 15_000, 30_000, 60_000,
 ] as const;
 
-/** Predeclared contract-state strata for incremental-info checks. */
-export const INTRABAR_BID_DIST_STRATA = [
-  { id: "dist_0_2", minInclusive: 0, maxExclusive: 2 },
-  { id: "dist_2_5", minInclusive: 2, maxExclusive: 5 },
-  { id: "dist_ge_5", minInclusive: 5, maxExclusive: null },
-] as const;
-
+/**
+ * Predeclared TTE contract-state strata for incremental-info checks (v0).
+ * Bid-distance at first +5 landmark crossing is degenerate (always first touch
+ * of refAsk+5); bid-distance axes were removed from v0 incremental tables.
+ */
 export const INTRABAR_TTE_STRATA = [
   { id: "tte_180_360", minInclusive: 180_000, maxExclusive: 360_000 },
   { id: "tte_360_600", minInclusive: 360_000, maxInclusive: 600_000 },

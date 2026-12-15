@@ -152,7 +152,7 @@ export function btcTemporalOpportunity(rows: readonly MarketPathRow[]): Record<s
 export function incrementalInfoByStrata(rows: readonly MarketPathRow[]): Record<string, unknown> {
   const strata = new Map<string, MarketPathRow[]>();
   for (const r of rows) {
-    const key = `${r.contractAtLandmark.tteStratum}|${r.contractAtLandmark.bidDistStratum}`;
+    const key = r.contractAtLandmark.tteStratum;
     const list = strata.get(key) ?? [];
     list.push(r);
     strata.set(key, list);
@@ -168,8 +168,9 @@ export function incrementalInfoByStrata(rows: readonly MarketPathRow[]): Record<
   }
   return {
     note:
-      "Predeclared contract-state strata (TTE × bid-distance). Assess whether BTC "
-      + "features retain association within strata — incremental vs contract state.",
+      "Predeclared TTE contract-state strata at landmark (v0: bid-distance at first "
+      + "+5 crossing is degenerate and omitted). Assess whether BTC features retain "
+      + "association within TTE — incremental vs contract state.",
     strata: out,
   };
 }

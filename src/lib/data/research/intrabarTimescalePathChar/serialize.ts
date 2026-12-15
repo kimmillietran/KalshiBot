@@ -168,7 +168,7 @@ export function buildReportMarkdown(input: {
   lines.push("");
   lines.push(
     "See `report.json` → `incremental` for full per-stratum tables. Strata are "
-      + "predeclared TTE × bid-distance at landmark.",
+      + "predeclared TTE strata at landmark (v0 omits bid-distance at first +5 touch).",
   );
   lines.push("");
 

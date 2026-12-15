@@ -102,11 +102,9 @@ export type DiscreteWarnEvent = {
 
 export type ContractStateSnapshot = {
   bidCents: number;
-  distBelowLandmarkCents: number;
   bidChange1sCents: number | null;
   bidChange3sCents: number | null;
   tteMs: number;
-  bidDistStratum: string;
   tteStratum: string;
 };
 
