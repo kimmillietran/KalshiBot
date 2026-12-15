@@ -1454,14 +1454,16 @@ def main() -> None:
             "~8.6% +10 before -5 on single-entry survived; structuralFav for +10 remains 0",
             "Large-loss quintile both size and cents survived",
             "Invalid-book UNIVERSAL event counts explained: hold invalid duration median 0; lifecycle-outside-hold median ~35s",
-            "Post-exit vs entry ~99%/+MFE and ~80%/-MAE survived on uncensored subset; vs liquidation MAE-negative is ~100%",
+            "Post-exit vs-liquidation MFE>0 (~97% uncensored) and MAE<0 (~100%) remain as observed continuation facts (not fill guarantees)",
         ],
         "changes": [
             "Invalid books now duration-split: hold vs lifecycle-outside-hold",
-            "Post-exit dual baseline (entry vs liquidation) + censoring (32 settlement/missing)",
+            "Post-exit dual baseline (entry vs liquidation) + exclusive-after-exit window + as-of seed",
+            "Vs-entry ~99%/+MFE demoted: not truncated-upside evidence; Q3 primary is vs liquidation after exit",
             "Matrix excludes structural fav; reports nEligible / ambiguousEqualTs",
             "Depth feasibility at MFE (~77% hold MFE depth-feasible)",
             "Settlement count in coverage now 32 (pilot flags) vs prior 16 settlement_close-only cut",
+            "Hold/first-passage walks seed prevailing as-of quote at window open",
         ],
     }, indent=2))
     print(json.dumps({"coverage": coverage, "overall": behavior["overall"]}, indent=2))
