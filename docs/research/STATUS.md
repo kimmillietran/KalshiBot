@@ -2,8 +2,9 @@
 
 Last reconciled against `main` including merges of **PR #144** (intrabar timescale path-char),
 **PR #146** (manual-trade hybrid pilot), **PR #147** (actual path-char), **PR #148**
-(worktree isolation), **PR #150** (exit-policy compare), and **PR #152** (entry-quality char).
-Open PRs are noted separately and are **not** shipped capabilities until merged.
+(worktree isolation), **PR #150** (exit-policy compare), **PR #151** (partial profit),
+and **PR #152** (entry-quality char). Open PRs are noted separately and are **not** shipped
+capabilities until merged.
 
 This file is the living index. Frozen memos under `docs/research/*.md` and historical
 `docs/prs/*` remain evidence — do not rewrite their empirics; add superseded notices instead.
@@ -28,9 +29,10 @@ This file is the living index. Frozen memos under `docs/research/*.md` and histo
 | Execution-aware counterfactual exit | After an entry mark, when did executable bids/asks move? | Must not claim fills would have occurred |
 | Independent / prospective validation | Outcome-blind confirmation | Required before promotion language |
 
-**Current direction:** prioritize studying **actual manual trading decisions** via
-historical execution ↔ market-data joins, then bounded execution-aware exit diagnostics.
-Do not imply profitability.
+**Current direction:** December exploratory manual-trade phase is **closed** (see
+[manual-trade-december-closeout-v0.md](manual-trade-december-closeout-v0.md)). Next work,
+if any, is preregistered holdout validation or prospective session review — not new
+indicators/exits on the Dec cohort. Do not imply profitability.
 
 ## Landmark lineages (summary)
 
@@ -71,20 +73,25 @@ Do not imply profitability.
 - **Limits:** Descriptive tertiles/correlations only; completed 1m Coinbase mid bars;
   session mean ≠ VWAP; December cohort already examined — not independent validation
 
-### Actual manual-trade partial profit-taking comparison v0 — **Pending PR** (exploratory / do-not-promote)
+### Actual manual-trade partial profit-taking comparison v0 — **Available on main** (exploratory / do-not-promote)
 
 - **Question:** Would frozen partial-profit rules (PP1–PP4) improve outcomes of actual
   BTC15M entries vs actual exits and full-liquidation baselines, after fees/depth/delay?
 - **Impl:** `src/lib/data/research/actualManualTradePartialProfitCompare/`,
   `npm run research:actual-manual-trade-partial-profit-compare`
-- **Cohort:** path-char-v0 single_entry ∩ joined (n≈93); ITT includes qty&lt;2 full fallback
-- **Outs:** private `data/local-private-out/partial-profit-compare-v0/` only
-- **Disposition:** Partial profit-taking does **not** demonstrate sufficient incremental
-  benefit over simpler full-liquidation policies on this exploratory cohort. **Do not promote.**
-  Paired Δ vs B1 is non-positive across delays 0/250/1000/3000 ms; size-normalized diagnostics
-  agree. B1/B2 meanExitActions &lt; 1 solely from unresolved insufficient-depth episodes.
-- **Limits:** Exploratory Dec cohort; entry-price stop ≠ net breakeven; no threshold search;
-  parallel to exit-policy-v0 (mirrors semantics; does not depend on that branch)
+- **Disposition:** Insufficient incremental benefit vs simpler exits on this cohort.
+  **Do not promote.** Phase closed for further PP variants.
+
+### Manual-trade validation readiness v0 — **Pending PR** (closeout / spec only)
+
+- **Question:** Close Dec exploratory work; preregister holdout + session-review workflow
+  without new empirics or downloads.
+- **Impl:** `src/lib/data/research/manualTradeValidationReadiness/`,
+  docs `manual-trade-december-closeout-v0.md`,
+  `manual-trade-retrospective-holdout-spec-v0.md`,
+  `manual-trade-holdout-download-inventory-v0.md`,
+  `manual-trade-prospective-session-review-v0.md`
+- **Limits:** No holdout evaluation yet; no purchases; local TradesViz has no outside-Dec dates
 
 ### Intrabar timescale path characterization v0 — **Available on main** (do-not-promote)
 
