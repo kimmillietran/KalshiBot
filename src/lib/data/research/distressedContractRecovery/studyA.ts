@@ -190,10 +190,14 @@ export function measureRecoveries(input: {
       || bidSize <= 0;
     if (noBid) {
       noBidEventCount += 1;
+      // Accrue [prevMs, q) whenever the prior as-of state was already no-bid.
       if (prevNoBid) noBidDurationMs += Math.max(0, q.timestampMs - prevMs);
-      else noBidDurationMs += 0;
-    } else if (maxBid === null || bid! > maxBid) {
-      maxBid = bid;
+    } else {
+      // Closing a no-bid stretch: accrue through this quote timestamp.
+      if (prevNoBid) noBidDurationMs += Math.max(0, q.timestampMs - prevMs);
+      if (maxBid === null || bid! > maxBid) {
+        maxBid = bid;
+      }
     }
     prevNoBid = noBid;
     prevMs = q.timestampMs;

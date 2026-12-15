@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { computeKalshiScheduleFeeCents, KALSHI_FEE_SCHEDULE_ROLE, KALSHI_FEE_SCHEDULE_VARIANT } from "@/lib/data/backtesting/costModel/computeKalshiScheduleFeeCents";
 import {
   aggregateStudyA,
+  aggregateStudyB,
   classifyPriceBand,
   classifyRemainingTime,
   computeDistressedTakerFeeCents,
@@ -14,12 +15,15 @@ import {
   insufficientDataVerdict,
   isForbiddenHoldoutUtcDay,
   isSubCentDollars,
+  measureRecoveries,
   rawBboToDistressedQuote,
   sideAskCents,
   sideBidCents,
   weightedAverageEntryCents,
   type DistressedQuote,
   type ManualPositionEpisode,
+  type StudyAPathMetrics,
+  type StudyBArmResult,
 } from "./index";
 
 function q(
@@ -245,6 +249,80 @@ describe("Study A opportunity + recovery", () => {
     expect(hit5.firstPassageMs).toBe(10_000);
     expect(hit5.depthFeasible).toBe(true);
   });
+
+  it("accrues no-bid duration across a closed no-bid stretch", () => {
+    const quotes: DistressedQuote[] = [
+      q({
+        timestampMs: 0,
+        yesBidCents: 5,
+        yesAskCents: 6,
+        yesBidSize: 5,
+        yesAskSize: 5,
+      }),
+      q({
+        timestampMs: 100,
+        yesBidCents: 0,
+        yesAskCents: 1,
+        yesBidSize: 0,
+        yesAskSize: 5,
+      }),
+      q({
+        timestampMs: 250,
+        yesBidCents: 4,
+        yesAskCents: 5,
+        yesBidSize: 5,
+        yesAskSize: 5,
+      }),
+    ];
+    const path = measureRecoveries({
+      side: "yes",
+      acquisitionAskCents: 0.8,
+      startMs: 0,
+      endMs: 400,
+      quotes,
+    });
+    // no-bid from t=100 through t=250 (stretch closes when bid returns)
+    expect(path.noBidDurationMs).toBe(150);
+    expect(path.noBidEventCount).toBe(1);
+  });
+
+  it("counts only depth-feasible recoveries in Study A hit rates", () => {
+    const thin: StudyAPathMetrics = {
+      opportunity: {
+        marketTicker: "KXBTC15M-THIN",
+        side: "yes",
+        bandId: "le_1",
+        opportunityMs: 0,
+        acquisitionAskCents: 0.8,
+        askSize: 1,
+        remainingMs: 100_000,
+        remainingBucket: "1_2m",
+        subCentAsk: true,
+        bidAtAcquisitionCents: 0.5,
+        bidSizeAtAcquisition: 1,
+        noBidAtAcquisition: false,
+      },
+      settlement: "lose",
+      settlementPnlDollars: -0.01,
+      entryFeeCents: 1,
+      recoveries: [
+        {
+          targetCents: 5,
+          reached: true,
+          firstPassageMs: 1_000,
+          depthFeasible: false,
+          maxFavorableBidCents: 6,
+          persistence: {},
+        },
+      ],
+      noBidDurationMs: 0,
+      noBidEventCount: 0,
+      maxFavorableBidCents: 6,
+      exitTargetNets: {},
+    };
+    const agg = aggregateStudyA([thin]);
+    expect(agg.recoveryHitRates["5"]).toBe(0);
+  });
 });
 
 describe("Study B averaging-down incremental economics", () => {
@@ -304,6 +382,29 @@ describe("Study B averaging-down incremental economics", () => {
     expect(a1.avgEntryCents).toBeCloseTo((49 * 4 + 1.8 * 1) / 5, 10);
     expect(a1.originalNetDollars).toBe(episode.observedNetDollars);
     expect(a1.pairedDeltaVsB0).toBeCloseTo(a1.addNetDollars!, 10);
+  });
+
+  it("excludes filled adds with unmarked exit nets from Study B means", () => {
+    const unmarked: StudyBArmResult = {
+      armId: "A1",
+      addQty: 1,
+      addFilled: true,
+      addAskCents: 1.5,
+      addEntryFeeCents: 1,
+      incrementalCapitalDollars: 0.025,
+      avgEntryCents: 20,
+      breakEvenExitCents: 20.2,
+      originalNetDollars: -1,
+      addNetDollars: null,
+      combinedNetDollars: -1,
+      pairedDeltaVsB0: 0,
+      combinedDepthFeasibleAtExit: null,
+      worthlessAdd: false,
+      note: "add_exit_insufficient_depth_or_no_bid",
+    };
+    const agg = aggregateStudyB([[unmarked]]);
+    expect(agg.meanPairedDeltaA1).toBeNull();
+    expect(agg.nEpisodes).toBe(1);
   });
 });
 

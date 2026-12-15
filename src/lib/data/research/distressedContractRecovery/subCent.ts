@@ -36,7 +36,7 @@ export function isSubCentCents(cents: number, eps = CENT_EPS): boolean {
 
 /**
  * Quantity-weighted average entry in fractional cents.
- * Example: 4 @ 49¢ + 5 @ 0.6¢ → 22.533…¢ (not integer-rounded).
+ * Example: 4 @ 49¢ + 5 @ 0.6¢ → 199/9 ≈ 22.111…¢ (not integer-rounded).
  */
 export function weightedAverageEntryCents(
   legs: readonly { priceCents: number; quantity: number }[],

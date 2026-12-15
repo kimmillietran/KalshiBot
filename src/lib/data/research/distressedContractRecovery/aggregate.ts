@@ -41,7 +41,10 @@ export function aggregateStudyA(
       settleN += 1;
     }
     for (const rec of r.recoveries) {
-      if (rec.reached) hits[String(rec.targetCents)] += 1;
+      // Hit rates are executable recoveries only (first-passage + depth).
+      if (rec.reached && rec.depthFeasible === true) {
+        hits[String(rec.targetCents)] += 1;
+      }
     }
   }
 
@@ -88,12 +91,13 @@ export function aggregateStudyB(
   let worthlessA2 = 0;
   for (const arms of episodeArmRows) {
     for (const a of arms) {
-      if (a.armId === "A1" && a.addFilled) {
+      // Require a marked add-leg net so failed exits do not bias Δ toward 0.
+      if (a.armId === "A1" && a.addFilled && a.addNetDollars !== null) {
         sumA1 += a.pairedDeltaVsB0;
         nA1 += 1;
         if (a.worthlessAdd) worthlessA1 += 1;
       }
-      if (a.armId === "A2" && a.addFilled) {
+      if (a.armId === "A2" && a.addFilled && a.addNetDollars !== null) {
         sumA2 += a.pairedDeltaVsB0;
         nA2 += 1;
         if (a.worthlessAdd) worthlessA2 += 1;
