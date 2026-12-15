@@ -37,7 +37,7 @@ Do not imply profitability.
 
 - **Question:** Can we normalize TradesViz journal fills and join ≤20 in-window episodes to
   Kalshi Eye change-BBO with fail-closed snapshot/join gates?
-- **Impl:** `src/lib/data/research/manualTradeHybridPilot/`, 
+- **Impl:** `src/lib/data/research/manualTradeHybridPilot/`,
   `npm run research:manual-trade-hybrid-*`
 - **Docs:** module README; [../data-sources.md](../data-sources.md)
 - **Limits:** Private local data; cross-clock alignment approximate; no live trading;

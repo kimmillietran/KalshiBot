@@ -26,9 +26,10 @@ cd /absolute/path/to/this/worktree
 git rev-parse --show-toplevel
 git branch --show-current
 git status --short
-# If scripts exist on this checkout:
 npm run worktree:assign -- <branch>
-npm run worktree:preflight -- --expect-root "$PWD" --expect-branch <branch> --require-owner
+# worktree:preflight is not on main until PR #148 merges. Run it only when
+# package.json defines that script:
+# npm run worktree:preflight -- --expect-root "$PWD" --expect-branch <branch> --require-owner
 ```
 
 Abort if the path, branch, or ownership does not match the task.
