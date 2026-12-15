@@ -1,347 +1,114 @@
-# Kalshi BTC Edge
+# KalshiBot
 
-AI-powered trading assistant for Kalshi BTC markets. Built in milestones.
+Research and tooling repository for studying **Kalshi BTC 15-minute event contracts** (`KXBTC15M`) with an execution-aware lens: observed books, fees, fillability, and—where available—actual manual fills joined to historical market data.
 
-**Current:** Live BTC/Kalshi feeds (4.6B) + full trading engine through settings UI (5.0–5.11B) + historical data layer (6.1A–6.3B). `src/lib/data/` defines Bronze/Silver schemas; `InMemoryBronzeStore` provides append-only bronze storage; `KalshiHistoricalHttpAdapter` maps live Kalshi payloads to bronze; `SilverNormalizer` converts bronze to validated Silver records; `assembleHistoricalTradingSnapshot()` builds immutable replay-ready snapshots from Silver envelopes. Dashboard copies raw `TradeDecision` JSON via Engine Reasoning panel. Replay engine, filesystem persistence, and trade execution deferred.
+This is **not** a proven profitable trading system. Research results here do **not** authorize live trading or order placement.
 
-## Engineering Standards
+## What it is today
 
-All future work — human or Agent — follows permanent project governance:
+| Surface | Status |
+| --- | --- |
+| Next.js trading dashboard (`/`) | Live BTC (Coinbase BFF) + Kalshi market/orderbook BFF; mock/engine UI for decision display |
+| Historical research pipeline | Large offline CLI suite under `scripts/research/*` reading/writing `data/` |
+| Native / vendor capture tooling | Capture health, quality validation, CryptoStruct intake, Kalshi WS-related studies |
+| Execution-aware M17 studies | External BTC delayed-repricing, path characterization, post-+5 matrices, early-bail / intrabar diagnostics |
+| Manual-trade hybrid pilot (main) | TradesViz REST snapshots → provider-neutral episodes + Kalshi Eye BBO joins (private local data) |
+| Auth / DB / live order routing | **Not** production capabilities — stubs or out of scope unless a milestone explicitly ships them |
 
-- **[Engineering Standards](docs/engineering-standards.md)** — architecture, testing, roadmap, definition of done, workflow
-- **[Cursor Rules](.cursor/rules/)** — automatic Agent guidance (`architecture.mdc`, `testing.mdc`, `roadmap.mdc`)
+## Current research direction
 
-Cursor loads these rules on every Agent run (`alwaysApply: true`). No need to paste instructions each session.
+Recent work moved from **generic simulated-entry** sweeps toward:
 
-## Git workflow
+1. **Actual manual-trade path characterization** — join real journal fills to historical change-by-change books (see `src/lib/data/research/manualTradeHybridPilot/`; open follow-ons may extend this).
+2. **Execution-aware counterfactual exits** — “what happened to the book after an observed entry?” without claiming alternative fills would have occurred.
+3. **Independent / prospective validation** — when a family survives exploratory gates, preregister before promoting.
 
-Milestone development uses feature branches, review, merge to `main`, and milestone tags. See **[Git Workflow](docs/git-workflow.md)** for the full process.
+Preserve **negative and stopped** lineages (for example grid-entry CF-v2 NO fade under the tested SPENT specification). Do not reopen failed families silently.
 
-## Tech stack
+Authoritative status: **[docs/research/STATUS.md](docs/research/STATUS.md)**.
 
-- Next.js (App Router) + React 19
-- TypeScript (strict mode)
-- Tailwind CSS v4 + shadcn/ui
-- Vitest + React Testing Library
-- Dark theme by default
+## Architecture (short)
 
-## Getting started
+```
+src/app/          Thin App Router pages + BFF route handlers only
+src/features/     UI/product vertical slices (dashboard, btc-feed, market-data, …)
+src/components/   Presentational shared UI
+src/lib/          Infrastructure + research libraries (esp. src/lib/data/research/*)
+scripts/          Offline CLIs (research, import, capture, git guards)
+docs/             Canonical human/agent documentation
+data/             Local artifacts (mostly gitignored); never commit private/licensed datasets
+```
+
+Details: **[docs/architecture.md](docs/architecture.md)** · Data sources: **[docs/data-sources.md](docs/data-sources.md)**.
+
+## Quick start
 
 ```bash
 npm install
-npm run dev
+npm run dev      # http://localhost:3000
+npm run lint
+npm run build
+npm run test     # Vitest; no network required (externals mocked)
 ```
 
-Open http://localhost:3000 — the trading dashboard renders at `/`.
+Package manager is **npm** (`package-lock.json`). Node.js 20+ recommended.
+
+### Environment
+
+| Variable | Needed for |
+| --- | --- |
+| *(none)* | Core dashboard + unit tests (public Coinbase/Kalshi GETs at runtime) |
+| `TRADESVIZ_API_KEY` | Optional refresh of private TradesViz REST snapshots |
+| `TRADESVIZ_ACCOUNT_ID` or gitignored local config | Journal account id for snapshot scripts (never hardcode in source) |
+| Kalshi / capture credentials | Only for authenticated capture or WS milestones that explicitly require them |
+
+Private paths: `data/local-private/` (gitignored). Do not commit account ids, fills, licensed Parquet, `.env`, keys, or PEMs.
+
+### Frequent research commands
 
 ```bash
-npm run build    # production build
-npm run lint     # eslint
-npm run test     # vitest
-npm run test:watch
-npm run test:coverage
+# Manual-trade hybrid pilot (requires existing private snapshot + optional KE extracts)
+npm run research:manual-trade-hybrid-pilot
+npm run research:manual-trade-hybrid-tv-snapshot    # needs TRADESVIZ_API_KEY + local account config
+npm run research:manual-trade-hybrid-extract-bbo   # local Parquet → JSONL (pyarrow)
+
+# Examples of other M17-era studies (see package.json for the full list)
+npm run research:external-btc-delayed-repricing-pilot
+npm run research:intrabar-timescale-path-char
+npm run research:early-bail-warning-feasibility
 ```
 
-On Windows PowerShell, `npm run <script> -- --flag value` may strip `--flag` tokens before they reach the script. Pipeline CLIs normalize argv at entry so both flag-style npm invocations and direct positional `tsx` usage work. See `scripts/lib/normalizeNpmArgv.ts`.
+Verify any command against `package.json` before documenting or scripting it. Many research CLIs expect local `data/` trees that are not in git.
 
-### Historical market discovery
+## Concurrent agents / worktrees
 
-```bash
-npm run discover:markets -- --series KXBTC15M --output discovery-result.json
+Parallel milestones must not share one absolute checkout. See **[docs/development.md](docs/development.md#worktree-isolation)** and `.cursor/rules/worktree.mdc`.
 
-npm run discover:markets -- --series KXBTC15M --limit 50
+- Prefer a **dedicated** linked worktree per live PR (`kalshi-builderN-<slug>`).
+- Assign the branch (`.worktree-branch`) before commits.
+- Do not `git stash` across concurrent agents (shared `git-common-dir`).
+- Fail-closed preflight/ownership tooling is evolving on open PR #148 — follow whatever is on the branch you checked out; do not assume unmerged scripts exist on `main`.
 
-npm run discover:markets -- \
-  --series KXBTC15M \
-  --after 2026-01-01 \
-  --before 2026-02-01 \
-  --limit 100
+## Documentation map
 
-npm run discover:markets -- \
-  --series KXBTC15M \
-  --offset 500 \
-  --limit 250
+| Doc | Purpose |
+| --- | --- |
+| [AGENTS.md](AGENTS.md) | Agent-agnostic handoff (any coding agent) |
+| [docs/architecture.md](docs/architecture.md) | Layers, modules, reproducibility |
+| [docs/data-sources.md](docs/data-sources.md) | Kalshi, CryptoStruct, exchanges, TradesViz, Kalshi Eye, quote semantics |
+| [docs/research/STATUS.md](docs/research/STATUS.md) | Research lineages, stop/go, limitations |
+| [docs/development.md](docs/development.md) | Setup, env, worktrees, quality gates, private data |
+| [docs/engineering-standards.md](docs/engineering-standards.md) | Architecture/testing DoD |
+| [docs/git-workflow.md](docs/git-workflow.md) | Branches, PRs, merge expectations |
+| [docs/DOCUMENTATION_INVENTORY.md](docs/DOCUMENTATION_INVENTORY.md) | Doc dispositions (updated / archived / …) |
+| [docs/research/](docs/research/) | Specs, memos, frozen study notes (historical evidence) |
+| [docs/prs/](docs/prs/) | Per-PR historical writeups (archival) |
+| [scripts/README.md](scripts/README.md) | Offline script areas → `package.json` |
 
-# Safe 50-market smoke test with throttling/backoff
-npm run discover:markets -- \
-  --series KXBTC15M \
-  --limit 50 \
-  --request-delay-ms 500 \
-  --max-retries 5 \
-  --retry-base-delay-ms 1000 \
-  --output discovery-result.json
-```
+## Quality gates
 
-Default output: `discovery-result.json` (override with `--output`). Progress logs stream to stderr (`[discover] ...`); stdout remains JSON summary.
+PRs targeting `main` must pass `npm run lint`, `npm run build`, and `npm run test` (also via GitHub Actions). Research merge ≠ live trading authorization.
 
-### Official research pipeline
+## License / data
 
-```bash
-npm run research:pipeline -- --series KXBTC15M --limit 500
-
-# Smaller smoke run
-npm run research:pipeline -- --series KXBTC15M --limit 100
-
-# Continue after step failures (overall status becomes partial)
-npm run research:pipeline -- --series KXBTC15M --limit 100 --continue-on-error
-```
-
-Writes `data/research-results/pipeline-summary.json` with per-step commands, exit codes, durations, and import throttle settings (`config.importThrottle`). Default is fail-fast.
-
-Batch import uses **adaptive throttling** by default (`--adaptive-throttle`, 100–3000 ms). Override with fixed delay:
-
-```bash
-npm run research:pipeline -- --series KXBTC15M --limit 500 --request-delay-ms 1000
-npm run research:pipeline -- --series KXBTC15M --limit 500 --no-adaptive-throttle
-```
-
-Long-running **batch import** and **strategy sweep** steps stream live progress to stderr (`[Import]` / `[Sweep]` blocks with bar, ETA, and counters). Stdout remains machine-readable JSON summaries.
-
-### Smoke-test debugging
-
-Runner-format `research-output.json` files double-encode `dataset` and `researchRun`, and fills live under `backtestResult.strategyRun.steps` — not at the top level. Use the inspect CLI instead of ad hoc PowerShell property access:
-
-```bash
-# Single run
-npm run research:inspect -- --input data/research-results/buy-first-ask/KXBTC15M/KXBTC15M-26APR301900-00/research-output.json
-
-# Scan a strategy folder
-npm run research:inspect -- --input-dir data/research-results --strategy buy-first-ask --limit 5
-```
-
-Stdout is compact JSON with `strategyId`, PnL, fill/rejection counts, replay step count, diagnostics warnings, and `decisionTracePath` when available.
-
-### Hypothesis evidence report
-
-`npm run research:hypotheses` writes `data/research-results/hypothesis-candidates.json` and a human-readable `data/reports/research-hypotheses.html` with per-hypothesis evidence cards (metrics, confidence summary, and example markets). The generator scans expanded mispricing atlas bucket combinations (probability × time, probability × moneyness, moneyness × time, volatility × moneyness, and volatility × probability × time when sample sizes permit), emits separate over/under confidence hypotheses per qualifying cell, and filters single-day-dominated buckets via `--min-unique-days` (default 2). Override paths with `--output` and `--html-output`.
-
-### Research artifact index
-
-Inspect the health of all canonical research outputs in one place:
-
-```bash
-npm run research:artifact-index
-```
-
-Writes `data/research-results/research-artifact-index.json` and `data/reports/research-artifact-index.html`. Each entry includes artifact name, path, generated timestamp, producing pipeline step, upstream/downstream dependencies, file size, and status (`present`, `stale`, or `missing`). This is read-only — it does not run or modify the research pipeline.
-
-### Historical coverage expansion planner
-
-Analyze current historical coverage and get prioritized import recommendations:
-
-```bash
-npm run research:coverage-plan
-```
-
-Writes `data/research-results/historical-coverage-plan.json` and `data/reports/historical-coverage-plan.html` with market counts, per-month depth status (`MISSING`, `UNDER_COVERED`, `COVERED`), missing/under-covered month lists, volatility regime coverage, market-type/ticker pattern coverage, and recommended next import windows with priority scores. Default depth thresholds: 100 markets/month and 10 trading days/month (override with `--min-markets-per-month` and `--min-trading-days-per-month`). Read-only — does not run imports or modify importer/replay/research calculations.
-
-### Research dashboard
-
-```bash
-npm run research:dashboard
-```
-
-Writes `data/reports/research-dashboard.html` — a read-only landing page with pipeline status, artifact health, hypothesis/strategy summaries, and research health from existing artifacts.
-
-### Full research orchestrator
-
-```bash
-npm run research:full
-```
-
-Invokes existing research CLIs in order: data health → coverage plan → expansion import config (dry-run planning only) → mispricing atlas → hypotheses → validation → synthesis → cross-validation → optional coverage validation → harness (with `--input data/research-results/strategy-synthesis-candidates.json`) → harness results → candidate registry → candidate promotions → artifact index → lifecycle → dashboard. Writes `data/research-results/full-research-summary.json` with per-step status, duration, outputs, warnings, and failures. Independent reporting steps still run when upstream analysis fails. When coverage CLIs are not yet merged, required steps fail with a clear `npm script not registered` message; optional `research:coverage-validation` skips gracefully. No import execution is triggered by this orchestrator. Use `--continue-on-error` to keep executing the core chain after step failures.
-
-### Strategy harness
-
-```bash
-npm run research:harness -- --input data/research-results/strategy-synthesis-candidates.json
-```
-
-Evaluates promotion-eligible synthesized strategies (`experimental`, `candidate`) through the historical research pipeline. Rejected strategies are excluded by default; pass `--include-rejected` for research experiments. When no strategies match filters, the harness exits successfully with an empty summary and one warning.
-
-### Expansion import config generator
-
-```bash
-npm run research:generate-expansion-import-config
-npm run research:generate-expansion-import-config -- --dry-run
-```
-
-Reads `historical-coverage-plan.json` (M9.1) and writes `data/import-configs/historical-expansion-config.json` plus an HTML report. Writes by default; pass `--dry-run` to preview without persisting outputs. Does not execute imports.
-
-### Historical expansion import executor
-
-```bash
-npm run research:execute-expansion-import
-npm run research:execute-expansion-import -- --execute
-npm run research:execute-expansion-import -- --execute --max-markets 5 --job-id expansion-KXBTC15M-20260101-20260331
-npm run research:execute-expansion-import -- --execute --max-markets=10
-npm run research:execute-expansion-import -- data/import-configs/historical-expansion-config.json --execute --max-markets=10
-```
-
-Consumes `historical-expansion-config.json`, discovers matching Kalshi markets per scheduled job, dedupes against existing import configs/fixtures/research outputs, and runs the standard historical import flow for new markets only. Dry-run by default (`--execute` required to write import artifacts). Writes `historical-expansion-import-summary.json` and HTML in all modes.
-
-On Windows/PowerShell, npm may consume `--max-markets`; the CLI normalizer re-injects it from `npm_config_max_markets` or bare numeric argv tokens. Both `--max-markets 10` and `--max-markets=10` are supported.
-
-If repeated parser/import-compatibility failures occur during execute mode, a failure-rate circuit breaker aborts the job after 50 attempts instead of continuing to hammer the Kalshi API. Sanitized parse diagnostics are written to `data/debug/kalshi-market-{ticker}.json`.
-
-While the command runs, stderr shows live progress: per-job discovery counts, import window, market progress bar (planned import denominator), current ticker, imported/planned/failed/skipped/deduped counts, elapsed time, and ETA. Dry-run output is labeled `DRY RUN`; `--max-markets` and `--resume` appear in the job header when set.
-
-```text
-[Expansion Import] DRY RUN
-Job 1/1: expansion-KXBTC15M-20260101-20260331
-Window: 2026-01-01 → 2026-03-31
-Discovered: 480 markets | Already covered: 120 | To import: 25
-
-[Expansion Import]
-████████░░░░░░░░░░░░ 10/25 markets
-Current: KXBTC15M-26JAN01-BTC-00
-Planned: 9 | Failed: 0 | Skipped: 1 | Deduped: 120
-Elapsed: 01:42 | ETA: 02:33
-```
-
-### Expansion fixture + research rebuild
-
-```bash
-npm run research:rebuild-after-expansion
-npm run research:rebuild-after-expansion -- --full-rebuild
-```
-
-Reads `historical-expansion-import-summary.json` (M9.5) and rebuilds fixtures and research outputs for newly imported markets. Rebuilds the research dataset registry, records before/after fixture/research/registry/trading-day/atlas counts, and writes `data/research-results/expansion-rebuild-summary.json` plus `data/reports/expansion-rebuild-summary.html`. Pass `--full-rebuild` to overwrite all fixtures and research outputs discovered under `--imports-dir`. Does not change replay semantics, strategy behavior, or hypothesis scoring.
-
-### Coverage-aware validation
-
-```bash
-npm run research:coverage-validation
-```
-
-Advisory report that distinguishes weak hypotheses from hypotheses that are inconclusive due to insufficient historical coverage. Reads hypothesis validation, cross-validation, coverage plan, and hypothesis candidates without modifying upstream scores or promotion logic.
-
-### Strategy synthesis
-
-`npm run research:strategy-synthesis` reads `hypothesis-candidates.json` and `hypothesis-validation.json`, then writes `data/research-results/strategy-synthesis-candidates.json` with parameterized strategy specs (direction, entry conditions, promotion status). Read-only — does not execute or modify strategies.
-
-### Harness results
-
-`npm run research:harness-results` reads `strategy-synthesis-candidates.json` and M8.15B harness outputs under `data/research-results/harness/`, then writes `data/research-results/harness-results.json` and `data/reports/research-harness-results.html` with per-strategy PnL metrics and promotion recommendations. Reporting only — does not modify replay or baseline strategy results.
-
-### Candidate promotions
-
-`npm run research:candidate-promotions` reads hypothesis validation, strategy synthesis, harness results (with harness-summary fallback), and optional statistical significance, then writes `data/research-results/candidate-promotions.json` and `data/reports/research-candidate-promotions.html` with advisory promotion decisions (`rejected`, `exploratory`, `needs-more-data`, `candidate`, `production-watchlist`). Read-only — does not modify strategy execution, trading, leaderboard, or sweep behavior.
-
-### Candidate registry
-
-`npm run research:candidate-registry` merges hypothesis, validation, synthesis, and harness artifacts into `data/research-results/research-candidate-registry.json` and `data/reports/research-candidate-registry.html` with stable candidate IDs, status tracking, promotion history, and rejection reasons. Read-only append/update registry — does not modify replay, strategies, sweep, or hypothesis generation.
-
-### Research experiment manager
-
-```bash
-npm run research:experiments
-```
-
-Snapshots the current research outputs as an immutable experiment under `data/research-results/experiments/<experimentId>/experiment.json`, updates `data/research-results/experiment-index.json` (latest pointer + history), and writes `data/reports/research-experiments.html` with deltas vs the previous experiment (hypothesis counts, robustness, promotions, candidates, runtime, artifact status). Read-only — does not modify replay, strategy execution, trading, or hypothesis calculations.
-
-
-## Project structure
-
-```
-src/
-  app/                    # thin routes + BFF (api/btc, api/kalshi)
-  components/             # shared UI + layout shell
-  features/               # business modules (btc-feed, trading-dashboard, …)
-  lib/                    # design-system, trading engine, data contracts, utils
-  types/domain/           # shared domain types (trading engine I/O)
-  test/                   # shared test helpers
-docs/
-  engineering-standards.md
-.cursor/rules/            # Cursor Agent rules (always on)
-```
-
-## Milestone status
-
-| Milestone | Scope |
-|-----------|-------|
-| 1 | Foundation, shell, folder architecture |
-| 2 | Mock trading cockpit |
-| 2.5–2.6 | Design system + UI polish |
-| 3 | Live BTC price feed (BFF polling, now Coinbase via 4.6) |
-| 4A | Live Kalshi market discovery (metadata, target, countdown) |
-| 4.5 | TanStack Query server-state foundation |
-| 4B | Live Kalshi contract pricing (YES/NO bid/ask, volume) |
-| 4.6 | BTC provider abstraction (Coinbase default, typed BFF errors) — **complete** |
-| 4.6B | Provider chain, Kraken failover, health/metrics — **complete** |
-| 4.7 | Dashboard truthfulness, chart target clarity — **complete** |
-| 5.0 | Pure trading engine foundation (`evaluate`, guards, reasoning trace) — **complete** |
-| 5.2 | Feature builder foundation (`buildMarketFeatureVector`) — **complete** |
-| 5.1 | Engine snapshot wiring + dashboard integration — **complete** |
-| 5.3A | Feature vector integration (`TradeDecision.features`) — **complete** |
-| 5.3B | Engine guard layer (`runEvaluationGuards`, 15 guards, `gatesTriggered`) — **complete** |
-| 5.4A | Deterministic probability model (`estimateProbability`) — **complete** |
-| 5.4B | Engine probability wiring (`TradeDecision.probability`, `ENGINE_VERSION` 5.4.0) — **complete** |
-| 5.5A | Expected value model (`estimateExpectedValue`) — **complete** |
-| 5.5B | Engine EV wiring (`TradeDecision.expectedValue`, `ENGINE_VERSION` 5.5.0) — **complete** |
-| 5.6A | Decision policy module (`evaluateDecisionPolicy`) — **complete** |
-| 5.6B | Engine decision policy wiring (`TradeDecision.action`, `ENGINE_VERSION` 5.6.0) — **complete** |
-| 5.6C | Decision dashboard integration (live `TradeDecision` rendering) — **complete** |
-| 5.7A | Kelly position sizing module (`estimatePositionSize`) — **complete** |
-| 5.7B | Engine position sizing wiring (`TradeDecision.positionSize`, `ENGINE_VERSION` 5.7.0) — **complete** |
-| 5.7C | Dashboard position sizing display (`PositionSizeSummary`, `TradeManagementPanel`) — **complete** |
-| 5.8A | Reasoning presentation module (`summarizeTradeDecision`) — **complete** |
-| 5.8B | Dashboard reasoning integration (`AIReasoningPanel`, `TechnicalTraceList`) — **complete** |
-| 5.9A | Bankroll configuration core (`resolveBankroll`) — **complete** |
-| 5.9B | Bankroll engine wiring (`model-bankroll`, Kelly dollar sizing) — **complete** |
-| 5.10A | Settings configuration core (`resolveTradingSettings`) — **complete** |
-| 5.10B | Dashboard settings UI (`TradingSettingsPanel`, session-only form → engine) — **complete** |
-| 5.11A | Engine snapshot presentation core (`summarizeEngineSnapshot`) — **complete** |
-| 5.11B | Dashboard TradeDecision JSON export (`DecisionExportButton`, clipboard helper) — **complete** |
-| 6.1A | Historical data contracts (`src/lib/data/`, Bronze/Silver schemas, UTC timestamps) — **complete** |
-| 6.1B | Kalshi Historical API importer spike (`KalshiHistoricalImporter`, injectable HTTP) — **complete** |
-| 6.2A | Bronze storage core (`BronzeStore`, `InMemoryBronzeStore`, stable serialization) — **complete** |
-| 6.2B | Kalshi historical HTTP adapter + bronze mapping (`KalshiHistoricalHttpAdapter`) — **complete** |
-| 6.3A | Silver normalization core (`SilverNormalizer`, content-type dispatch, schema-validated outputs) — **complete** |
-| 6.3B | Historical snapshot assembler (`assembleHistoricalTradingSnapshot`, provenance preservation) — **complete** |
-| 6.22A | Historical Kalshi market discovery CLI (`discovery:markets`, `discovery-result.json`) — **complete** |
-| 6.22B | Batch import config generator (`discovery:import-configs`, per-market `config.json`) — **complete** |
-| 6.22C | Batch historical import runner (`import:batch`, `batch-import-summary.json`) — **complete** |
-| 6.22D | Organized dataset storage (`datasets:build`, `dataset-manifest.json`) — **complete** |
-| 6.23A | Batch fixture bridge (`fixtures:batch`, `import-result.json` → `fixture.json`) — **complete** |
-| 6.23B | Research dataset registry (`research:registry`, replay-ready fixture indexing) — **complete** |
-| 6.23C | Batch research runner (`research:batch`, `batch-research-summary.json`) — **complete** |
-| 6.23D | Aggregate research statistics (`research:aggregate`, batch output summaries) — **complete** |
-| 6.24A | Strategy plugin interface (`StrategyPluginRegistry`, `resolveResearchStrategy`) — **complete** |
-| 6.24B | Baseline strategy pack (noop, buy-first-ask, buy-below-probability, simple-momentum, simple-mean-reversion) — **complete** |
-| 6.24C | Strategy leaderboard (`leaderboard:strategies`, `strategy-leaderboard.json`) — **complete** |
-| 6.24D | Strategy sweep runner (`research:sweep`, per-strategy research outputs) — **complete** |
-| 6.25A | Execution cost model foundation (fees, gross/net PnL metrics, optional `costModelConfig`) — **complete** |
-| 6.25C | Historical bid/ask preservation audit (trade-close-only API; `missing-bid-ask` flag on live imports) — **complete** |
-| 6.25D | Kalshi fee schedule execution cost model (`zero`, `per-contract-fee`, `kalshi-fee-schedule` via `costModelConfig`) — **complete** |
-| 6.26A | Diffusion fair value strategy (`fair-value-diffusion`, realized vol + edge threshold) — **complete** |
-| 6.26B | Probability calibration reports (`research:calibration`, Brier/log-loss/ECE/reliability) — **complete** |
-| 6.26C | Historical market sampling controls (`discover:markets` `--limit`/`--offset`/`--after`/`--before`) — **complete** |
-| 6.27A | Walk-forward validation engine (`research:walk-forward`, rolling train/validation folds) — **complete** |
-| 6.27B | Experiment registry (`experiments:register`, immutable reproducibility records) — **complete** |
-| 6.27C | Walk-forward strategy sweep (`research:walk-forward-sweep`, OOS validation research) — **complete** |
-| 6.27D | Kalshi discovery rate-limit handling (`discover:markets` throttle + 429 retry/backoff) — **complete** |
-| 6.27E | Discovery early stop + progress logging (`--limit` smoke pagination stop, stderr progress) — **complete** |
-| 8.4 | Official research pipeline (`research:pipeline`, end-to-end orchestration CLI) — **complete** |
-| 8.17 | Research artifact index (`research:artifact-index`, centralized output health dashboard) — **complete** |
-| 8.18 | Research pipeline dashboard (`research:dashboard`, read-only research landing page) — **complete** |
-| 8.19 | End-to-end research orchestrator (`research:full`, post-pipeline workflow CLI) — **complete** |
-| 8.19B | Full orchestrator update (harness input, harness-results, registry, promotions) — **complete** |
-| 8.21 | Candidate promotion engine (`research:candidate-promotions`, advisory read-only classification) — **complete** |
-| 8.20 | Research candidate registry (`research:candidate-registry`, canonical pipeline candidate records) — **complete** |
-| 8.25 | Research experiment manager (`research:experiments`, immutable run snapshots + comparison report) — **complete** |
-| 9.1 | Historical coverage expansion planner (`research:coverage-plan`, read-only import recommendations) — **complete** |
-| 9.2 | Expansion import config generator (`research:generate-expansion-import-config`) — **complete** |
-| 9.5 | Historical expansion import executor (`research:execute-expansion-import`, dry-run by default) — **complete** |
-| 9.10 | Expansion import progress reporting (live stderr progress for long import runs) — **complete** |
-| 9.3 | Coverage-aware validation (`research:coverage-validation`, advisory inconclusive vs weak classification) — **complete** |
-| 9.4 | Full orchestrator coverage phase (`research:full` coverage planning + optional validation wiring) — **complete** |
-| 9.6 | Expansion fixture + research rebuild (`research:rebuild-after-expansion`, post-import fixture/registry/replay pipeline) — **complete** |
-| 9.9 | Research pipeline performance audit (`research:performance-audit`, diagnostic runtime analysis) — **complete** |
-| 9.11 | Coverage depth thresholds (`research:coverage-plan` missing/under-covered/covered month classification) — **complete** |
-| 9.12 | Historical import compatibility investigation (parse diagnostics, circuit breaker, max-markets CLI, progress denominator) — **complete** |
-| 9.13 | Historical import schema reconciliation (merge discovery list payload into detail import prefetch) — **complete** |
-
-## Intentionally deferred
-
-Dynamic AI recommendations, trade execution, auth, database, journal, analytics, WebSockets beyond current polling, historical replay/backtesting, filesystem/DB bronze persistence, Zustand, Drizzle, Auth.js, Vercel AI SDK, Playwright e2e. See [technical debt](docs/technical-debt.md).
+Respect Kalshi, vendor, and licensed dataset terms. Do not redistribute paid Parquet or personal trading journals via git.

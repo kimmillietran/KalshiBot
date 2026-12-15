@@ -1,5 +1,9 @@
 # M17 — Next experiment queue after CF-v2 SPENT grid HTS (PR #134 / #135)
 
+> **Living index:** for current stop/go posture across lineages, prefer
+> [`STATUS.md`](STATUS.md). This queue preserves historical decision text and hashes;
+> proposed bullets here are **not** automatic authorization.
+
 > **RESEARCH PLANNING + PAIRED MIRROR DIAGNOSTIC — NO NEW PURCHASES / CAPTURES / TRADES**
 >
 > Does not purchase data, start captures, open sealed M16-P outcomes, or trade.

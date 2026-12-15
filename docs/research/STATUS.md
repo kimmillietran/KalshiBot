@@ -1,0 +1,126 @@
+# Research status (canonical)
+
+Last reconciled against `main` including merges of **PR #144** (intrabar timescale path-char)
+and **PR #146** (manual-trade hybrid pilot). Open PRs are noted separately and are **not**
+shipped capabilities until merged.
+
+This file is the living index. Frozen memos under `docs/research/*.md` and historical
+`docs/prs/*` remain evidence — do not rewrite their empirics; add superseded notices instead.
+
+## How to read statuses
+
+| Status | Meaning |
+| --- | --- |
+| **Active** | Further work may proceed under an explicit milestone |
+| **Exploratory / do-not-promote** | Descriptive; failure gates or weak incremental info |
+| **Stopped / rejected** | Spec closed for the tested claim |
+| **Paused / blocked** | Waiting on data, binding, or human decision |
+| **Available on main** | Code/docs merged; still may be exploratory |
+| **Pending PR** | Implemented on a branch; not yet `main` |
+
+## Research modality distinction
+
+| Modality | Question | Notes |
+| --- | --- | --- |
+| Generic simulated-entry | If we entered at observed quotes under rule X… | Dominant older harness / atlas / fade family work |
+| Actual manual-trade path char | What did the book do around **real** fills? | Hybrid pilot on `main`; deeper cohorts may be pending |
+| Execution-aware counterfactual exit | After an entry mark, when did executable bids/asks move? | Must not claim fills would have occurred |
+| Independent / prospective validation | Outcome-blind confirmation | Required before promotion language |
+
+**Current direction:** prioritize studying **actual manual trading decisions** via
+historical execution ↔ market-data joins, then bounded execution-aware exit diagnostics.
+Do not imply profitability.
+
+## Landmark lineages (summary)
+
+### Manual-trade hybrid pilot — **Available on main** (exploratory harness)
+
+- **Question:** Can we normalize TradesViz journal fills and join ≤20 in-window episodes to
+  Kalshi Eye change-BBO with fail-closed snapshot/join gates?
+- **Impl:** `src/lib/data/research/manualTradeHybridPilot/`,
+  `npm run research:manual-trade-hybrid-*`
+- **Docs:** module README; [../data-sources.md](../data-sources.md)
+- **Limits:** Private local data; cross-clock alignment approximate; no live trading;
+  extract presence ≠ join; quiet books allowed when temporally covered
+- **Further work:** Explicit milestones only (e.g. larger cohorts / path metrics PRs)
+
+### Intrabar timescale path characterization v0 — **Available on main** (do-not-promote)
+
+- **Question:** On Friday G≤5 SPENT paths, do provisional EMA-sep / W_liq warnings precede A5?
+- **Impl:** `src/lib/data/research/intrabarTimescalePathChar/`,
+  `npm run research:intrabar-timescale-path-char`
+- **Status:** Exploratory **FAIL / do-not-promote** (instant W_liq FP among continuing winners);
+  v0 incremental strata are **TTE-only** (bid-distance at first +5 touch demoted as degenerate)
+- **Closeout:** Risk-set ER closeout on pinned artifacts → research branch close recommendation
+  (`npm run research:intrabar-riskset-er-closeout`)
+
+### Early-bail warning feasibility — **Available on main** (exploratory)
+
+- See `docs/research/early-bail-warning-feasibility-v0.md` and
+  `npm run research:early-bail-warning-feasibility`.
+
+### External BTC delayed-repricing pilot — **Available on main** (pilot / memory-sensitive)
+
+- Docs: `m17-external-btc-delayed-repricing-pilot.md`, memory-repair notes
+- Command: `npm run research:external-btc-delayed-repricing-pilot`
+- Treat as execution-aware / path study infrastructure; watch local resource limits
+
+### Post-+5 continuation / execution-aware econ — **Available on main** (exploratory)
+
+- Docs: `post-plus5-continuation-matrix-v0.md`, `post-plus5-execution-aware-econ-v0.md`
+- Commands: `research:post-plus5-continuation-matrix`, `research:post-plus5-execution-aware-econ`
+
+### Causal path characterization — **Available on main** (exploratory)
+
+- Doc: `causal-path-characterization-v0.md`
+- Command: `research:causal-path-characterization`
+
+### Calibration-fade v2 SPENT grid HTS — **Stopped** (tested NO-grid spec)
+
+- Decision: stop pursuing grid-entry CF-v2 NO fade under the tested specification
+  (`evidence-against-positive-mean` on the frozen cohort).
+- Preserve YES-mirror diagnostic as accounting/execution diagnostic — **not** a new mechanism claim.
+- See `docs/research/m17-next-experiment-queue.md` §1–2.
+
+### M17 settlement-state / O6 / BRTI binding — **Paused / blocked**
+
+- O6: `blocked-needs-prospective-evidence`; do not wire `avg_60s_data` into gates without
+  explicit human decision.
+- Acquisition / path memos: `m17-data-acquisition-feasibility.md`, `m17-path-recommendation.md`,
+  `m17-entry-rule-decision-memo.md`, O6 fidelity docs.
+- Settlement-state entry remains **paused** pending binding data or a separate human freeze.
+
+### Microstructure / momentum families (M13–M16 era) — **Mostly closed or gated**
+
+- TOB momentum, spread/liquidity microstructure, M15 taker cost floor, M16 side-invariant
+  reversal / evidence contracts: see respective `docs/research/m14-*`, `m15-*`, `m16-*` and
+  `package.json` scripts. Do not reopen without reading the family verdict / evidence contract.
+
+### Older atlas / harness / hypothesis factory (M6–M11) — **Historical platform**
+
+- Mispricing atlas, lead-lag, harness, candidate promotion, expansion import, etc. remain as
+  tooling. Many ROI / promotion claims are **not** active trading recommendations.
+- Prefer `docs/prs/` for provenance; treat dashboards as research UX, not live alpha.
+
+## Open PRs (not on `main` at last check)
+
+| PR | Topic | Doc rule |
+| --- | --- | --- |
+| **#147** | Actual Manual Trade Path Characterization v0 | Do not document as shipped until merged |
+| **#148** | Concurrent agent worktree isolation (fail-closed preflight) | Operational docs may describe intent; scripts may be absent on `main` |
+
+Re-check with `gh pr view` before asserting availability.
+
+## Authorized vs merely proposed
+
+- **Authorized:** work described by an explicit human/milestone request and not contradicted
+  by a stop decision in this file or a frozen memo.
+- **Proposed only:** “next experiment” bullets in queues and path recommendations — need a
+  new explicit go-ahead.
+
+## Related
+
+- [../architecture.md](../architecture.md)
+- [../data-sources.md](../data-sources.md)
+- [m17-next-experiment-queue.md](m17-next-experiment-queue.md)
+- [m17-path-recommendation.md](m17-path-recommendation.md)

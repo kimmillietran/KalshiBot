@@ -1,9 +1,7 @@
-# Feature: auth
+# Feature: auth (stub)
 
-Session, profile, and account settings.
+**Status:** deferred — not an active product capability on `main`.
 
-Deferred to a later milestone. Will integrate Auth.js (NextAuth v5) and gate the
-`(dashboard)` route group.
-
-Interacts with: `app/api/auth`, `lib/db` (users/accounts). Consumed by the auth
-routes and the dashboard layout guard.
+Placeholder for future session/profile work (e.g. Auth.js). Do not implement unless
+an explicit milestone requests it. The live dashboard currently uses public market
+BFFs without end-user auth.

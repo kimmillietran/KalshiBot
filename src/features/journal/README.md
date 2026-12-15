@@ -1,11 +1,8 @@
-# Feature: journal
+# Feature: journal (stub)
 
-Trade journal: record entries/exits, link to Kalshi markets, attach thesis,
-tags, and outcomes. The primary data source for analytics.
+**Status:** deferred product UI — not the current manual-trade research path.
 
-Deferred to a later milestone. Mutations will use Server Actions backed by
-`lib/db` (a stubbed repository interface until the DB lands, so the UI does not
-change when persistence is added).
-
-Interacts with: `lib/db` (future), `market-data` (links by market ticker).
-Consumed by the journal route and the analytics feature.
+In-app trade journal (Server Actions + `lib/db`) was an early roadmap idea and is **not**
+shipped. Actual manual-fill research on `main` uses **TradesViz REST snapshots** and
+provider-neutral episodes under `src/lib/data/research/manualTradeHybridPilot/`
+(private local data). Do not implement this feature module unless explicitly requested.

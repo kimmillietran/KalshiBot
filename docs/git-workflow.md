@@ -1,70 +1,50 @@
-# Git Workflow
+# Git workflow
 
-This document describes the standard Git workflow for Kalshi BTC Edge milestone development.
+Standard workflow for KalshiBot feature work. Applies to humans and any coding agent.
 
-## Milestone workflow
+## Feature / research milestone
 
-For every milestone:
+1. **Dedicated checkout** — Prefer a linked worktree that no other agent is using.
+   See [development.md](development.md#worktree-isolation).
+2. **Branch from current `origin/main`** (or a named dependency branch when explicitly required):
 
-### 1. Create a feature branch
+   ```bash
+   git fetch origin
+   git checkout -B feature/<milestone-slug> origin/main
+   echo 'feature/<milestone-slug>' > .worktree-branch
+   ```
 
-```bash
-git checkout -b milestone-x
-```
+3. **Implement only the requested scope.** Do not reopen stopped research families.
+4. **Quality checks** before review:
 
-Replace `x` with the milestone number (e.g. `milestone-4`).
+   ```bash
+   npm run lint
+   npm run build
+   npm run test
+   git diff --check
+   ```
 
-### 2. Complete implementation
-
-Implement the milestone scope only. Do not build future milestones early. See [Engineering Standards](engineering-standards.md) and [Roadmap](../.cursor/rules/roadmap.mdc) for scope boundaries.
-
-### 3. Run quality checks
-
-Before requesting review, all checks must pass:
-
-```bash
-npm run lint
-npm run build
-npm run test
-```
-
-In addition, GitHub Actions runs the same gates automatically on every pull request targeting `main` and every push to `main` (see `.github/workflows/quality-gates.yml`). The **Quality Gates / Lint, build, and test** check must pass before a PR is merged.
-
-### 4. Review
-
-Have the Reviewer Agent review the branch. Address critical issues and recommended improvements before merge.
-
-### 5. Merge into `main`
-
-Merge the feature branch into `main` once review is complete and all checks pass.
-
-```bash
-git checkout main
-git merge milestone-x
-```
-
-### 6. Tag the milestone
-
-Tag the merge commit on `main`:
-
-```bash
-git tag milestone-x
-```
+5. **Open a PR into `main`.** Do not merge locally from a builder worktree as a substitute
+   for review when project policy requires a PR.
+6. **Merge** only when required gates pass (CI quality gates; project review rules). Use the
+   host’s normal merge (`gh pr merge …` or UI). Research merge does not authorize live trading.
 
 ## Branch naming
 
 | Pattern | Purpose |
-|---------|---------|
-| `main` | Stable, milestone-complete code |
-| `milestone-x` | Milestone feature work |
+| --- | --- |
+| `main` | Integration branch |
+| `feature/*` | Feature / research milestones (builder worktrees) |
+| `fix/*`, `review/*` | Bugfixes and PR follow-ups (prefer review worktree) |
+
+Avoid `merge/*` development branches. Do not commit from the primary `main` worktree.
 
 ## Commit messages
 
-Write concise messages that explain **why**, not just what changed. Examples:
+Explain **why** in one or two sentences. Keep docs-only commits documentation-only.
 
-- `Add Binance BFF routes for live BTC feed`
-- `Fix stale feed detection when candles fail silently`
+## What changed vs early milestones
 
-## Initial state
-
-The repository was initialized with Milestones 1–3 complete on `main`.
+Early docs referred to `milestone-x` branch names and tagging every milestone. The repo now
+uses `feature/*` names and GitHub PRs as the primary integration path. Milestone tags are
+optional historical practice — do not invent tags unless asked.
