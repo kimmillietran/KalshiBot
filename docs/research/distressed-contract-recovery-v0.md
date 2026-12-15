@@ -1,7 +1,7 @@
 # Distressed Contract Recovery & Bounded Averaging Down v0
 
-**Status:** Exploratory / do-not-promote  
-**Study id:** `distressed-contract-recovery-v0`  
+**Status:** Exploratory / do-not-promote
+**Study id:** `distressed-contract-recovery-v0`
 **Command:** `npm run research:distressed-contract-recovery`
 
 ## Question
