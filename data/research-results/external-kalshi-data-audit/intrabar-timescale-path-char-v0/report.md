@@ -2,8 +2,8 @@
 
 - Study: `kalshi-kxbtc15m-intrabar-timescale-path-char-v0`
 - Analysis: `intrabar-timescale-path-char-v0.1`
-- Generated: 2026-12-11T06:22:57.291Z
-- Code SHA: `2786031b32a8a249feaa4627181018ff23e644d9`
+- Generated: 2026-12-15T01:39:35.609Z
+- Code SHA: `7bb4c4727624a178ef2a2dbabadc87c0f2da1821`
 - Days (G=5): 2026-08-14, 2026-08-21, 2026-08-28, 2026-09-04, 2026-09-11
 
 ## Disclaimer
@@ -85,7 +85,7 @@ A5 events: 224
 
 ## Coinbase alignment sensitivity (±1s / ±3s hypothetical)
 
-Shifts are **not** verified sync bounds. Reaction-delay sensitivity is separate. Align Hit|A5 uses strict precede; shift≠0 FP retained from prior empirical (re-run study to refresh shifted path rows).
+Shifts are **not** verified sync bounds. Reaction-delay sensitivity is separate.
 
 | Shift ms | EMA-sep hit\|A5 | FP cont. | Timing-sensitive |
 | ---: | ---: | ---: | --- |
@@ -97,7 +97,7 @@ Shifts are **not** verified sync bounds. Reaction-delay sensitivity is separate.
 
 ## Incremental info (contract-state strata)
 
-See `report.json` → `incremental` for full per-stratum tables. Strata are predeclared TTE × bid-distance at landmark.
+See `report.json` → `incremental` for full per-stratum tables. Strata are predeclared TTE strata at landmark (v0 omits bid-distance at first +5 touch).
 
 ## Market-shape representatives
 
