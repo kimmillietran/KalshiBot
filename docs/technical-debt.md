@@ -262,18 +262,23 @@ Tracked intentionally — not silent accumulation. Review at each milestone clos
 | Snapshot provenance lost | Per-record provenance preserved on output envelope |
 | Caller input mutated by freeze | Assembly clones inputs before `deepFreeze`; caller envelopes remain mutable |
 
-## Outstanding (post-6.3B)
+## Outstanding (product / bronze layer)
+
+> Research has long since grown a large offline harness/walk-forward/M17 stack
+> (`scripts/research/*`). That is **not** the same as a product “replay runner”
+> over `HistoricalTradingSnapshot`. See [research/STATUS.md](research/STATUS.md).
 
 | Issue | Priority | Reason | Suggested fix | Milestone |
 |-------|----------|--------|---------------|-----------|
 | **Filesystem/DB bronze persistence** | Medium | In-memory store only | Production bronze writers | **Backlog** |
 | **Bronze import job** | Medium | HTTP adapter exists; no scheduled import pipeline | Wire importer + store append job | **Backlog** |
 | **Market dateRange query** | Medium | `listHistoricalMarkets()` defers date filters | Wire when Kalshi API documents supported params | **Backlog** |
-| **Replay engine** | Medium | Snapshots assembled; no replay runner | Replay engine over `HistoricalTradingSnapshot` | **6.4** |
-| **snapshotVersion field** | Medium | Deferred from 6.3B assembler | Add with replay contract versioning | **6.4** |
+| **Product snapshot replay runner** | Low | `HistoricalTradingSnapshot` assembly exists; dedicated product replay UX/runner was never the M17 path | Only if a milestone explicitly wants dashboard replay over Silver snapshots | **Backlog** |
+| **snapshotVersion field** | Low | Deferred from 6.3B assembler | Add with product replay contract versioning if/when needed | **Backlog** |
 | **Export uses raw TradeDecision** | Medium | 5.11B ships pre-5.11A serializer path | Swap to `summarizeEngineSnapshot()` for compact payload | **Backlog** |
 | **Settings persistence** | Medium | Session-only form state — lost on refresh | localStorage or account-backed settings | **Backlog** |
 | **Account/bankroll source** | Medium | Manual bankroll entry only | Future brokerage/account integration | **Backlog** |
+| **In-app auth / journal / AI recommendations** | Low | Feature folders are stubs | Do not implement unless explicitly requested | **Deferred** |
 
 ## Minor follow-ups (6.2A)
 
@@ -441,4 +446,6 @@ Tracked intentionally — not silent accumulation. Review at each milestone clos
 
 ## Health impact
 
-After Milestone 6.3B → **Technical Debt: Low** (Silver normalization + historical snapshot assembly complete; replay engine and persistence remain backlog).
+Product bronze/Silver assembly debt is **Low–Medium** (persistence still backlog).
+Separately, the offline research CLI surface is large and active — track research
+stop/go in [research/STATUS.md](research/STATUS.md), not as “missing replay engine.”
