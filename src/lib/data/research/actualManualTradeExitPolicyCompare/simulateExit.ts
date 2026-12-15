@@ -297,10 +297,36 @@ export function simulatePolicyEpisode(input: SimulateInput): PolicyEpisodeResult
   }
 
   // --- P5 overlay ---
+  // min(actual_exit, entry+maxHold). When actual is at/before maxHold, keep the
+  // observed fill (no delay reprice). Delay/as-of apply only when the overlay fires.
   if (input.policy.kind === "actual_overlay_max_hold") {
     const maxHold = input.policy.maxHoldMs ?? 60_000;
-    const decisionMs = Math.min(input.closedAtMs, input.openedAtMs + maxHold);
-    const overlay = decisionMs < input.closedAtMs;
+    const maxHoldAt = input.openedAtMs + maxHold;
+    if (input.closedAtMs <= maxHoldAt) {
+      return finish({
+        base: {
+          ...base,
+          triggerMs: input.closedAtMs,
+          triggerKind: "actual",
+          triggerMarkCents:
+            input.direction === "long"
+              ? input.actualExitCents - input.entryCents
+              : input.entryCents - input.actualExitCents,
+        },
+        outcome: "actual",
+        executionMs: input.closedAtMs,
+        executionCents: input.actualExitCents,
+        depthFeasible: true,
+        feesObserved: input.observedFeesDollars,
+        isActual: true,
+        entryCents: input.entryCents,
+        direction: input.direction,
+        quantity: input.quantity,
+        openedAtMs: input.openedAtMs,
+        note: "actual_before_or_at_max_hold",
+      });
+    }
+    const decisionMs = maxHoldAt;
     const exec = executeAfterDelay({
       direction: input.direction,
       quantity: input.quantity,
@@ -310,7 +336,6 @@ export function simulatePolicyEpisode(input: SimulateInput): PolicyEpisodeResult
       quotes: input.quotes,
     });
     if (exec.outcomeExtra === "insufficient_depth" || exec.executionCents === null) {
-      // Fall back to actual exit when overlay cannot execute.
       return finish({
         base: {
           ...base,
@@ -318,44 +343,40 @@ export function simulatePolicyEpisode(input: SimulateInput): PolicyEpisodeResult
           triggerKind: "time_stop_overlay",
           triggerMarkCents: null,
         },
-        outcome: overlay ? "insufficient_depth" : "actual",
-        executionMs: overlay ? exec.executionMs : input.closedAtMs,
-        executionCents: overlay ? null : input.actualExitCents,
-        depthFeasible: overlay ? exec.depthFeasible : true,
+        outcome: "insufficient_depth",
+        executionMs: exec.executionMs,
+        executionCents: null,
+        depthFeasible: exec.depthFeasible,
         feesObserved: input.observedFeesDollars,
-        isActual: !overlay,
+        isActual: false,
         entryCents: input.entryCents,
         direction: input.direction,
         quantity: input.quantity,
         openedAtMs: input.openedAtMs,
-        note: overlay
-          ? `overlay_insufficient;${exec.note ?? ""}`
-          : "overlay_after_or_at_actual",
+        note: `overlay_insufficient;${exec.note ?? ""}`,
       });
     }
     return finish({
       base: {
         ...base,
         triggerMs: decisionMs,
-        triggerKind: overlay ? "time_stop_overlay" : "actual",
+        triggerKind: "time_stop_overlay",
         triggerMarkCents:
-          exec.executionCents !== null
-            ? (input.direction === "long"
-              ? exec.executionCents - input.entryCents
-              : input.entryCents - exec.executionCents)
-            : null,
+          input.direction === "long"
+            ? exec.executionCents! - input.entryCents
+            : input.entryCents - exec.executionCents!,
       },
-      outcome: overlay ? "time_stop_overlay" : "actual",
+      outcome: "time_stop_overlay",
       executionMs: exec.executionMs,
       executionCents: exec.executionCents,
       depthFeasible: exec.depthFeasible,
       feesObserved: input.observedFeesDollars,
-      isActual: !overlay,
+      isActual: false,
       entryCents: input.entryCents,
       direction: input.direction,
       quantity: input.quantity,
       openedAtMs: input.openedAtMs,
-      note: overlay ? "exited_at_max_hold" : "actual_before_max_hold",
+      note: "exited_at_max_hold",
     });
   }
 

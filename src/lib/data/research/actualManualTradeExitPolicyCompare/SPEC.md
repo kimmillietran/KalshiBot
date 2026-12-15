@@ -23,7 +23,7 @@ accounting for execution feasibility, fees, and risk? Entries stay fixed.
 | P2 | +5¢ / −10¢ |
 | P3 | +10¢ / −5¢ |
 | P4 | +10¢ / −10¢ |
-| P5 | Overlay: min(actual exit, entry+60s) — **not** standalone |
+| P5 | Overlay: min(actual exit, entry+60s) — **not** standalone. If actual ≤ 60s, keep observed fill (no delay reprice); as-of mark+delay only when forcing exit at +60s. |
 | P6 | Passive +10¢; fill only on **trade-through** (mark > +10) with depth ≥ qty |
 
 **Terminal rule:** if no target/stop by ticker close → side-aligned executable liquidation

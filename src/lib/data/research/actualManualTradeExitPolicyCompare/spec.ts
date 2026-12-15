@@ -105,7 +105,9 @@ export const FROZEN_POLICIES: readonly FrozenPolicy[] = [
     passiveLimitCents: null,
     notes:
       "Overlay on actual exit behavior — not a standalone autonomous policy. "
-      + "Exit at min(actual_exit, entry+60s) using as-of executable mark.",
+      + "Exit at min(actual_exit, entry+60s). If actual ≤ entry+60s, keep the "
+      + "observed fill (no delay reprice). Overlay mark/delay apply only when "
+      + "forcing exit at entry+60s.",
   },
   {
     id: "P6",

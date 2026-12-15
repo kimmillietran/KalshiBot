@@ -159,6 +159,29 @@ describe("actualManualTradeExitPolicyCompare", () => {
     expect(r.executionCents).toBe(55);
   });
 
+  it("P5 keeps observed exit when actual is at/before 60s (no delay reprice)", () => {
+    const r = simulatePolicyEpisode({
+      episodeId: "e5b",
+      direction: "long",
+      entryCents: 50,
+      quantity: 1,
+      openedAtMs: 0,
+      closedAtMs: 5_000,
+      closeMs: 200_000,
+      actualExitCents: 48,
+      observedFeesDollars: 0.02,
+      observedNetDollars: -0.04,
+      quotes: [q(0, 50, 51), q(5_000, 70, 71), q(5_250, 40, 41)],
+      policy: P5,
+      delayMs: 250,
+    });
+    expect(r.outcome).toBe("actual");
+    expect(r.executionCents).toBe(48);
+    expect(r.executionMs).toBe(5_000);
+    expect(r.fees.source).toBe("observed");
+    expect(r.note).toMatch(/actual_before_or_at_max_hold/);
+  });
+
   it("P6 requires trade-through beyond +10, not mere touch", () => {
     const touchOnly = simulatePolicyEpisode({
       episodeId: "e6a",
@@ -198,25 +221,6 @@ describe("actualManualTradeExitPolicyCompare", () => {
   });
 
   it("marks equal-timestamp target and stop as ambiguous", () => {
-    const r = simulatePolicyEpisode({
-      episodeId: "e7",
-      direction: "long",
-      entryCents: 50,
-      quantity: 1,
-      openedAtMs: 0,
-      closedAtMs: 5000,
-      closeMs: 10_000,
-      actualExitCents: 50,
-      observedFeesDollars: 0,
-      observedNetDollars: 0,
-      // Single quote cannot be both +5 and −5; use two quotes same ts via window scan
-      // Simulate ambiguity by a quote that hits stop and another same ms — quotesForWindow
-      // preserves order; craft mark jump impossible on one quote. Use stop-only path:
-      quotes: [q(0, 50, 51), q(100, 55, 45)], // invalid crossed → failClosed needed
-      policy: P1,
-      delayMs: 0,
-    });
-    // Crossed book is fail-closed if we mark it so:
     const amb = simulatePolicyEpisode({
       episodeId: "e7b",
       direction: "long",
@@ -230,17 +234,14 @@ describe("actualManualTradeExitPolicyCompare", () => {
       observedNetDollars: 0,
       quotes: [
         q(0, 50, 51),
-        // Two sequential same-ms events: first target, second stop — same timestamp
         q(100, 56, 57),
         { ...q(100, 44, 45), timestampMs: 100 },
       ],
       policy: P1,
       delayMs: 0,
     });
-    // Same timestamp both — second overwrites in array iteration order; first hit wins
-    // unless both recorded. Our scanner records both if both depth-ok on same ms.
-    expect(["target", "stop", "ambiguous_equal_ts"]).toContain(amb.outcome);
-    expect(r.outcome).not.toBe("actual");
+    expect(amb.outcome).toBe("ambiguous_equal_ts");
+    expect(amb.netDollars).toBeNull();
   });
 
   it("aggregates paired delta vs actual", () => {
