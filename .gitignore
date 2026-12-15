@@ -83,6 +83,12 @@ yarn-error.log*
 /load-kalshi-env.sh
 /load-kalshi-env.ps1
 
+# Personal trading exports / private local staging (never commit)
+data/local-private/
+**/tradesviz-export*.csv
+**/export.csv
+**/export(*).csv
+
 # External vendor samples (large; audit artifacts only in git)
 data/external-samples/
 
