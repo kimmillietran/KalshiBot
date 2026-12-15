@@ -232,7 +232,10 @@ export function evaluateEpisodePathJoin(input: {
     };
   }
 
-  if (!pathCoversFirstFill || input.join.pathEventCount < input.join.fills.length) {
+  // Change-by-change BBO only emits a row when the book changes, so one earlier
+  // quote can correctly cover several later fills. Coverage is temporal
+  // (path starts at/before first fill + every fill as-of aligned), not row-count.
+  if (!pathCoversFirstFill) {
     return {
       pathStatus: "inadequate_coverage",
       temporallyAlignedFillCount,
@@ -240,8 +243,7 @@ export function evaluateEpisodePathJoin(input: {
       asofOkFillCount,
       failClosedFillCount,
       pathCoversFirstFill,
-      reason:
-        "path does not cover the episode fill span (first quote after first fill, or too few events)",
+      reason: "path does not cover the episode fill span (first quote after first fill)",
     };
   }
 

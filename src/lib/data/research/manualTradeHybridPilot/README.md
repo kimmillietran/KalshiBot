@@ -17,8 +17,10 @@ for joining TradesViz journal fills to historical change-by-change books.
   `askSizeKnown`); 1s snaps are supplementary depth
 - **Snapshot gate:** fail closed on HTTP ≠ 200, truncated pagination, or missing
   executions; publish `LATEST` only after `decidePublishLatest` succeeds
-- **Join gate:** `joined` requires genuine fill→quote temporal alignment + path
-  coverage (≥1 `asof_ok`); extract presence alone never passes validation
+- **Join gate:** `joined` requires genuine fill→quote temporal alignment (every
+  fill as-of aligned, path starts at/before first fill, ≥1 `asof_ok`). A quiet
+  change-by-change book may have fewer BBO rows than fills — that is still
+  covered. Extract presence alone never passes validation.
 - **Window:** episode selection enforces UTC
   `[2026-12-06T00:00:00.000Z, 2026-12-12T00:00:00.000Z)`
 

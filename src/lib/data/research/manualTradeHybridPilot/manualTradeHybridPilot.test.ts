@@ -407,6 +407,66 @@ describe("select + join", () => {
     expect(evaluation.asofOkFillCount).toBeGreaterThanOrEqual(1);
   });
 
+  it("accepts a quiet book where one earlier quote covers multiple fills", () => {
+    const trade: TradesVizTradeRecord = {
+      trade_id: "QUIET",
+      symbol: "BTC15M Dec 10, 2026 20:30 30",
+      side: "long",
+      opened_at: "2026-12-11T01:20:55Z",
+      closed_at: "2026-12-11T01:21:10Z",
+      base_net_pnl: "0.04",
+    };
+    const ep = buildPositionEpisode(trade, [
+      toExecutionEvent(
+        exec({
+          execution_id: "q-a",
+          trade_id: "QUIET",
+          executed_at: "2026-12-11T01:20:55Z",
+          side: "buy",
+          quantity: "1",
+          native_price: "0.72",
+        }),
+        { snapshotId: "snap" },
+      ),
+      toExecutionEvent(
+        exec({
+          execution_id: "q-b",
+          trade_id: "QUIET",
+          executed_at: "2026-12-11T01:21:10Z",
+          side: "sell",
+          quantity: "1",
+          native_price: "0.72",
+        }),
+        { snapshotId: "snap" },
+      ),
+    ]);
+    const quietPath = sortBboEventsStable([
+      bboRowToExecutableQuote(
+        {
+          ts_recv: "2026-12-11T01:20:50Z",
+          ts_venue: "2026-12-11T01:20:50Z",
+          ticker: "KXBTC15M-26DEC102030-30",
+          yes_bid: 0.71,
+          yes_ask: 0.72,
+          yes_bid_size: 10,
+          yes_ask_size: 10,
+        },
+        { sourceOrdinal: 0 },
+      ),
+    ]);
+    const join = joinEpisodeToBboPath(ep, quietPath);
+    expect(join.pathEventCount).toBe(1);
+    expect(join.fills).toHaveLength(2);
+    expect(join.fills.every((f) => f.note === "asof_ok")).toBe(true);
+    const evaluation = evaluateEpisodePathJoin({
+      join,
+      keParquetPresent: true,
+      pathFirstRecvMs: quietPath[0]!.quote.timestampMs,
+    });
+    expect(evaluation.pathStatus).toBe("joined");
+    expect(evaluation.pathCoversFirstFill).toBe(true);
+  });
+
   it("does not pass join validation on extract presence alone", () => {
     const trade: TradesVizTradeRecord = {
       trade_id: "LATE",
