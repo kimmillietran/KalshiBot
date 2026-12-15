@@ -1,7 +1,7 @@
 # Manual-trade research closeout — December exploratory phase
 
-**Study id:** `manual-trade-validation-readiness-v0`  
-**Status:** exploratory phase **closed** for Dec 6–11 (ET trading dates Dec 5–10).  
+**Study id:** `manual-trade-validation-readiness-v0`
+**Status:** exploratory phase **closed** for Dec 6–11 (ET trading dates Dec 5–10).
 **Not:** independent validation, promotion, or live-trading authorization.
 
 Related: [retrospective holdout spec](manual-trade-retrospective-holdout-spec-v0.md),

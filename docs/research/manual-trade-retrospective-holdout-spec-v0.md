@@ -1,7 +1,7 @@
 # Preregistered retrospective holdout — manual-trade exit policies
 
-**Study id:** `manual-trade-retrospective-holdout-v0` (not yet executed)  
-**Parent closeout:** [manual-trade-december-closeout-v0.md](manual-trade-december-closeout-v0.md)  
+**Study id:** `manual-trade-retrospective-holdout-v0` (not yet executed)
+**Parent closeout:** [manual-trade-december-closeout-v0.md](manual-trade-december-closeout-v0.md)
 **Status:** **SPEC ONLY** — no empirical evaluation, no downloads until authorized.
 
 ## Purpose
