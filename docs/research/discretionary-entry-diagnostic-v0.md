@@ -1,6 +1,6 @@
 # Discretionary Entry Value & Timing Diagnostic v0
 
-**Status:** Exploratory / do-not-promote · **Verdict:** class **E** → **stop**  
+**Status:** Exploratory / do-not-promote · **Verdict:** class **E** → **stop**
 **Study id:** `discretionary-entry-diagnostic-v0`
 
 Canonical frozen spec, empirics, and executive verdict live in the Project Agent Store:
