@@ -104,9 +104,10 @@ indicators/exits on the Dec cohort. Do not imply profitability.
   `distressed-contract-recovery-data-audit-v0.md`
 - **Outs:** private `data/local-private-out/distressed-contract-recovery-v0/` only
 - **Cloud verdict (no private mount):** **Insufficient data or execution fidelity**
-- **Limits:** SPENT Dec 6–11 only; holdout UTC 12–14 forbidden; sub-cent preserved in
-  study-local quotes (shared `Math.round` cents adapter not used); no threshold search;
-  M17 settlement-state stays paused; lowering average entry alone is not success
+- **Limits:** SPENT Dec 6–11 only; frozen holdout ET Nov 21–24 / UTC Nov 21–25
+  forbidden (never read); sub-cent preserved in study-local quotes (shared `Math.round`
+  cents adapter not used); no threshold search; M17 settlement-state stays paused;
+  lowering average entry alone is not success
 
 ### Intrabar timescale path characterization v0 — **Available on main** (do-not-promote)
 

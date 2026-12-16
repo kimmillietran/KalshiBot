@@ -22,7 +22,7 @@ Lowering average entry alone is **not** the success criterion.
 ## Fences
 
 - SPENT exploratory Dec 6–11 / pilot UTC `[2026-12-06, 2026-12-12)` only
-- Forbidden holdout UTC: `2026-12-12`, `2026-12-13`, `2026-12-14`
+- Forbidden frozen holdout: ET `2026-11-21`–`2026-11-24` / UTC `2026-11-21`–`2026-11-25`
 - No new paid downloads; no live orders; M17 settlement-state remains paused
 - Study-local quotes preserve fractional cents (do not use shared `Math.round` cents map)
 - Fail-closed without private KE/TV artifacts — do not invent observations
