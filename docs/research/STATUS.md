@@ -94,7 +94,7 @@ indicators/exits on the Dec cohort. Do not imply profitability.
 - **Limits:** Frozen holdout ET Nov 21–24 / UTC Nov 21–25 locked in helpers; Dec 12–14
   rejected (zero TV fills); no holdout evaluation / Stage 2 downloads yet; no purchases
 
-### Distressed contract recovery & bounded averaging-down v0 — **Pending PR** (exploratory / do-not-promote)
+### Distressed contract recovery & bounded averaging-down v0 — **Available on main** (exploratory / do-not-promote)
 
 - **Question:** Do deeply discounted YES/NO asks exhibit executable bid recoveries that
   justify small incremental acquisition cost? Does +1/+2 averaging-down on actual open

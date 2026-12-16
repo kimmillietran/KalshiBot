@@ -50,20 +50,16 @@ Frozen holdout = **5 UTC days** → roughly **~0.8×** the pilot day-count for t
 Exact byte sizes vary by session activity; treat Stage 2 as a **small Research-plan pull**
 relative to a full-history backfill. Prefer downloading **only** the frozen day list.
 
-## TradesViz pull (Stage 0)
+## TradesViz census (Stage 0 — complete for day list)
 
-Reuse existing command pattern:
+Frozen ET Nov 21–24 was selected from the private census (zero fills on Dec 12–14).
+Further TV metadata pulls are optional diagnostics only — do not reopen day-list selection
+via P&L. Store under `data/local-private/` (gitignored); never commit.
 
 ```bash
-# After authorization — widen window; do not filter by P&L
+# Optional re-census after authorization — do not filter by P&L
 npm run research:manual-trade-hybrid-tv-snapshot -- --help
 ```
-
-Requirements for the metadata census:
-
-- Include trades with `opened_at` **outside** exploratory ET dates.
-- Record per-day counts only for eligibility sizing.
-- Store under `data/local-private/` (gitignored); never commit.
 
 ## Explicit non-goals
 
