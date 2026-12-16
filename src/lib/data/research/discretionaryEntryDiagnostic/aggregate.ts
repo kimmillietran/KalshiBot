@@ -21,19 +21,22 @@ export function leaveOneDayOutMeans(
 }
 
 export type VerdictInputs = {
-  /** Mean delayed-entry paired Δ ¢/contract (best delay among frozen set, or each). */
+  /** Mean delayed-entry paired Δ ¢/contract (primary: delay15 − delay0 aggressive). */
   timingPairedDeltaCpc: number | null;
   timingLodoAllPositive: boolean;
   /** Treated − control P3 ¢/contract. */
   selectionPairedDeltaCpc: number | null;
   selectionLodoAllPositive: boolean;
-  /** Absolute treated P3 EV ¢/contract. */
+  /** Absolute treated P3 EV ¢/contract (actual-fill entry; gross CPC). */
   absoluteEvCpc: number | null;
   absoluteLodoAllPositive: boolean;
   /** Directional settlement EV treated − control. */
   directionalDeltaSettlementCpc: number | null;
   directionalLodoAllPositive: boolean;
   nMatched: number;
+  /** Absolute-EV sample size (class D gate). */
+  nAbsolute: number;
+  /** Timing paired-Δ sample size (class A gate). */
   nTiming: number;
 };
 
@@ -48,7 +51,7 @@ export function classifyInterpretation(
     input.absoluteEvCpc !== null
     && input.absoluteEvCpc > 0
     && input.absoluteLodoAllPositive
-    && input.nTiming >= 30;
+    && input.nAbsolute >= 30;
 
   if (absOk) {
     return {

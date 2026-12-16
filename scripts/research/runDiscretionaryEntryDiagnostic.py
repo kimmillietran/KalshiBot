@@ -36,6 +36,7 @@ ASK_CALIPER = 2
 REM_CALIPER_MS = 90_000
 SPREAD_CALIPER = 2
 SELF_EXCL_MS = 1_000
+# Must match CONTROL_STRIDE_MS in discretionaryEntryDiagnostic/spec.ts
 CONTROL_STRIDE_MS = 15_000
 MEANINGFUL_CENTS = 2
 FORBIDDEN_UTC = {
@@ -45,6 +46,9 @@ FORBIDDEN_UTC = {
     "2026-11-24",
     "2026-11-25",
 }
+# Must match SPENT_WINDOW_UTC in discretionaryEntryDiagnostic/spec.ts
+SPENT_START_MS = int(datetime(2026, 12, 6, tzinfo=timezone.utc).timestamp() * 1000)
+SPENT_END_MS = int(datetime(2026, 12, 12, tzinfo=timezone.utc).timestamp() * 1000)
 MONTHS = {
     "JAN": 1, "FEB": 2, "MAR": 3, "APR": 4, "MAY": 5, "JUN": 6,
     "JUL": 7, "AUG": 8, "SEP": 9, "OCT": 10, "NOV": 11, "DEC": 12,
@@ -260,9 +264,10 @@ def simulate_p3(direction, entry_cents, qty, opened_ms, close_ms, quotes, delay_
         signed = (exec_cents - entry_cents) if direction == "long" else (entry_cents - exec_cents)
         fee_c = taker_fee_cents(qty, entry_cents) + taker_fee_cents(qty, exec_cents)
         net = (signed / 100.0) * qty - fee_c / 100.0
+        # Gross signed ¢/contract — matches #150 simulatePolicyEpisode centsPerContract.
         return {
             "outcome": kind,
-            "cpc": signed - (fee_c / qty if qty else fee_c),
+            "cpc": signed,
             "net": net,
             "note": None,
             "execCents": exec_cents,
@@ -278,7 +283,7 @@ def simulate_p3(direction, entry_cents, qty, opened_ms, close_ms, quotes, delay_
     net = (signed / 100.0) * qty - fee_c / 100.0
     return {
         "outcome": "terminal_liq",
-        "cpc": signed - (fee_c / qty if qty else fee_c),
+        "cpc": signed,
         "net": net,
         "note": "terminal",
         "execCents": exec_cents,
@@ -358,8 +363,20 @@ def lodo_all_pos(lodo: list[dict]) -> bool:
     return bool(lodo) and all((x["n"] or 0) > 0 and (x["mean"] or 0) > 0 for x in lodo)
 
 
-def classify(timing_d, timing_ok, sel_d, sel_ok, abs_ev, abs_ok, dir_d, dir_ok, n_match, n_timing):
-    if abs_ev is not None and abs_ev > 0 and abs_ok and n_timing >= 30:
+def classify(
+    timing_d,
+    timing_ok,
+    sel_d,
+    sel_ok,
+    abs_ev,
+    abs_ok,
+    dir_d,
+    dir_ok,
+    n_match,
+    n_absolute,
+    n_timing,
+):
+    if abs_ev is not None and abs_ev > 0 and abs_ok and n_absolute >= 30:
         return "D", "one_confirmation_protocol"
     if sel_d is not None and sel_d > 0 and sel_ok and n_match >= 30:
         return "B", "one_confirmation_protocol"
@@ -546,19 +563,36 @@ h1,h2{{color:#9fcef5}} .warn{{color:#f0c674}}
     out_path.write_text(html)
 
 
+def in_spent_window(opened_ms: int) -> bool:
+    return SPENT_START_MS <= opened_ms < SPENT_END_MS
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     metrics = json.loads((PATH_CHAR / "per-episode-metrics.json").read_text())
     single = [
         e
         for e in metrics
-        if e.get("cohortKind") == "single_entry" and e.get("coverageStatus") == "joined"
+        if e.get("cohortKind") == "single_entry"
+        and e.get("coverageStatus") == "joined"
+        and in_spent_window(int(e["openedAtMs"]))
     ]
     multi = [
         e
         for e in metrics
-        if e.get("cohortKind") == "multi_entry" and e.get("coverageStatus") == "joined"
+        if e.get("cohortKind") == "multi_entry"
+        and e.get("coverageStatus") == "joined"
+        and in_spent_window(int(e["openedAtMs"]))
     ]
+    # Fail-closed: refuse if any joined path-char row touches holdout UTC days.
+    for e in metrics:
+        if e.get("coverageStatus") != "joined":
+            continue
+        day = datetime.fromtimestamp(int(e["openedAtMs"]) / 1000, tz=timezone.utc).date().isoformat()
+        if day in FORBIDDEN_UTC:
+            raise RuntimeError(
+                f"Joined path-char episode {e.get('episodeId')} on holdout UTC day {day}"
+            )
     settlements = load_settlements()
 
     # Quote cache for treated tickers
@@ -571,7 +605,7 @@ def main() -> None:
 
     # --- Study A ---
     study_a = []
-    timing_delta_rows = []  # (day, best_delay_paired_delta vs delay0)
+    timing_delta_rows = []  # (day, delay15_p3_cpc − delay0_p3_cpc)
     abs_ev_rows = []
     delay_paired = {d: [] for d in DELAYS_ENTRY_MS}
 
@@ -646,10 +680,17 @@ def main() -> None:
 
         if base_p3["cpc"] is not None:
             abs_ev_rows.append((day, base_p3["cpc"]))
-            # timing diagnostic: delay 15s vs 0 as predetermined primary delay contrast
-            d15 = next((x for x in delayed if x["delayMs"] == 15_000), None)
-            if d15 and d15.get("p3Cpc") is not None:
-                timing_delta_rows.append((day, d15["p3Cpc"] - base_p3["cpc"]))
+        # Timing diagnostic: delay 15s vs delay 0 (both aggressive ask).
+        # Do not subtract actual-fill P3 — maker improvement ≠ timing skill.
+        d0 = next((x for x in delayed if x["delayMs"] == 0), None)
+        d15 = next((x for x in delayed if x["delayMs"] == 15_000), None)
+        if (
+            d0
+            and d15
+            and d0.get("p3Cpc") is not None
+            and d15.get("p3Cpc") is not None
+        ):
+            timing_delta_rows.append((day, d15["p3Cpc"] - d0["p3Cpc"]))
 
         study_a.append(
             {
@@ -831,6 +872,7 @@ def main() -> None:
         lodo_all_pos(dir_lodo),
         n_matched,
         len(abs_ev_rows),
+        len(timing_delta_rows),
     )
 
     delay_summary = {
@@ -923,6 +965,8 @@ def main() -> None:
         "actualDollarDiagnostic": actual_dollar,
         "notes": [
             "Maker improvement vs aggressive acquisition is not timing skill.",
+            "Timing paired Δ is delay15 − delay0 (aggressive ask), not vs actual fill.",
+            "P3 centsPerContract is gross signed ¢ (fees in netDollars only; #150 parity).",
             "Relative selection ≠ absolute EV.",
             "November holdout not used for entry hypotheses.",
             "Frozen P3 semantics unchanged (+10/−5 @ 250ms).",

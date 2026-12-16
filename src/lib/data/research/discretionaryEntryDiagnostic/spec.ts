@@ -66,6 +66,9 @@ export const MATCH_CALIPERS = {
   logSizePrefer: 1,
 } as const;
 
+/** Predetermined control-grid stride for Study B (ms). */
+export const CONTROL_STRIDE_MS = 15_000 as const;
+
 /** Deterministic matching RNG seed (frozen before empirics). */
 export const MATCH_SEED = 0xdec0e71 as const;
 

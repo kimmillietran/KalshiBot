@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { PathQuote } from "../actualManualTradePathChar/pathMetrics";
 import {
+  CONTROL_STRIDE_MS,
   DISCRETIONARY_ENTRY_STUDY_ID,
   MATCH_SEED,
   acquisitionAskCents,
@@ -41,6 +42,10 @@ describe("discretionaryEntryDiagnostic frozen constants", () => {
     expect(DISCRETIONARY_ENTRY_STUDY_ID).toBe(
       "discretionary-entry-diagnostic-v0",
     );
+  });
+
+  it("freezes the Study B control grid stride", () => {
+    expect(CONTROL_STRIDE_MS).toBe(15_000);
   });
 
   it("fences November holdout UTC days", () => {
@@ -254,6 +259,7 @@ describe("interpretation / LODO", () => {
       directionalDeltaSettlementCpc: 1,
       directionalLodoAllPositive: true,
       nMatched: 40,
+      nAbsolute: 40,
       nTiming: 40,
     });
     expect(d.primaryClass).toBe("D");
@@ -269,10 +275,43 @@ describe("interpretation / LODO", () => {
       directionalDeltaSettlementCpc: -1,
       directionalLodoAllPositive: false,
       nMatched: 40,
+      nAbsolute: 40,
       nTiming: 40,
     });
     expect(e.primaryClass).toBe("E");
     expect(e.stopVsConfirm).toBe("stop");
+  });
+
+  it("gates class D on absolute n and class A on timing n separately", () => {
+    const notD = classifyInterpretation({
+      timingPairedDeltaCpc: 1,
+      timingLodoAllPositive: true,
+      selectionPairedDeltaCpc: null,
+      selectionLodoAllPositive: false,
+      absoluteEvCpc: 3,
+      absoluteLodoAllPositive: true,
+      directionalDeltaSettlementCpc: null,
+      directionalLodoAllPositive: false,
+      nMatched: 40,
+      nAbsolute: 10,
+      nTiming: 40,
+    });
+    expect(notD.primaryClass).toBe("A");
+
+    const notA = classifyInterpretation({
+      timingPairedDeltaCpc: 1,
+      timingLodoAllPositive: true,
+      selectionPairedDeltaCpc: null,
+      selectionLodoAllPositive: false,
+      absoluteEvCpc: -1,
+      absoluteLodoAllPositive: false,
+      directionalDeltaSettlementCpc: null,
+      directionalLodoAllPositive: false,
+      nMatched: 40,
+      nAbsolute: 40,
+      nTiming: 10,
+    });
+    expect(notA.primaryClass).toBe("E");
   });
 
   it("leave-one-day-out means drop one day", () => {

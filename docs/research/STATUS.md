@@ -41,11 +41,12 @@ indicators/exits on the Dec cohort. Do not imply profitability.
 - **Impl:** `src/lib/data/research/discretionaryEntryDiagnostic/`,
   `npm run research:discretionary-entry-diagnostic`
 - **Outputs:** `data/local-private-out/discretionary-entry-diagnostic-v0/` (gitignored)
-- **Disposition (private empirics):** Interpretation class **E** — stop. Absolute P3 EV
+- **Disposition (private empirics):** Interpretation class **E** — stop (provisional until
+  private re-run after LRM timing baseline + P3 CPC parity fixes). Absolute P3 EV
   negative; treated underperform matched controls; timing not LODO-robust. See
   [discretionary-entry-diagnostic-v0.md](discretionary-entry-diagnostic-v0.md).
 - **Limits:** SPENT Dec only; no Nov holdout entry hypotheses; no new indicators;
-  relative ≠ absolute EV; frozen P3 unchanged
+  relative ≠ absolute EV; frozen P3 unchanged; timing Δ = delay15−delay0 (not vs fill)
 
 ## Landmark lineages (summary)
 
