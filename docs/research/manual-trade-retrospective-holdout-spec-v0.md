@@ -24,40 +24,41 @@ data authorization is granted.
 
 Private census (gitignored): `data/local-private-out/manual-trade-validation-readiness-v0/tradesviz-date-census.json`.
 
-**Gate:** Exact holdout trading dates cannot be finalized from on-disk TradesViz alone.
-Step 0 after authorization: metadata-only TradesViz BTC15M trade list (opened_at dates +
-counts; **no** P&L sorting for selection).
+**Gate (Stage 0 decision, 2026-12-15):** Frozen holdout cohort locked in
+`manualTradeValidationReadiness` (`FROZEN_HOLDOUT_*`). Stage 2 KE download and empirics
+remain blocked without credentials / human authorization — do not invent observations.
 
-## Exact proposed validation dates (pending TV confirmation)
-
-### Primary candidate (post-exploratory)
+## Frozen holdout dates (locked)
 
 | Field | Value |
 | --- | --- |
-| Proposed UTC days | **2026-12-12, 2026-12-13, 2026-12-14** |
-| Rationale | After pilot `endExclusive` 2026-12-12; KE published/complete in catalog; not used in #147/#150/#151/#152 empirics |
-| Contingent on | ≥1 joined single-entry BTC15M episode with TradesViz fills whose ET trading date is **not** in {2026-12-05 … 2026-12-10} |
+| Frozen ET trading dates | **2026-11-21 … 2026-11-24** |
+| Frozen UTC download days | **2026-11-21 … 2026-11-25** (ET evening sessions cross midnight UTC) |
 | Selection rule | Calendar + KE availability only — **not** historical P&L |
+| Code | `FROZEN_HOLDOUT_TRADING_DATES_ET`, `FROZEN_HOLDOUT_UTC_DOWNLOAD_DAYS` |
 
-### Secondary expansion (if primary has insufficient n)
+### Rejected primary candidate (post-exploratory)
 
-- Contiguous UTC days with KE BBO + markets + settlements + spot + `cf_index`, and
-  TradesViz fills, preferring **after** 2026-12-14 as days publish, else
-  **2026-11-11 … 2026-12-04** (pre-exploratory, spot/BRTI available).
-- Still exclude exploratory ET dates above.
-- Do not cherry-pick high-P&L days.
+| Field | Value |
+| --- | --- |
+| Rejected UTC days | **2026-12-12, 2026-12-13, 2026-12-14** |
+| Reason | TradesViz census found **zero** BTC15M fills; kept only for documentation / exclusion lists (`PROPOSED_HOLDOUT_UTC_DAYS_PENDING_TV`) |
 
 ### Explicit exclusions
 
 - All exploratory ET trading dates: 2026-12-05 … 2026-12-10.
+- Rejected Dec 12–14 UTC candidates above.
 - Any episode already present in path-char-v0 / exit-policy Dec artifacts.
 - Multi-entry episodes (diagnostics only, as in #150).
+- Do not widen the frozen day list without a new day-list decision.
 
 ## Eligibility rules (ITT)
 
 1. TradesViz BTC15M episode with successful join to KE change-BBO (`coverageStatus=joined`).
 2. `cohortKind=single_entry` (two-fill flat episodes), same definition as path-char-v0.
-3. `tradingDateEt` holdout-eligible per `manualTradeValidationReadiness` helpers.
+3. `tradingDateEt` in the frozen holdout ET set (`isFrozenHoldoutTradingDateEt`);
+   exploratory dates and non-frozen dates are rejected by
+   `classifyHoldoutEpisodeEligibility`.
 4. Include unsuccessful trades, structurally unreachable targets, insufficient-depth, and
    unresolved paths in the appropriate denominators (no outcome-based dropping).
 5. Do **not** condition inclusion on favorable future movement or profitable actual P&L.

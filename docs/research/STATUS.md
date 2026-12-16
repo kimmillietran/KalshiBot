@@ -91,7 +91,8 @@ indicators/exits on the Dec cohort. Do not imply profitability.
   `manual-trade-retrospective-holdout-spec-v0.md`,
   `manual-trade-holdout-download-inventory-v0.md`,
   `manual-trade-prospective-session-review-v0.md`
-- **Limits:** No holdout evaluation yet; no purchases; local TradesViz has no outside-Dec dates
+- **Limits:** Frozen holdout ET Nov 21–24 / UTC Nov 21–25 locked in helpers; Dec 12–14
+  rejected (zero TV fills); no holdout evaluation / Stage 2 downloads yet; no purchases
 
 ### Distressed contract recovery & bounded averaging-down v0 — **Pending PR** (exploratory / do-not-promote)
 

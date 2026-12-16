@@ -79,5 +79,8 @@ export function classifyHoldoutEpisodeEligibility(input: {
   if (!isHoldoutEligibleTradingDateEt(input.tradingDateEt)) {
     reasons.push("exploratory_trading_date_et");
   }
+  if (!isFrozenHoldoutTradingDateEt(input.tradingDateEt)) {
+    reasons.push("not_frozen_holdout_trading_date_et");
+  }
   return { eligible: reasons.length === 0, reasons };
 }

@@ -61,6 +61,14 @@ describe("manualTradeValidationReadiness", () => {
       }).eligible,
     ).toBe(true);
 
+    const rejectedDec = classifyHoldoutEpisodeEligibility({
+      coverageStatus: "joined",
+      cohortKind: "single_entry",
+      tradingDateEt: "2026-12-13",
+    });
+    expect(rejectedDec.eligible).toBe(false);
+    expect(rejectedDec.reasons).toContain("not_frozen_holdout_trading_date_et");
+
     const bad = classifyHoldoutEpisodeEligibility({
       coverageStatus: "joined",
       cohortKind: "multi_entry",
@@ -69,6 +77,7 @@ describe("manualTradeValidationReadiness", () => {
     expect(bad.eligible).toBe(false);
     expect(bad.reasons).toContain("not_single_entry");
     expect(bad.reasons).toContain("exploratory_trading_date_et");
+    expect(bad.reasons).toContain("not_frozen_holdout_trading_date_et");
   });
 
   it("retains rejected primary-candidate UTC days for documentation", () => {
@@ -76,6 +85,19 @@ describe("manualTradeValidationReadiness", () => {
     expect(days.length).toBeGreaterThan(0);
     for (const d of days) {
       expect(isInsideExploratoryPilotWindowUtc(`${d}T12:00:00.000Z`)).toBe(false);
+      expect(isFrozenHoldoutUtcDownloadDay(d)).toBe(false);
     }
+  });
+
+  it("keeps frozen UTC days aligned with distressed-recovery forbidden fence", async () => {
+    const { FORBIDDEN_HOLDOUT_UTC_DAYS, FORBIDDEN_HOLDOUT_ET_DAYS } = await import(
+      "@/lib/data/research/distressedContractRecovery"
+    );
+    expect([...FROZEN_HOLDOUT_UTC_DOWNLOAD_DAYS]).toEqual([
+      ...FORBIDDEN_HOLDOUT_UTC_DAYS,
+    ]);
+    expect([...FROZEN_HOLDOUT_TRADING_DATES_ET]).toEqual([
+      ...FORBIDDEN_HOLDOUT_ET_DAYS,
+    ]);
   });
 });
