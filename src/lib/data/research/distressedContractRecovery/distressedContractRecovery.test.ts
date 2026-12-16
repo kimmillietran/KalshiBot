@@ -120,9 +120,13 @@ describe("bands and holdout fence", () => {
     expect(classifyRemainingTime(400_000)).toBe("gt_5m");
   });
 
-  it("flags reserved holdout UTC days", () => {
-    expect(isForbiddenHoldoutUtcDay("2026-12-12")).toBe(true);
-    expect(isForbiddenHoldoutUtcDay("2026-12-11")).toBe(false);
+  it("flags frozen holdout UTC days (ET 2026-11-21..24 / UTC 2026-11-21..25)", () => {
+    expect(isForbiddenHoldoutUtcDay("2026-11-21")).toBe(true);
+    expect(isForbiddenHoldoutUtcDay("2026-11-25")).toBe(true);
+    expect(isForbiddenHoldoutUtcDay("2026-11-20")).toBe(false);
+    expect(isForbiddenHoldoutUtcDay("2026-12-06")).toBe(false);
+    // Former provisional Dec 12–14 candidates are not this study's frozen holdout.
+    expect(isForbiddenHoldoutUtcDay("2026-12-12")).toBe(false);
   });
 });
 

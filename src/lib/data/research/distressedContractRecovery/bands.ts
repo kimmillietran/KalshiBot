@@ -1,4 +1,5 @@
 import {
+  FORBIDDEN_HOLDOUT_UTC_DAYS,
   PRICE_BANDS,
   REMAINING_TIME_BUCKETS,
   type PriceBandId,
@@ -27,11 +28,11 @@ export function classifyRemainingTime(
   return null;
 }
 
+const FORBIDDEN_HOLDOUT_UTC_DAY_SET = new Set<string>(FORBIDDEN_HOLDOUT_UTC_DAYS);
+
 /** Forbidden holdout calendar day (UTC YYYY-MM-DD). */
 export function isForbiddenHoldoutUtcDay(day: string): boolean {
-  return (
-    day === "2026-12-12" || day === "2026-12-13" || day === "2026-12-14"
-  );
+  return FORBIDDEN_HOLDOUT_UTC_DAY_SET.has(day);
 }
 
 export function utcDayFromMs(ms: number): string {
