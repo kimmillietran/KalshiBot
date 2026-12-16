@@ -643,7 +643,7 @@ def main() -> None:
 
         fwd = forward_timing(direction, entry, opened, close_ms, quotes)
 
-        # Actual-entry P3 @ 1 contract (baseline for paired delays)
+        # Absolute EV (Q1): actual-fill P3 @ 1 contract — not a timing baseline.
         base_p3 = simulate_p3(direction, entry, PRIMARY_QTY, opened, close_ms, quotes)
         delayed = []
         for d in DELAYS_ENTRY_MS:
@@ -675,23 +675,22 @@ def main() -> None:
                     "note": p3.get("note"),
                 }
             )
-            if base_p3["cpc"] is not None and p3["cpc"] is not None:
-                delay_paired[d].append(p3["cpc"] - base_p3["cpc"])
 
         if base_p3["cpc"] is not None:
             abs_ev_rows.append((day, base_p3["cpc"]))
-        # Timing diagnostic: delay 15s vs delay 0 (both aggressive ask).
-        # Do not subtract actual-fill P3 — maker improvement ≠ timing skill.
+        # Timing (Q2): delay-Δ − delay-0, both aggressive asks (maker ≠ skill).
         d0 = next((x for x in delayed if x["delayMs"] == 0), None)
+        d0_cpc = d0.get("p3Cpc") if d0 else None
+        for row in delayed:
+            if d0_cpc is not None and row.get("p3Cpc") is not None:
+                delay_paired[row["delayMs"]].append(row["p3Cpc"] - d0_cpc)
         d15 = next((x for x in delayed if x["delayMs"] == 15_000), None)
         if (
-            d0
-            and d15
-            and d0.get("p3Cpc") is not None
+            d0_cpc is not None
+            and d15 is not None
             and d15.get("p3Cpc") is not None
         ):
-            timing_delta_rows.append((day, d15["p3Cpc"] - d0["p3Cpc"]))
-
+            timing_delta_rows.append((day, d15["p3Cpc"] - d0_cpc))
         study_a.append(
             {
                 "episodeId": ep["episodeId"],
@@ -878,7 +877,7 @@ def main() -> None:
     delay_summary = {
         str(d): {
             "n": len(delay_paired[d]),
-            "meanPairedDeltaCpcVsActualEntryP3": mean(delay_paired[d]),
+            "meanPairedDeltaCpcVsDelay0Aggressive": mean(delay_paired[d]),
         }
         for d in DELAYS_ENTRY_MS
     }
@@ -918,7 +917,7 @@ def main() -> None:
         },
         "executive": {
             "q1_absoluteEntryValueCpc": abs_mean,
-            "q2_timingDelay15sPairedDeltaCpc": timing_mean,
+            "q2_timingDelay15sMinusDelay0AggressiveCpc": timing_mean,
             "q3_selectionPairedDeltaP3Cpc": sel_mean,
             "q4_managementNote": "P3 vs actual already studied (#150/#156); this diagnostic isolates entry",
             "directionalDeltaSettlementCpc": mean([v for _, v in dir_pair_rows]) if dir_pair_rows else None,
