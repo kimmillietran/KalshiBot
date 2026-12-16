@@ -125,9 +125,9 @@
     "research:actual-manual-trade-path-char": "python3 scripts/research/runActualManualTradePathChar.py",
     "research:actual-manual-trade-exit-policy-compare": "python3 scripts/research/runActualManualTradeExitPolicyCompare.py",
     "research:actual-manual-trade-entry-quality-char": "python3 scripts/research/runActualManualTradeEntryQualityChar.py",
+    "research:discretionary-entry-diagnostic": "python3 scripts/research/runDiscretionaryEntryDiagnostic.py",
     "research:actual-manual-trade-partial-profit-compare": "python3 scripts/research/runActualManualTradePartialProfitCompare.py",
     "research:distressed-contract-recovery": "tsx scripts/research/runDistressedContractRecovery.ts",
-
     "research:kalshi-brti-access-probe": "tsx scripts/research/runKalshiBrtiAccessProbe.ts",
     "research:kalshi-settlement-sample-mapping": "tsx scripts/research/runKalshiSettlementSampleMapping.ts",
     "research:kalshi-one-close-settlement-fidelity": "tsx scripts/research/runOneCloseSettlementFidelity.ts",
