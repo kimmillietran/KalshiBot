@@ -34,6 +34,16 @@ This file is the living index. Frozen memos under `docs/research/*.md` and histo
 if any, is preregistered holdout validation or prospective session review — not new
 indicators/exits on the Dec cohort. Do not imply profitability.
 
+### Discretionary entry value & timing diagnostic v0 — **Pending PR** (exploratory / do-not-promote)
+
+- **Question:** Do actual Dec 6–11 manual KXBTC15M entries have measurable economic value?
+  Timing vs selection vs direction vs management (frozen P3)?
+- **Impl:** `src/lib/data/research/discretionaryEntryDiagnostic/`,
+  `npm run research:discretionary-entry-diagnostic`
+- **Outputs:** `data/local-private-out/discretionary-entry-diagnostic-v0/` (gitignored)
+- **Limits:** SPENT Dec only; no Nov holdout entry hypotheses; no new indicators;
+  relative ≠ absolute EV; frozen P3 unchanged
+
 ## Landmark lineages (summary)
 
 ### Manual-trade hybrid pilot — **Available on main** (exploratory harness)
