@@ -32,8 +32,7 @@ Without private data the CLI **fail-closes** with
 ### Fences
 
 - Allowed: exploratory Dec 6–11 / pilot UTC `[2026-12-06, 2026-12-12)`
-- Forbidden: frozen retrospective holdout UTC `2026-11-21`–`2026-11-25`
-  (ET trading Nov 21–24) and unused primary-candidate UTC `2026-12-12`–`2026-12-14`
+- Forbidden (frozen holdout): ET `2026-11-21`–`2026-11-24` / UTC `2026-11-21`–`2026-11-25`
 - No new paid downloads; no live orders; M17 settlement-state stays paused
 - Sub-cent prices preserved (do not use shared `Math.round` cents adapter)
 - TradesViz: CLI only; never print secret values

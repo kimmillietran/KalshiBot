@@ -13,19 +13,23 @@ export const DISTRESSED_SPENT_WINDOW_UTC = {
 } as const;
 
 /**
- * Reserved holdout UTC days — must never be read by this study.
- * Includes the frozen retrospective holdout download days (ET Nov 21–24 →
- * UTC Nov 21–25) plus the unused primary-candidate UTC Dec 12–14 window.
+ * Frozen retrospective holdout — must never be read by this study.
+ * ET trading dates 2026-11-21..24 map to UTC calendar days 2026-11-21..25
+ * (ET evening sessions cross midnight UTC).
  */
+export const FORBIDDEN_HOLDOUT_ET_DAYS = [
+  "2026-11-21",
+  "2026-11-22",
+  "2026-11-23",
+  "2026-11-24",
+] as const;
+
 export const FORBIDDEN_HOLDOUT_UTC_DAYS = [
   "2026-11-21",
   "2026-11-22",
   "2026-11-23",
   "2026-11-24",
   "2026-11-25",
-  "2026-12-12",
-  "2026-12-13",
-  "2026-12-14",
 ] as const;
 
 export const EXECUTION_DELAYS_MS = [0, 1000, 3000, 5000] as const;

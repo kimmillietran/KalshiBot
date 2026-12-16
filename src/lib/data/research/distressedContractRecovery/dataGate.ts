@@ -84,27 +84,38 @@ export function evaluateDistressedDataGate(input?: {
     );
   }
 
-  // Refuse if any holdout-day named parquet is present under the KE dir listing
-  // when caller passes explicit day files — cheap name check only.
+  // Refuse if any frozen-holdout-day named parquet is present under the KE dir
+  // (cheap name check). Study A/B must never ingest ET 2026-11-21..24 /
+  // UTC 2026-11-21..25. Empirics use Dec 6–11 SPENT only.
   if (keParquetPresent) {
+    const holdoutPrefixes = [
+      "bbo-KXBTC15M-",
+      "markets-",
+      "settlements-",
+      "book_snap_1s-KXBTC15M-",
+    ] as const;
     for (const day of FORBIDDEN_HOLDOUT_UTC_DAYS) {
-      const holdoutFile = join(keParquetDir, `bbo-KXBTC15M-${day}.parquet`);
-      if (existsSync(holdoutFile)) {
-        notes.push(
-          `Holdout parquet present locally (${day}) — must not be ingested by this study.`,
-        );
-        return {
-          studyId: DISTRESSED_RECOVERY_STUDY_ID,
-          status: "holdout_contamination_risk",
-          privateOutDir: PRIVATE_OUT_DIR,
-          kalshiEyeParquetDir: keParquetDir,
-          tradesVizReportsDir,
-          keParquetPresent,
-          tradesVizEpisodesPresent,
-          tradesVizEnv,
-          forbiddenHoldoutDays: FORBIDDEN_HOLDOUT_UTC_DAYS,
-          notes,
-        };
+      for (const prefix of holdoutPrefixes) {
+        const holdoutFile = join(keParquetDir, `${prefix}${day}.parquet`);
+        if (existsSync(holdoutFile)) {
+          notes.push(
+            `Frozen holdout parquet present locally (${holdoutFile}) — `
+              + "must not be ingested by this study (ET 2026-11-21..24 / "
+              + "UTC 2026-11-21..25).",
+          );
+          return {
+            studyId: DISTRESSED_RECOVERY_STUDY_ID,
+            status: "holdout_contamination_risk",
+            privateOutDir: PRIVATE_OUT_DIR,
+            kalshiEyeParquetDir: keParquetDir,
+            tradesVizReportsDir,
+            keParquetPresent,
+            tradesVizEpisodesPresent,
+            tradesVizEnv,
+            forbiddenHoldoutDays: FORBIDDEN_HOLDOUT_UTC_DAYS,
+            notes,
+          };
+        }
       }
     }
   }

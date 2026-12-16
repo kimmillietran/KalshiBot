@@ -1,4 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
 import { computeKalshiScheduleFeeCents, KALSHI_FEE_SCHEDULE_ROLE, KALSHI_FEE_SCHEDULE_VARIANT } from "@/lib/data/backtesting/costModel/computeKalshiScheduleFeeCents";
 import {
   aggregateStudyA,
@@ -12,6 +15,8 @@ import {
   evaluateStudyBEpisode,
   findDistressTrigger,
   findFirstOpportunitiesByBand,
+  FORBIDDEN_HOLDOUT_ET_DAYS,
+  FORBIDDEN_HOLDOUT_UTC_DAYS,
   insufficientDataVerdict,
   isForbiddenHoldoutUtcDay,
   isSubCentDollars,
@@ -120,13 +125,27 @@ describe("bands and holdout fence", () => {
     expect(classifyRemainingTime(400_000)).toBe("gt_5m");
   });
 
-  it("flags reserved holdout UTC days", () => {
-    expect(isForbiddenHoldoutUtcDay("2026-11-21")).toBe(true);
-    expect(isForbiddenHoldoutUtcDay("2026-11-25")).toBe(true);
-    expect(isForbiddenHoldoutUtcDay("2026-12-12")).toBe(true);
-    expect(isForbiddenHoldoutUtcDay("2026-12-14")).toBe(true);
+  it("flags frozen holdout UTC days (ET 2026-11-21..24 / UTC 2026-11-21..25)", () => {
+    expect([...FORBIDDEN_HOLDOUT_ET_DAYS]).toEqual([
+      "2026-11-21",
+      "2026-11-22",
+      "2026-11-23",
+      "2026-11-24",
+    ]);
+    expect([...FORBIDDEN_HOLDOUT_UTC_DAYS]).toEqual([
+      "2026-11-21",
+      "2026-11-22",
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+    ]);
+    for (const day of FORBIDDEN_HOLDOUT_UTC_DAYS) {
+      expect(isForbiddenHoldoutUtcDay(day)).toBe(true);
+    }
     expect(isForbiddenHoldoutUtcDay("2026-11-20")).toBe(false);
-    expect(isForbiddenHoldoutUtcDay("2026-12-11")).toBe(false);
+    expect(isForbiddenHoldoutUtcDay("2026-12-06")).toBe(false);
+    // Former provisional Dec 12–14 candidates are not this study's frozen holdout.
+    expect(isForbiddenHoldoutUtcDay("2026-12-12")).toBe(false);
   });
 });
 
@@ -413,6 +432,15 @@ describe("Study B averaging-down incremental economics", () => {
 });
 
 describe("data gate fail-closed", () => {
+  const tempRoots: string[] = [];
+
+  afterEach(() => {
+    while (tempRoots.length > 0) {
+      const root = tempRoots.pop();
+      if (root) rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it("reports insufficient_data when private planes absent", () => {
     const report = evaluateDistressedDataGate({
       root: "/tmp/distressed-recovery-no-private-data",
@@ -422,6 +450,22 @@ describe("data gate fail-closed", () => {
     expect(report.tradesVizEpisodesPresent).toBe(false);
     expect(insufficientDataVerdict().verdict).toBe(
       "Insufficient data or execution fidelity",
+    );
+  });
+
+  it("flags holdout_contamination_risk for markets/settlements/book_snap holdout files", () => {
+    const root = mkdtempSync(join(tmpdir(), "distressed-holdout-gate-"));
+    tempRoots.push(root);
+    const keRel = "data/local-private/manual-trade-hybrid-pilot/kalshi-eye/parquet";
+    const keDir = join(root, keRel);
+    mkdirSync(keDir, { recursive: true });
+    // Non-BBO prefix must also trip the frozen Nov fence.
+    writeFileSync(join(keDir, "markets-2026-11-23.parquet"), "");
+    const report = evaluateDistressedDataGate({ root, keParquetDir: keRel });
+    expect(report.status).toBe("holdout_contamination_risk");
+    expect(report.forbiddenHoldoutDays).toEqual([...FORBIDDEN_HOLDOUT_UTC_DAYS]);
+    expect(report.notes.some((n) => n.includes("markets-2026-11-23.parquet"))).toBe(
+      true,
     );
   });
 });
