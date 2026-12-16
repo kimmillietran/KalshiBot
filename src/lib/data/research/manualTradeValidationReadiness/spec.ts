@@ -39,14 +39,33 @@ export const HOLDOUT_FROZEN_POLICY_IDS = [
 export const HOLDOUT_EXECUTION_DELAYS_MS = [0, 250, 1000, 3000] as const;
 
 /**
- * Candidate holdout UTC days with published Kalshi Eye catalog coverage
- * *after* the exploratory pilot endExclusive. Exact trade presence TBD after
- * authorized TradesViz metadata inventory (not selected by P&L).
+ * Former primary candidate (post-exploratory) UTC days. TradesViz census found
+ * **zero** BTC15M fills — rejected. Kept for documentation / exclusion lists.
  */
 export const PROPOSED_HOLDOUT_UTC_DAYS_PENDING_TV = [
   "2026-12-12",
   "2026-12-13",
   "2026-12-14",
+] as const;
+
+/**
+ * Frozen retrospective holdout (Stage 0 decision, user-approved 2026-12-15).
+ * ET trading dates Nov 21–24 → UTC download days Nov 21–25 inclusive.
+ * Do not widen without a new day-list decision.
+ */
+export const FROZEN_HOLDOUT_TRADING_DATES_ET = [
+  "2026-11-21",
+  "2026-11-22",
+  "2026-11-23",
+  "2026-11-24",
+] as const;
+
+export const FROZEN_HOLDOUT_UTC_DOWNLOAD_DAYS = [
+  "2026-11-21",
+  "2026-11-22",
+  "2026-11-23",
+  "2026-11-24",
+  "2026-11-25",
 ] as const;
 
 export const KE_CATALOG = {

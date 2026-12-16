@@ -121,7 +121,11 @@ describe("bands and holdout fence", () => {
   });
 
   it("flags reserved holdout UTC days", () => {
+    expect(isForbiddenHoldoutUtcDay("2026-11-21")).toBe(true);
+    expect(isForbiddenHoldoutUtcDay("2026-11-25")).toBe(true);
     expect(isForbiddenHoldoutUtcDay("2026-12-12")).toBe(true);
+    expect(isForbiddenHoldoutUtcDay("2026-12-14")).toBe(true);
+    expect(isForbiddenHoldoutUtcDay("2026-11-20")).toBe(false);
     expect(isForbiddenHoldoutUtcDay("2026-12-11")).toBe(false);
   });
 });

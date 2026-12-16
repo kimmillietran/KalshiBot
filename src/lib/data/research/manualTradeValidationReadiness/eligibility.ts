@@ -1,10 +1,14 @@
 import {
   EXPLORATORY_PILOT_WINDOW_UTC,
   EXPLORATORY_TRADING_DATES_ET,
+  FROZEN_HOLDOUT_TRADING_DATES_ET,
+  FROZEN_HOLDOUT_UTC_DOWNLOAD_DAYS,
   PROPOSED_HOLDOUT_UTC_DAYS_PENDING_TV,
 } from "./spec";
 
 const EXPLORATORY_ET = new Set<string>(EXPLORATORY_TRADING_DATES_ET);
+const FROZEN_HOLDOUT_ET = new Set<string>(FROZEN_HOLDOUT_TRADING_DATES_ET);
+const FROZEN_HOLDOUT_UTC = new Set<string>(FROZEN_HOLDOUT_UTC_DOWNLOAD_DAYS);
 
 export function isExploratoryTradingDateEt(dateEt: string): boolean {
   return EXPLORATORY_ET.has(dateEt);
@@ -13,6 +17,16 @@ export function isExploratoryTradingDateEt(dateEt: string): boolean {
 /** Holdout-eligible ET date: not in exploratory trading-date set. */
 export function isHoldoutEligibleTradingDateEt(dateEt: string): boolean {
   return !isExploratoryTradingDateEt(dateEt);
+}
+
+/** True when ET trading date is in the user-approved frozen holdout cohort. */
+export function isFrozenHoldoutTradingDateEt(dateEt: string): boolean {
+  return FROZEN_HOLDOUT_ET.has(dateEt);
+}
+
+/** True when UTC calendar day is in the frozen KE download day list. */
+export function isFrozenHoldoutUtcDownloadDay(day: string): boolean {
+  return FROZEN_HOLDOUT_UTC.has(day);
 }
 
 export function isInsideExploratoryPilotWindowUtc(isoUtc: string): boolean {
@@ -24,11 +38,21 @@ export function isInsideExploratoryPilotWindowUtc(isoUtc: string): boolean {
 }
 
 /**
- * Propose UTC download days for a candidate holdout window.
- * Does not assert TradesViz trade presence.
+ * Rejected primary-candidate UTC days (post-pilot; zero TV fills).
+ * Prefer {@link frozenHoldoutUtcDownloadDays} for authorized downloads.
  */
 export function proposedHoldoutUtcDays(): readonly string[] {
   return PROPOSED_HOLDOUT_UTC_DAYS_PENDING_TV;
+}
+
+/** User-approved frozen UTC download days (exactly five; do not widen silently). */
+export function frozenHoldoutUtcDownloadDays(): readonly string[] {
+  return FROZEN_HOLDOUT_UTC_DOWNLOAD_DAYS;
+}
+
+/** User-approved frozen ET trading dates for ITT holdout. */
+export function frozenHoldoutTradingDatesEt(): readonly string[] {
+  return FROZEN_HOLDOUT_TRADING_DATES_ET;
 }
 
 export type EpisodeEligibility = {
