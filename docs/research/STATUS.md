@@ -91,9 +91,10 @@ indicators/exits on the Dec cohort. Do not imply profitability.
   `manual-trade-retrospective-holdout-spec-v0.md`,
   `manual-trade-holdout-download-inventory-v0.md`,
   `manual-trade-prospective-session-review-v0.md`
-- **Limits:** No holdout evaluation yet; no purchases; local TradesViz has no outside-Dec dates
+- **Limits:** Frozen holdout ET Nov 21–24 / UTC Nov 21–25 locked in helpers; Dec 12–14
+  rejected (zero TV fills); no holdout evaluation / Stage 2 downloads yet; no purchases
 
-### Distressed contract recovery & bounded averaging-down v0 — **Pending PR** (exploratory / do-not-promote)
+### Distressed contract recovery & bounded averaging-down v0 — **Available on main** (exploratory / do-not-promote)
 
 - **Question:** Do deeply discounted YES/NO asks exhibit executable bid recoveries that
   justify small incremental acquisition cost? Does +1/+2 averaging-down on actual open
@@ -104,9 +105,10 @@ indicators/exits on the Dec cohort. Do not imply profitability.
   `distressed-contract-recovery-data-audit-v0.md`
 - **Outs:** private `data/local-private-out/distressed-contract-recovery-v0/` only
 - **Cloud verdict (no private mount):** **Insufficient data or execution fidelity**
-- **Limits:** SPENT Dec 6–11 only; holdout UTC 12–14 forbidden; sub-cent preserved in
-  study-local quotes (shared `Math.round` cents adapter not used); no threshold search;
-  M17 settlement-state stays paused; lowering average entry alone is not success
+- **Limits:** SPENT Dec 6–11 only; frozen holdout ET Nov 21–24 / UTC Nov 21–25
+  forbidden (never read); sub-cent preserved in study-local quotes (shared `Math.round`
+  cents adapter not used); no threshold search; M17 settlement-state stays paused;
+  lowering average entry alone is not success
 
 ### Intrabar timescale path characterization v0 — **Available on main** (do-not-promote)
 
